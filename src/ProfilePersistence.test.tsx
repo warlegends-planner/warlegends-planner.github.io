@@ -101,6 +101,78 @@ test("failed explicit save reports failure without changing the saved profile", 
 })
 
 const resetNotice = "Your previous draft could not be restored. Starting a new build."
+const legacyProfileKey = "wl-resource-profile-v2-light"
+const legacyDraftKey = "wl-build-draft-v2-light"
+const legacyProfile = { ...personal, basic: { ...personal.basic, goldGatherTime: 3.1 } }
+const legacyProfileText = JSON.stringify({ format: "wl-personal-profile", version: 2, faction: "light", gameProfile: legacyProfile })
+const legacyDraftText = JSON.stringify({
+    format: "wl-build-order", version: 2, gameRulesVersion: "2026-11-21.4", faction: "light", gameProfile: legacyProfile,
+    buildOrder: [{ type: "allocate-workers", goldWorkers: 1 }, { itemId: "worker" }],
+})
+
+test.each([
+    [true, false, "Found older saved profile data. Starting with preview profile defaults."],
+    [false, true, "Found older saved draft data. Starting a new build with the default worker allocation."],
+    [true, true, "Found older saved profile and draft data. Starting a new build with preview defaults."],
+])("starts with preview defaults for legacy profile=%s draft=%s", (hasProfile, hasDraft, warning) => {
+    if (hasProfile) window.localStorage.setItem(legacyProfileKey, legacyProfileText)
+    if (hasDraft) window.localStorage.setItem(legacyDraftKey, legacyDraftText)
+    render(<App />)
+    const notice = screen.getByRole("status")
+    expect(notice.textContent).toContain(warning)
+    expect(gold()).toBe("150")
+    expect((screen.getByLabelText("Initial gold miners") as HTMLInputElement).value).toBe("4")
+    expect(screen.queryByRole("button", { name: "Remove Worker" })).toBeNull()
+    expect((screen.getByRole("button", { name: "Load saved profile" }) as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(within(notice).getByRole("button", { name: "Dismiss message" }))
+    expect(screen.queryByText(warning)).toBeNull()
+
+    fireEvent.change(screen.getByLabelText("Starting gold"), { target: { value: "200" } })
+    click("Save profile")
+    expect(JSON.parse(window.localStorage.getItem(draftStorageKey("light"))!)).toMatchObject({
+        version: 3, gameProfile: { basic: { goldGatherTime: 8.1 }, player: { startingGold: 200 } },
+    })
+    expect(JSON.parse(window.localStorage.getItem(profileStorageKey("light"))!)).toMatchObject({ version: 3 })
+    expect(window.localStorage.getItem(legacyProfileKey)).toBe(hasProfile ? legacyProfileText : null)
+    expect(window.localStorage.getItem(legacyDraftKey)).toBe(hasDraft ? legacyDraftText : null)
+})
+
+test("current drafts and profiles take precedence over legacy storage in their own factions", () => {
+    window.localStorage.setItem(legacyProfileKey, legacyProfileText)
+    window.localStorage.setItem(legacyDraftKey, legacyDraftText)
+    const darkLegacyKey = "wl-build-draft-v2-dark"
+    const darkLegacyText = JSON.stringify({ ...JSON.parse(legacyDraftText), faction: "dark",
+        buildOrder: [{ type: "allocate-workers", goldWorkers: 1 }, { itemId: "slave" }] })
+    window.localStorage.setItem(darkLegacyKey, darkLegacyText)
+    saveProfile("light", personal)
+    saveProfile("dark", incoming)
+    const currentDraft = serializeBuildOrder("light", draft, [], false, { type: "allocate-workers", goldWorkers: 2 })
+    window.localStorage.setItem(draftStorageKey("light"), currentDraft)
+
+    render(<App />)
+    expect(screen.queryByRole("status")).toBeNull()
+    expect(gold()).toBe("888")
+    expect((screen.getByLabelText("Initial gold miners") as HTMLInputElement).value).toBe("2")
+    click("Dark")
+    expect(screen.getByRole("status").textContent).toContain("Found older saved draft data.")
+    expect(gold()).toBe("999")
+    expect((screen.getByLabelText("Initial gold miners") as HTMLInputElement).value).toBe("4")
+    expect(screen.queryByRole("button", { name: "Remove Slave" })).toBeNull()
+    click("Light")
+    expect(screen.queryByRole("status")).toBeNull()
+    expect(gold()).toBe("888")
+    expect(window.localStorage.getItem(draftStorageKey("light"))).toBe(currentDraft)
+    expect(window.localStorage.getItem(darkLegacyKey)).toBe(darkLegacyText)
+})
+
+test("opening a current shared link clears the legacy fallback warning", () => {
+    window.localStorage.setItem(legacyProfileKey, legacyProfileText)
+    window.localStorage.setItem(legacyDraftKey, legacyDraftText)
+    window.history.replaceState(null, "", createShareableLink(window.location.href, "light", incoming, []))
+    render(<App />)
+    expect(gold()).toBe("999")
+    expect(screen.queryByText(/older saved .* data/)).toBeNull()
+})
 
 test.each(["", "{invalid", "[]", JSON.stringify({ version: 999 }),
     serializeBuildOrder("dark", draft, []),
@@ -132,7 +204,7 @@ test.each(["", "{invalid", "[]", JSON.stringify({ version: 999 }),
 
 test("missing drafts do not warn or create storage; invalid inactive drafts warn when selected", () => {
     const first = render(<App />)
-    expect(screen.queryByText(resetNotice)).toBeNull()
+    expect(screen.queryByRole("status")).toBeNull()
     expect(window.localStorage.getItem(draftStorageKey("light"))).toBeNull()
     first.unmount()
     window.localStorage.setItem(draftStorageKey("dark"), "broken")

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import App from "./App"
+import { draftStorageKey } from "./game/draftStorage"
 
 beforeEach(() => window.localStorage.clear())
 afterEach(() => window.localStorage.clear())
@@ -18,7 +19,7 @@ test("Dark Whip supports automatic timing, level selection, editing and faction 
     fireEvent.click(dialog.getByRole("button", { name: "Add scroll" }))
     expect(screen.getByRole("button", { name: "Remove Whip" })).toBeTruthy()
     expect(container.querySelector("button.event.scroll")?.getAttribute("title")).toContain("start 1:32")
-    const draft = JSON.parse(window.localStorage.getItem("wl-build-draft-v2-dark")!)
+    const draft = JSON.parse(window.localStorage.getItem(draftStorageKey("dark"))!)
     expect(draft.buildOrder[1]).toMatchObject({ scrollId: "whip", commandTime: 91 })
     expect(draft.gameProfile.player.darkWhipLevel).toBe(6)
     fireEvent.click(screen.getByRole("button", { name: "Change Whip timestamp, action 1" }))

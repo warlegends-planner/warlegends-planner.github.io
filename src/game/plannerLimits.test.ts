@@ -97,7 +97,7 @@ test("untrusted timestamps cannot bypass limits through links or saved drafts", 
     doc.buildOrder.push({ type: "resources-collected", commandTime: 1e100, gold: 0, wood: 0 })
     const payload = btoa(Array.from(deflate(JSON.stringify(doc)), byte => String.fromCharCode(byte)).join(""))
         .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
-    expect(() => parseShareableLink(`#build=2.${payload}`)).toThrow("29:59")
+    expect(() => parseShareableLink(`#build=3.${payload}`)).toThrow("29:59")
     window.localStorage.setItem(draftStorageKey("light"), JSON.stringify(doc))
     expect(loadFactionDrafts(profiles).light.items).toEqual([])
 })

@@ -373,11 +373,12 @@ or builder return exceeds that horizon are blocked. Profile durations are bounde
 and gathering-work estimates reject configurations that could exceed the simulation budget. Graph
 duration follows the plan within the same maximum; regular sampling is bounded to 361 points.
 
-Version-2 JSON files and compressed shareable links store the faction, profile, opening allocation,
+Version-3 JSON files and compressed shareable links store the faction, profile, opening allocation,
 and exact commands. Optional exported timings are ignored on import and recalculated. Rules-revision
 mismatches warn without loading historical rules. Browser drafts and explicitly saved personal
-profiles persist per faction. Version-1 files, links, and browser profiles are unsupported and are
-not migrated.
+profiles persist per faction using separate v3 keys. Older JSON files and links produce version
+errors. The preview warns when it uses defaults in place of a legacy browser save. See the
+[file and storage guide](BUILD_ORDER_FILES.md).
 
 The timeline shows construction, recruitment, scrolls/events, and resource graphs, with hover
 inspection of resources and worker allocation. Individual mine queues and full per-worker activity

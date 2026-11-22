@@ -21,20 +21,18 @@ Once confirmed, the template uses the same recalculation and saves the resulting
 when it succeeds. Templates are declared in `src/game/buildOrderTemplates.ts`.
 
 Personal profiles and working drafts are stored separately per faction in browser local storage
-(`wl-resource-profile-v2-*` and `wl-build-draft-v2-*` ). Save profile and Load saved profile appear
+(`wl-resource-profile-v3-*` and `wl-build-draft-v3-*`). Save profile and Load saved profile appear
 above the reset buttons, with hover tips explaining that they affect only the current faction. Only
 Save profile replaces the personal settings, including advanced and hidden settings. Load saved
 profile is disabled when no valid personal profile exists; loading preserves the build order and
 opening allocation and recalculates timings. Save failures show an error instead of a success
 notice. Personal profiles use an envelope
-`{ "format": "wl-personal-profile", "version": 2, "faction": "light", "gameProfile": { ... } }`.
+`{ "format": "wl-personal-profile", "version": 3, "faction": "light", "gameProfile": { ... } }`.
 Its version reuses `FILE_VERSION` because the payload shares the public profile schema; future
 schema migrations must explicitly handle both public documents and personal profiles. No rules
 revision is needed: settings are evaluated with current rules. Reads validate the envelope identity,
-version, faction, and profile settings. Unsupported or malformed envelopes are rejected without
-overwriting them or interpreting them as raw profiles. Existing valid raw profiles in the v2 storage
-keys are validated and migrated to the envelope for that faction; if migration writes fail, the
-profile remains usable.
+version, faction, and profile settings. An unsupported or malformed envelope is ignored, leaving
+the stored entry available.
 
 Direct visits restore the faction's draft profile and build first, then its saved personal profile
 if no valid draft exists, then defaults. JSON imports and `build=` links apply their own profile
@@ -47,21 +45,25 @@ merely opening the planner does not create a draft. The selected faction is reta
 `wl-active-faction`, so refresh restores the same faction, build, and active profile. Array-only
 drafts are unsupported. They follow the invalid-draft fallback: an empty build with default opening
 allocation and the saved personal profile or defaults. A stored draft that fails validation
-(including malformed JSON, an unsupported format, or a faction mismatch) shows a brief notice: "Your
-previous draft could not be restored. Starting a new build." The invalid entry is removed so the
-notice does not repeat on reload when storage works. Missing drafts do not show this notice. Cleanup
+(including malformed JSON, an unsupported format, or a faction mismatch) shows a brief reset
+notice. If there is older browser data, the notice explains that fallback. The invalid v3 entry is
+removed so the draft reset notice does not repeat on reload when storage works. Cleanup
 failures still leave the fallback build usable in memory; a later working change can replace the
 entry. Neither personal saved profile nor a valid draft for the other faction is changed.
+
+When v2 browser data would otherwise be used, the preview shows a dismissible warning for the
+affected faction. A v2 draft falls back to an empty build and the default opening split. A v2
+personal profile falls back to the preview settings when no valid v3 profile or draft applies. The
+v2 entries remain available in the old planner. A clean browser starts with defaults.
 
 Reset basic to defaults restores only the main resource and level fields, preserving advanced and
 hidden settings. Reset all restores the full active profile. Both preserve the opening allocation
 and subsequent actions and update only the working draft. After confirmation, **Clear** removes
 subsequent actions and restores the default opening split while preserving the faction's profiles.
 Empty builds still retain their draft profile. Invalid drafts fall back to
-the personal profile or defaults; unavailable storage leaves editing usable in memory. Version 1
-browser profiles are not read or migrated. Version 1 files and links are not supported.
+the personal profile or defaults. Unavailable storage leaves editing usable in memory.
 
-`format` is `wl-build-order`; `version` is the JSON schema version, currently 2. `gameRulesVersion`
+`format` is `wl-build-order`. The JSON schema `version` is 3. `gameRulesVersion`
 identifies the catalog/simulation revision. Bump `GAME_RULES_VERSION` in
 `src/game/buildOrderFile.ts` whenever catalog values or simulation rules change. Import accepts any
 non-empty rules revision, warns on a mismatch, and always uses current catalog entries and
@@ -70,9 +72,9 @@ with a clear error.
 
 ## Compatibility policy
 
-JSON schema version 2 and link encoding version 2 are the compatibility baseline. Updated apps must
-read builds produced by this baseline and subsequent supported releases. Version 1 files and links
-and unsupported development formats are outside this compatibility guarantee.
+JSON schema version 3 and link encoding version 3 are the preview compatibility baseline. The
+change in gold gathering rules requires a fresh v3 document. Imports of earlier formats show a
+version error and preserve the active plan.
 
 | Change | Version and compatibility requirements |
 | --- | --- |
@@ -212,7 +214,7 @@ disables increases, and zero maximum makes new wood travel instantaneous.
 Every game starts with five workers, defined by a game-rule constant rather than a profile field.
 The opening action stores goldWorkers (0–5); wood gatherers are 5 minus goldWorkers and initial food
 usage is always 10. Game-profile durations remain simulation inputs. The current JSON format version
-is 2; unsupported schema versions are rejected.
+is 3. Earlier schema versions produce a version error.
 
 Example profile using the current defaults:
 
@@ -308,7 +310,7 @@ current planner state intact.
 
 ## Timed scroll commands
 
-Version 2 also accepts timed scroll commands after the opening allocation:
+Timed scroll commands go after the opening allocation:
 
 ```json
 { "type": "use-scroll", "scrollId": "gold-rush", "commandTime": 90 }
@@ -324,7 +326,7 @@ Legion's Call scroll level. Simulation uses the selected levels for each scroll'
 basic restores the selected faction's scroll levels to 1 and preserves the other faction's hidden
 scroll settings; Reset all restores all scroll levels to 1. Gold Rush and Lumber Gathering are
 Light-only; Whip and Legion's Call are Dark-only. Invalid fields, unknown scroll IDs, and scrolls
-belonging to the other faction reject the whole import. Catalog-only version 2 files are also
+belonging to the other faction reject the whole import. Catalog-only version 3 files are also
 supported. The current rules revision is defined by `GAME_RULES_VERSION` in
 `src/game/buildOrderFile.ts`.
 
@@ -456,10 +458,10 @@ without adding a history entry, preserving the path, query, and other fragment p
 then restores the latest saved draft and profile, including subsequent edits. Invalid links remain
 in the address. Use Copy link to share the current plan again.
 
-Links use the current page's origin, path, and query, with `#build=2.<payload>` as the fragment. The
+Links use the current page's origin, path, and query, with `#build=3.<payload>` as the fragment. The
 payload is the compact JSON document compressed with zlib (the existing pako dependency), then
 encoded as URL-safe base64 without padding. The prefix versions the link encoding alongside JSON
-format version 2. The payload includes its own game-rules revision. No hosting service or server
+format version 3. The payload includes its own game-rules revision. No hosting service or server
 storage is
 involved. Recipients need access to the same planner address; localhost links require their own
 reachable planner at that address.

@@ -60,6 +60,11 @@ number of gold miners. Miners can go idle or build during a gather and resume th
 - Expand **JSON files** to import a build or export a backup. See the
   [file-format guide](docs/BUILD_ORDER_FILES.md) for details.
 
+The new economy preview uses v3 JSON files, share links, and browser saves. Older files and links
+produce a version error. If the preview would otherwise restore an older browser save, it starts
+with the corresponding preview defaults and shows a warning. Existing v2 saves are available in
+the old planner.
+
 Plans support up to **100 actions** after the opening allocation and a **30-minute** simulation.
 Timings are estimates you can check in-game. See the [game model](docs/GAME_MODEL.md).
 

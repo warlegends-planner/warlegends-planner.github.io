@@ -1,30 +1,37 @@
 import { validateActionCount, validateCommandTime } from "./plannerLimits"
 import { buildOrderCommand, FILE_VERSION, GAME_RULES_VERSION, parseBuildOrder } from "./buildOrderFile"
-import { initialOpeningAction, type GameProfile, type OpeningAction } from "./gameProfile"
+import { initialGameProfile, initialOpeningAction, type GameProfile, type OpeningAction } from "./gameProfile"
 import type { FactionId, PlannerItem } from "./gameData"
-import type { FactionProfiles } from "./profileStorage"
+import { hasLegacySavedProfile, type FactionProfiles } from "./profileStorage"
 
 export type BuildDraft = { opening: OpeningAction; items: PlannerItem[] }
 export type FactionDrafts = Record<FactionId, BuildDraft>
-export const draftStorageKey = (faction: FactionId) => `wl-build-draft-v2-${faction}`
+export const draftStorageKey = (faction: FactionId) => `wl-build-draft-v${FILE_VERSION}-${faction}`
 
-type LoadedDraft = BuildDraft & { gameProfile: GameProfile; reset?: true }
+type LoadedDraft = BuildDraft & { gameProfile: GameProfile; reset?: true; legacyDraft?: true; legacyProfile?: true }
 
-function loadDraft(faction: FactionId, profile: GameProfile): LoadedDraft {
-    const fallback = { opening: { ...initialOpeningAction }, items: [], gameProfile: profile }
-    let text: string | null
-    try { text = window.localStorage.getItem(draftStorageKey(faction)) } catch { return fallback }
-    if (text === null) return fallback
+function loadDraft(faction: FactionId, profile: GameProfile | null): LoadedDraft {
+    const fallback: LoadedDraft = { opening: { ...initialOpeningAction }, items: [], gameProfile: profile ?? initialGameProfile }
     try {
-        const result = parseBuildOrder(text)
-        if (result.faction !== faction) throw new Error("Draft faction mismatch")
-        return { opening: result.opening, items: result.buildOrder, gameProfile: result.gameProfile }
+        const text = window.localStorage.getItem(draftStorageKey(faction))
+        if (text !== null) {
+            try {
+                const result = parseBuildOrder(text)
+                if (result.faction !== faction) throw new Error("Draft faction mismatch")
+                return { opening: result.opening, items: result.buildOrder, gameProfile: result.gameProfile }
+            } catch {
+                fallback.reset = true
+            }
+        }
+        if (window.localStorage.getItem(`wl-build-draft-v2-${faction}`) !== null) fallback.legacyDraft = true
+        if (profile === null && hasLegacySavedProfile(faction)) fallback.legacyProfile = true
     } catch {
-        return { ...fallback, reset: true }
+        // Storage access can fail independently of the stored contents.
     }
+    return fallback
 }
 
-export function loadFactionDrafts(profiles: FactionProfiles): Record<FactionId, LoadedDraft> {
+export function loadFactionDrafts(profiles: Record<FactionId, GameProfile | null>): Record<FactionId, LoadedDraft> {
     return { light: loadDraft("light", profiles.light), dark: loadDraft("dark", profiles.dark) }
 }
 

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import { selectFaction } from "./selectFaction"
 import { serializeBuildOrder } from "../src/game/buildOrderFile"
+import { draftStorageKey } from "../src/game/draftStorage"
 import { initialGameProfile } from "../src/game/gameProfile"
 
 test("Reset all restores main and hidden advanced settings without clearing orders", async ({ page }) => {
@@ -27,7 +28,7 @@ test("blocked actions use red order rows and a prominent timeline warning, clear
         ...initialGameProfile,
         player: { ...initialGameProfile.player, startingGold: 2000, startingWood: 0 },
     }, [], false, { type: "allocate-workers", goldWorkers: 5 })
-    await page.addInitScript(draft => window.localStorage.setItem("wl-build-draft-v2-light", draft), draft)
+    await page.addInitScript(({ key, text }) => window.localStorage.setItem(key, text), { key: draftStorageKey("light"), text: draft })
     await page.goto("http://localhost:2987")
     await expect(page.getByText("Initial gold miners: 5 · Initial wood gatherers: 0")).toBeVisible()
     await page.locator(".action-panel").getByRole("button", { name: /^Barracks \d/ }).click()
@@ -155,14 +156,11 @@ test("120-second graph scale, hover boundaries, and fixed columns survive horizo
     await page.mouse.move(bounds.x + bounds.width / 12, bounds.y + 20)
     await expect(page.getByRole("tooltip")).toContainText("0:10.0")
     await expect(page.getByRole("tooltip")).toContainText("Gold: 150")
-    // Browser mouse coordinates round to pixels; use the next pixel past 10 seconds.
-    await page.mouse.move(Math.ceil(bounds.x + bounds.width * (10.1 / 120)), bounds.y + 20)
-    await expect(page.getByRole("tooltip")).toContainText("0:10.1")
+    // Browser mouse coordinates round to pixels. Check before and after both opening deliveries at 15.6s.
+    await page.mouse.move(Math.floor(bounds.x + bounds.width * (15.5 / 120)), bounds.y + 20)
     await expect(page.getByRole("tooltip")).toContainText("Gold: 150")
-    // The first delivery is at 10.6s: 4.25s each way + 3.1s gathering - 1s opening reduction.
-    await page.mouse.move(Math.ceil(bounds.x + bounds.width * (10.7 / 120)), bounds.y + 20)
-    await expect(page.getByRole("tooltip")).toContainText("0:10.7")
-    await expect(page.getByRole("tooltip")).toContainText("Gold: 200")
+    await page.mouse.move(Math.ceil(bounds.x + bounds.width * (15.7 / 120)), bounds.y + 20)
+    await expect(page.getByRole("tooltip")).toContainText("Gold: 280")
     await page.getByLabel("Starting gold", { exact: true }).fill("100000")
     await page.getByLabel("Starting wood", { exact: true }).fill("100000")
     await page.getByRole("button", { name: "Castle upgrade", exact: true }).click()

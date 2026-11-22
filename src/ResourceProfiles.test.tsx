@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import App from "./App"
+import { draftStorageKey } from "./game/draftStorage"
 import { initialGameProfile, scrollLevelFields } from "./game/gameProfile"
 import { loadFactionProfiles, profileStorageKey, saveFactionProfiles } from "./game/profileStorage"
 import { createShareableLink } from "./game/shareableLink"
@@ -172,7 +173,7 @@ test("reset basic restores main fields while preserving advanced settings, hidde
     expect(value("Initial gold miners")).toBe("2")
     expect(screen.getByRole("button", { name: "Remove Worker" })).toBeTruthy()
     expect(screen.getByRole("button", { name: "Hide advanced" })).toBeTruthy()
-    const draftProfile = JSON.parse(window.localStorage.getItem("wl-build-draft-v2-light")!).gameProfile
+    const draftProfile = JSON.parse(window.localStorage.getItem(draftStorageKey("light"))!).gameProfile
     expect(draftProfile.map).toEqual({ ...editedProfile.map, woodTravelTime: initialGameProfile.map.woodTravelTime })
     expect(draftProfile.delays).toEqual(editedProfile.delays)
     for (const field of scrollLevelFields) {
@@ -186,7 +187,7 @@ test("reset basic restores main fields while preserving advanced settings, hidde
     fireEvent.click(screen.getByRole("button", { name: "Save profile" }))
     expect(loadFactionProfiles().light.player).toEqual(draftProfile.player)
     fireEvent.click(screen.getByRole("button", { name: "Reset all" }))
-    const resetProfile = JSON.parse(window.localStorage.getItem("wl-build-draft-v2-light")!).gameProfile
+    const resetProfile = JSON.parse(window.localStorage.getItem(draftStorageKey("light"))!).gameProfile
     expect(resetProfile.map).toEqual(initialGameProfile.map)
     expect(resetProfile.delays).toEqual(initialGameProfile.delays)
     for (const field of scrollLevelFields) expect(resetProfile.player[field]).toBe(1)

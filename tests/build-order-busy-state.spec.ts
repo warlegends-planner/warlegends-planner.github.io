@@ -172,7 +172,7 @@ for (const from of ["Light", "Dark"] as const) {
 }
 
 test("recalculates a real build order with repeated preparation", async ({ page }) => {
-    await page.addInitScript(file => localStorage.setItem("wl-build-draft-v2-light", JSON.stringify(file)), {
+    const file = {
         format: "wl-build-order",
         version: FILE_VERSION,
         gameRulesVersion: GAME_RULES_VERSION,
@@ -185,7 +185,8 @@ test("recalculates a real build order with repeated preparation", async ({ page 
             { type: "allocate-workers", goldWorkers: 4 },
             ...["farm", "sawmill"].map(itemId => ({ itemId, construction: { preparationDuration: 15 } })),
         ],
-    })
+    }
+    await page.addInitScript(({ key, draft }) => localStorage.setItem(key, JSON.stringify(draft)), { key: draftStorageKey("light"), draft: file })
     await page.goto(plannerUrl)
     const rows = page.locator(".sortable-order li")
     await expect(rows).toHaveCount(2)

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import App from "./App"
+import { draftStorageKey } from "./game/draftStorage"
 
 beforeEach(() => window.localStorage.clear())
 afterEach(() => window.localStorage.clear())
@@ -53,7 +54,7 @@ test("Unit is killed offers faction choices, validates command time, releases fo
     fireEvent.change(dialog.getByLabelText("Command time (mm:ss)"), { target: { value: "0020.5" } })
     expect((dialog.getByLabelText("Command time (mm:ss)") as HTMLInputElement).value).toBe("00:20")
     fireEvent.click(dialog.getByRole("button", { name: "Save event" }))
-    expect(JSON.parse(window.localStorage.getItem("wl-build-draft-v2-light")!).buildOrder[1]).toEqual({ type: "unit-is-killed", unitId: "worker", commandTime: 20, workerGroup: "gathering" })
+    expect(JSON.parse(window.localStorage.getItem(draftStorageKey("light"))!).buildOrder[1]).toEqual({ type: "unit-is-killed", unitId: "worker", commandTime: 20, workerGroup: "gathering" })
     view.unmount()
     render(<App />)
     expect(screen.getByRole("button", { name: "Remove Unit is killed" })).toBeTruthy()

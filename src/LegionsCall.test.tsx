@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import App from "./App"
-import { saveActiveFaction, saveFactionDrafts } from "./game/draftStorage"
+import { draftStorageKey, saveActiveFaction, saveFactionDrafts } from "./game/draftStorage"
 import { initialGameProfile, initialOpeningAction, economyFromProfile } from "./game/gameProfile"
 import { factions, buildOrderWithDependencies } from "./game/gameData"
 import { simulateBuildOrder } from "./game/buildSimulation"
@@ -31,7 +31,7 @@ test("Legion's Call offers command-time production targets, saves and edits its 
     expect((dialog.getByLabelText("Target building") as HTMLSelectElement).value).toBe("barracks")
     fireEvent.click(dialog.getByRole("button", { name: "Add scroll" }))
     expect(screen.getByText("Target: Barracks")).toBeTruthy()
-    let draft = JSON.parse(window.localStorage.getItem("wl-build-draft-v2-dark")!)
+    let draft = JSON.parse(window.localStorage.getItem(draftStorageKey("dark"))!)
     expect(draft.buildOrder[2]).toMatchObject({ scrollId: "legions-call", commandTime: ready, targetItemId: "barracks" })
     expect(draft.gameProfile.player.darkLegionsCallLevel).toBe(6)
     fireEvent.click(screen.getByRole("button", { name: "Change Legion's Call timestamp, action 2" }))
@@ -42,7 +42,7 @@ test("Legion's Call offers command-time production targets, saves and edits its 
     expect((editor.getByRole("button", { name: "Save scroll" }) as HTMLButtonElement).disabled).toBe(true)
     fireEvent.change(editor.getByLabelText("Command time (mm:ss)"), { target: { value: formatDuration(ready + 2) } })
     fireEvent.click(editor.getByRole("button", { name: "Save scroll" }))
-    draft = JSON.parse(window.localStorage.getItem("wl-build-draft-v2-dark")!)
+    draft = JSON.parse(window.localStorage.getItem(draftStorageKey("dark"))!)
     expect(draft.buildOrder[2]).toMatchObject({ commandTime: ready + 2, targetItemId: "barracks" })
     fireEvent.click(screen.getByRole("button", { name: "Reset basic to defaults" }))
     expect((screen.getByLabelText("Legion's Call scroll level") as HTMLInputElement).value).toBe("1")

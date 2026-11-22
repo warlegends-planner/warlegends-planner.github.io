@@ -176,7 +176,7 @@ test("custom values in every block round trip with unchanged format and rules ve
     expect(plan[0].commandTime).toBe(3.5)
     const exported = JSON.parse(serializeBuildOrder("light", result.gameProfile, plan))
     expect(exported.gameProfile).toEqual(doc.gameProfile)
-    expect(exported.version).toBe(2)
+    expect(exported.version).toBe(3)
     expect(exported.gameRulesVersion).toBe(GAME_RULES_VERSION)
     expect(economy.initialGoldTravelReduction).toBe(2.5)
     expect(economy.sawmillWoodTravelTime).toBe(1.25)
@@ -189,6 +189,7 @@ test("custom values in every block round trip with unchanged format and rules ve
 test.each([
     ["unsupported format", (doc: any) => { doc.format = "other" }],
     ["unsupported version", (doc: any) => { doc.version = 1 }],
+    ["pre-preview version", (doc: any) => { doc.version = 2 }],
     ["invalid faction", (doc: any) => { doc.faction = "other" }],
     ["unknown item", (doc: any) => { doc.buildOrder[1].itemId = "unknown" }],
     ["wrong faction item", (doc: any) => { doc.buildOrder[1].itemId = "goon" }],

@@ -5,6 +5,7 @@ import { initialOpeningAction, type OpeningAction } from "./gameProfile"
 import type { ScheduledAction } from "./buildSimulation"
 
 export const MAX_SHARE_LINK_LENGTH = 16000
+const shareVersionPrefix = "3."
 
 export function createShareableLink(baseUrl: string, faction: FactionId, profile: GameProfile, plan: ScheduledAction[],
     opening: OpeningAction = initialOpeningAction) {
@@ -15,7 +16,7 @@ export function createShareableLink(baseUrl: string, faction: FactionId, profile
     for (const byte of bytes) binary += String.fromCharCode(byte)
     const encoded = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
     const url = new URL(baseUrl)
-    url.hash = `build=2.${encoded}`
+    url.hash = `build=${shareVersionPrefix}${encoded}`
     if (url.href.length > MAX_SHARE_LINK_LENGTH) throw new Error("This build order is too large for a shareable link. Use Export JSON instead.")
     return url.href
 }
@@ -24,8 +25,8 @@ export function parseShareableLink(hash: string): ReturnType<typeof parseBuildOr
     const encoded = new URLSearchParams(hash.replace(/^#/, "")).get("build")
     if (encoded === null) return null
     if (encoded.length > MAX_SHARE_LINK_LENGTH) throw new Error("This shareable link is too large. Use a JSON file instead.")
-    if (!encoded.startsWith("2.")) throw new Error("Unsupported shareable link version.")
-    const payload = encoded.slice(2)
+    if (!encoded.startsWith(shareVersionPrefix)) throw new Error("Unsupported shareable link version.")
+    const payload = encoded.slice(shareVersionPrefix.length)
     if (!payload || !/^[A-Za-z0-9_-]+$/.test(payload)) throw new Error("The shareable link is invalid or incomplete.")
     let bytes: Uint8Array
     try {

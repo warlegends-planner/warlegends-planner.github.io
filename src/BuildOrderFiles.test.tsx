@@ -2,16 +2,17 @@ import { initialPlayerLevels } from "./game/playerLevels"
 import { trackEvent } from "./analytics"
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import App from "./App"
-import { GAME_RULES_VERSION } from "./game/buildOrderFile"
+import { FILE_VERSION, GAME_RULES_VERSION } from "./game/buildOrderFile"
 import { createShareableLink, parseShareableLink } from "./game/shareableLink"
 import { initialGameProfile } from "./game/gameProfile"
 import { factions } from "./game/gameData"
 import { simulateBuildOrder } from "./game/buildSimulation"
 import { economyFromProfile } from "./game/gameProfile"
 import { draftStorageKey } from "./game/draftStorage"
-import { profileStorageKey } from "./game/profileStorage"
+import { profileStorageKey, saveProfile } from "./game/profileStorage"
 import "@testing-library/jest-dom"
 import { inflate } from "pako"
+import legacyBuildV2 from "./game/__fixtures__/legacyBuildV2.json"
 
 jest.mock("./analytics", () => ({ trackEvent: jest.fn() }))
 beforeEach(() => jest.clearAllMocks())
@@ -75,7 +76,7 @@ test("success notices stay for five seconds after the latest operation and suppo
 
 test("shared-link error popups also disappear after five seconds", () => {
     jest.useFakeTimers()
-    window.history.replaceState(null, "", "#build=2.invalid!")
+    window.history.replaceState(null, "", "#build=3.invalid!")
     try {
         render(<App />)
         expect(screen.getByRole("alert").classList.contains("file-notice-error")).toBe(true)
@@ -101,7 +102,7 @@ test.each([
         player: { ...initialGameProfile.player, startingGold: 777, workerLevel: 12 },
         delays: { ...initialGameProfile.delays, orderDelay: 2 },
     }
-    window.localStorage.setItem(profileStorageKey(faction), JSON.stringify(profile))
+    saveProfile(faction, profile)
     try {
         const { unmount } = render(<App />)
         fireEvent.click(screen.getByRole("button", { name: faction === "light" ? "Light" : "Dark", exact: true }))
@@ -179,10 +180,10 @@ test("opening a shared link restores the plan and recalculates it; invalid hash 
     expect(trackEvent).toHaveBeenLastCalledWith("open-build-link")
     fireEvent.change(screen.getByLabelText("Starting gold"), { target: { value: "333" } })
     expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("333")
-    window.history.replaceState(null, "", "#build=2.invalid!")
+    window.history.replaceState(null, "", "#build=3.invalid!")
     fireEvent(window, new Event("hashchange"))
     expect(screen.getByRole("alert").textContent).toContain("invalid")
-    expect(window.location.hash).toBe("#build=2.invalid!")
+    expect(window.location.hash).toBe("#build=3.invalid!")
     expect(trackEvent).toHaveBeenCalledTimes(2)
     fireEvent.change(screen.getByLabelText("Starting gold"), { target: { value: "334" } })
     expect(trackEvent).toHaveBeenCalledTimes(2)
@@ -301,7 +302,7 @@ test("Copy link copies the current profile without timings and closes the menu",
 
 function documentText() {
     return {
-        format: "wl-build-order", version: 2, gameRulesVersion: GAME_RULES_VERSION, faction: "dark",
+        format: "wl-build-order", version: FILE_VERSION, gameRulesVersion: GAME_RULES_VERSION, faction: "dark",
         gameProfile: {
             basic: { goldGatherTime: 3.1, woodGatherTime: 12.1, initialGoldTravelReduction: 1 },
             map: { ...initialGameProfile.map, goldTravelTime: 4, woodTravelTime: 4, sawmillWoodTravelTime: 0.5 },
@@ -322,6 +323,27 @@ function upload(text: string) {
     Object.defineProperty(file, "text", { value: async () => text })
     fireEvent.change(screen.getByLabelText("Import build order JSON"), { target: { files: [file] } })
 }
+
+test("v2 files and share links produce version errors and keep the preview plan", async () => {
+    const worker = factions.light.items.find(item => item.id === "worker")!
+    const plan = simulateBuildOrder([worker], economyFromProfile(initialGameProfile), 10, 20, 20, "Castle").plan
+    const previewUrl = createShareableLink(window.location.href, "light", initialGameProfile, plan)
+    window.history.replaceState(null, "", previewUrl)
+    render(<App />)
+
+    const originalDraft = window.localStorage.getItem(draftStorageKey("light"))
+    window.history.replaceState(null, "", legacyBuildV2.hash)
+    fireEvent(window, new Event("hashchange"))
+    expect(screen.getByRole("alert")).toHaveTextContent("Unsupported shareable link version")
+    expect(screen.getByRole("button", { name: "Remove Worker" })).toBeTruthy()
+
+    fireEvent.click(screen.getByText("Share / Import"))
+    upload(JSON.stringify(legacyBuildV2.document))
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Unsupported JSON format version: 2"))
+    expect(screen.getByRole("button", { name: "Remove Worker" })).toBeTruthy()
+    expect(window.localStorage.getItem(draftStorageKey("light"))).toBe(originalDraft)
+    expect(window.localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+})
 
 test("Reset all restores every imported profile group while retaining faction, order, and advanced visibility", async () => {
     const original = Object.getOwnPropertyDescriptor(navigator, "clipboard")

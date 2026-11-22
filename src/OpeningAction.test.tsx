@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react"
 import App from "./App"
 import { initialGameProfile } from "./game/gameProfile"
 import { draftStorageKey, loadFactionDrafts } from "./game/draftStorage"
-import { loadFactionProfiles, profileStorageKey } from "./game/profileStorage"
+import { loadFactionProfiles, profileStorageKey, saveProfile } from "./game/profileStorage"
 import { serializeBuildOrder } from "./game/buildOrderFile"
 
 beforeEach(() => window.localStorage.clear())
@@ -77,7 +77,7 @@ test("array-only drafts fall back to an empty build with the personal profile or
     window.localStorage.setItem(draftStorageKey("light"), legacyDraft)
     window.localStorage.setItem(draftStorageKey("dark"), legacyDraft)
     const personalProfile = { ...initialGameProfile, player: { ...initialGameProfile.player, startingGold: 777 } }
-    window.localStorage.setItem(profileStorageKey("light"), JSON.stringify(personalProfile))
+    saveProfile("light", personalProfile)
     const drafts = loadFactionDrafts(loadFactionProfiles())
     expect(drafts.light).toEqual({ opening: { type: "allocate-workers", goldWorkers: 4 }, items: [], gameProfile: personalProfile, reset: true })
     expect(drafts.dark).toEqual({ opening: { type: "allocate-workers", goldWorkers: 4 }, items: [], gameProfile: initialGameProfile, reset: true })

@@ -50,7 +50,7 @@ import {
 } from "./game/gameData"
 import { manaAt, projectedGoldAssignmentsBefore, resourceAt, workerAllocationAt } from "./game/resourceSimulation"
 import { economyFromProfile, type GameProfile } from "./game/gameProfile"
-import { loadFactionProfiles, loadSavedProfile, saveProfile } from "./game/profileStorage"
+import { loadSavedProfile, saveProfile } from "./game/profileStorage"
 import { discardFactionDraft, loadActiveFaction, saveActiveFaction, loadFactionDrafts, saveFactionDrafts } from "./game/draftStorage"
 import type { BuildDraft } from "./game/draftStorage"
 import { actionDuration } from "./game/playerLevels"
@@ -251,18 +251,30 @@ export default function App() {
     const withOrderIds = useCallback((items: PlannerItem[]) => items.map(item => "orderId" in item
         ? item as PlannerItem & { orderId: string }
         : { ...item, orderId: `action-${nextOrderId.current++}` }), [])
-    const [initialDrafts] = useState(() => loadFactionDrafts(loadFactionProfiles()))
+    const [savedProfiles, setSavedProfiles] = useState(() => ({ light: loadSavedProfile("light"), dark: loadSavedProfile("dark") }))
+    const [initialDrafts] = useState(() => loadFactionDrafts(savedProfiles))
     useEffect(() => {
         for (const faction of ["light", "dark"] as const) {
             if (initialDrafts[faction].reset) discardFactionDraft(faction)
         }
     }, [initialDrafts])
-    const [draftNotices, setDraftNotices] = useState(() => ({ light: !!initialDrafts.light.reset, dark: !!initialDrafts.dark.reset }))
-    const draftNotice = useMemo<NotificationMessage | null>(() => draftNotices[factionId]
-        ? { text: "Your previous draft could not be restored. Starting a new build.", kind: "warning" } : null, [draftNotices, factionId])
-    const dismissDraftNotice = useCallback(() => setDraftNotices(current => ({ ...current, [factionId]: false })), [factionId])
+    const [dismissedDraftNotices, setDismissedDraftNotices] = useState({ light: false, dark: false })
+    const draftNotice = useMemo<NotificationMessage | null>(() => {
+        if (dismissedDraftNotices[factionId]) return null
+        const { legacyDraft, legacyProfile, reset } = initialDrafts[factionId]
+        if (legacyDraft && legacyProfile) return {
+            text: "Found older saved profile and draft data. Starting a new build with preview defaults.", kind: "warning",
+        }
+        if (legacyDraft) return {
+            text: "Found older saved draft data. Starting a new build with the default worker allocation.", kind: "warning",
+        }
+        if (legacyProfile) return { text: reset
+            ? "Found older saved profile data. Your draft could not be restored. Starting a new build with preview defaults."
+            : "Found older saved profile data. Starting with preview profile defaults.", kind: "warning" }
+        return reset ? { text: "Your previous draft could not be restored. Starting a new build.", kind: "warning" } : null
+    }, [dismissedDraftNotices, factionId, initialDrafts])
+    const dismissDraftNotice = useCallback(() => setDismissedDraftNotices(current => ({ ...current, [factionId]: true })), [factionId])
     const [gameProfiles, updateGameProfiles] = useState(() => ({ light: initialDrafts.light.gameProfile, dark: initialDrafts.dark.gameProfile }))
-    const [savedProfiles, setSavedProfiles] = useState(() => ({ light: loadSavedProfile("light"), dark: loadSavedProfile("dark") }))
     const [profileNotice, setProfileNotice] = useState<NotificationMessage | null>(null)
     const dismissProfileNotice = useCallback(() => setProfileNotice(null), [])
     const [buildOrders, updateBuildOrders] = useState(() => {
@@ -443,6 +455,7 @@ export default function App() {
         const apply = () => updateDraft(faction, draft, gameProfile, () => {
             setFactionId(faction)
             updateGameProfiles(current => ({ ...current, [faction]: gameProfile }))
+            setDismissedDraftNotices(current => ({ ...current, [faction]: true }))
             setActionNotice(null)
             setDependencyError(null)
             setHoverTime(null)

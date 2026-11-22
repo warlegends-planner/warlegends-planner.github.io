@@ -16,9 +16,9 @@ import { type ScheduledAction } from "./buildSimulation"
 import { playerLevelFields, playerLevelTier } from "./playerLevels"
 import { createScrollAction, scrollCommand, type ScrollCommand } from "./scrolls"
 
-export const FILE_VERSION = 2
+export const FILE_VERSION = 3
 // Bump when catalog values or simulation rules change; historical rules are not retained.
-export const GAME_RULES_VERSION = "2026-11-21.4"
+export const GAME_RULES_VERSION = "2026-11-22.1"
 export const MAX_FILE_BYTES = 1024 * 1024
 export type BuildOrderDocument = {
     format: "wl-build-order"
