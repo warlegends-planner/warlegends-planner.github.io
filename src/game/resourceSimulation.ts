@@ -4,7 +4,7 @@ import { woodReturnTargetError, type WoodReturnAction, type WoodReturnResult } f
 import { alignTimeWithGoldMinerLimit, goldMinerLimitTimeKey, profileGoldMinerLimit, timestampRoundoff, type GoldMinerLimitAction } from "./goldMinerLimit"
 import { manualWorkerMoveIdentities, recordManualWorkerMoveBoundary, type ManualWorkerMoveAction, type ManualWorkerMoveResult, type ManualWorkerMoveSource } from "./manualWorkerMoves"
 import { GOLD_MINE_CAPACITY, growingWoodTravelTime } from "./gatheringRules"
-import { MAX_PLAN_ACTIONS, MAX_SIMULATION_STEPS, validateEconomyDurations, validatePlanTime } from "./plannerLimits"
+import { MAX_SIMULATION_STEPS, MAX_WORKER_COUNT, validateEconomyDurations, validatePlanTime } from "./plannerLimits"
 import type { PlayerBuildingLevels } from "./playerLevels"
 import { scrollEffect, whipEffect, type ScrollId } from "./scrolls"
 
@@ -151,7 +151,7 @@ export class WorkerEconomy {
         this.profileGoldLimit = profileGoldMinerLimit(settings)
         validateEconomyDurations(settings, Math.max(settings.workerCount, settings.goldWorkers + settings.woodWorkers))
         for (const count of [settings.workerCount, settings.goldWorkers, settings.woodWorkers]) {
-            if (!Number.isInteger(count) || count < 0 || count > MAX_PLAN_ACTIONS + 5) throw new Error("Unsupported worker count.")
+            if (!Number.isInteger(count) || count < 0 || count > MAX_WORKER_COUNT) throw new Error("Unsupported worker count.")
         }
         for (let i = 0; i < settings.goldWorkers; i++) {
             this.addWorker("gold", true)
@@ -186,7 +186,7 @@ export class WorkerEconomy {
     }
 
     addWorker(assignment: GatheringWorker["assignment"], isInitialGoldWorker = false) {
-        if (this.workers.length >= MAX_PLAN_ACTIONS + 5) throw new Error("Unsupported worker count.")
+        if (this.workers.length >= MAX_WORKER_COUNT) throw new Error("Unsupported worker count.")
         const worker: GatheringWorker = {
             id: this.workers.length,
             assignment,

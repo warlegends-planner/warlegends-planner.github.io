@@ -9,10 +9,39 @@ beforeEach(() => window.localStorage.clear())
 afterEach(() => { window.localStorage.clear(); jest.restoreAllMocks() })
 const change = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 
+test.each(["Light", "Dark"])("%s starts with the part-two resources and opening allocation", faction => {
+    render(<App />)
+    fireEvent.click(screen.getByRole("button", { name: faction }))
+    expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("400")
+    expect((screen.getByLabelText("Starting wood") as HTMLInputElement).value).toBe("300")
+    expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 2")).toBeTruthy()
+    const slider = screen.getByRole("slider", { name: "Initial gold miners" })
+    expect(slider.getAttribute("min")).toBe("1")
+    expect(slider.getAttribute("max")).toBe("5")
+    change("Initial gold miners", "5")
+    expect(screen.getByText("Initial gold miners: 5 · Initial wood gatherers: 1")).toBeTruthy()
+})
+
+test("a part-one v3 draft restores explicit resources and commands with six starting workers", () => {
+    window.localStorage.setItem("wl-build-draft-v3-light", JSON.stringify({
+        format: "wl-build-order", version: 3, gameRulesVersion: "2026-11-22.1", faction: "light",
+        gameProfile: { player: { startingGold: 150, startingWood: 50 } },
+        buildOrder: [{ type: "allocate-workers", goldWorkers: 5 }, ...Array.from({ length: 5 }, () => ({ itemId: "worker" }))],
+    }))
+    render(<App />)
+    expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("150")
+    expect((screen.getByLabelText("Starting wood") as HTMLInputElement).value).toBe("50")
+    expect(screen.getByText("Initial gold miners: 5 · Initial wood gatherers: 1")).toBeTruthy()
+    expect(screen.getAllByRole("button", { name: "Remove Worker" })).toHaveLength(5)
+    const blocked = screen.getByRole("region", { name: "Blocked actions" })
+    expect(within(blocked).getByText("#5 Worker — Blocked")).toBeTruthy()
+    expect(within(blocked).getByText("Insufficient supply: requires 2, available 0 (20/20 used)")).toBeTruthy()
+})
+
 test("opening belongs to the order, persists with actions, and resource reset preserves it", () => {
     const first = render(<App />)
     const opening = screen.getByRole("region", { name: "Opening worker allocation" })
-    expect(within(opening).getByText("Initial worker allocation (5 workers)")).toBeTruthy()
+    expect(within(opening).getByText("Initial worker allocation (6 workers)")).toBeTruthy()
     expect(opening.closest(".order")).toBeTruthy()
     expect(first.container.querySelector(".economy")!.querySelector('input[type="range"]')).toBeNull()
     expect(within(opening).queryByRole("button")).toBeNull()
@@ -27,7 +56,7 @@ test("opening belongs to the order, persists with actions, and resource reset pr
     expect((screen.getByLabelText("Initial gold miners") as HTMLInputElement).value).toBe("2")
     fireEvent.click(screen.getByRole("button", { name: "Dark" }))
     const darkOpening = screen.getByRole("region", { name: "Opening slave allocation" })
-    expect(within(darkOpening).getByText("Initial slave allocation (5 slaves)")).toBeTruthy()
+    expect(within(darkOpening).getByText("Initial slave allocation (6 slaves)")).toBeTruthy()
     change("Initial gold miners", "3")
     fireEvent.click(actions.getByRole("button", { name: /^Slave \d/ }))
     expect(screen.getByText("Total slaves")).toBeTruthy()
@@ -55,12 +84,12 @@ test("version 1 resource storage is not loaded", () => {
         player: { ...initialGameProfile.player, startingGold: 777 },
     }))
     const first = render(<App />)
-    expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("150")
-    expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 1")).toBeTruthy()
+    expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("400")
+    expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 2")).toBeTruthy()
     expect(loadFactionProfiles().light.map).toEqual(initialGameProfile.map)
     first.unmount()
     render(<App />)
-    expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 1")).toBeTruthy()
+    expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 2")).toBeTruthy()
 })
 
 test("invalid stored actions fall back independently without resetting profiles", () => {

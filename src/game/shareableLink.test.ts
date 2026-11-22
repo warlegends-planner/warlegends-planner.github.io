@@ -1,10 +1,11 @@
 import { deflate } from "pako"
 import { createShareableLink, MAX_SHARE_LINK_LENGTH, parseShareableLink } from "./shareableLink"
-import { FILE_VERSION, GAME_RULES_VERSION, MAX_FILE_BYTES } from "./buildOrderFile"
+import { buildOrderCommand, FILE_VERSION, GAME_RULES_VERSION, MAX_FILE_BYTES, parseBuildOrder, serializeBuildOrder } from "./buildOrderFile"
 import { economyFromProfile, initialGameProfile } from "./gameProfile"
 import { factions, type FactionId } from "./gameData"
 import { simulateBuildOrder } from "./buildSimulation"
 import legacyBuildV2 from "./__fixtures__/legacyBuildV2.json"
+import economyPreviewPartOneV3 from "./__fixtures__/economyPreviewPartOneV3.json"
 
 function encodeDocument(value: unknown) {
     let binary = ""
@@ -35,9 +36,10 @@ test.each<FactionId>(["light", "dark"])("%s links preserve duplicate actions and
     expect(simulateBuildOrder(result.buildOrder, economyFromProfile(result.gameProfile), 10, 20, 20, factions[faction].startingTownHall).plan).toEqual(plan)
 })
 
-test("empty order links support profile sharing", () => {
-    const url = new URL(createShareableLink("https://example.com", "light", initialGameProfile, []))
-    expect(parseShareableLink(url.hash)!.buildOrder).toEqual([])
+test.each([0, 1, 2, 3, 4, 5, 6])("empty order links share a profile and an opening of %i gold miners", goldWorkers => {
+    const opening = { type: "allocate-workers" as const, goldWorkers }
+    const url = new URL(createShareableLink("https://example.com", "light", initialGameProfile, [], opening))
+    expect(parseShareableLink(url.hash)).toMatchObject({ buildOrder: [], opening, gameProfile: initialGameProfile })
 })
 
 
@@ -53,6 +55,23 @@ test.each(["#build=3.", "#build=3.invalid!", "#build=3.abcd", "#build=3.eJyrVkr"
 test("a v2 share link and a v2 document under a v3 prefix produce version errors", () => {
     expect(() => parseShareableLink(legacyBuildV2.hash)).toThrow("Unsupported shareable link version")
     expect(() => parseShareableLink(encodeDocument(legacyBuildV2.document))).toThrow("Unsupported JSON format version: 2")
+})
+
+test("fixed part-one v3 JSON and share link load and re-export with their original profile and commands", () => {
+    const { document, hash } = economyPreviewPartOneV3
+    const parsed = parseBuildOrder(JSON.stringify(document))
+    expect(parseShareableLink(hash)).toEqual(parsed)
+    expect(parsed.warning).toContain("current rules")
+    const { faction, gameProfile, opening, buildOrder } = parsed
+    expect(gameProfile).toEqual(document.gameProfile)
+    expect([opening, ...buildOrder.map(buildOrderCommand)]).toEqual(document.buildOrder)
+    const economy = economyFromProfile(gameProfile, opening)
+    const plan = simulateBuildOrder(buildOrder, economy, 12, gameProfile.player.baseFoodLimit, economy.foodPerFarm,
+        factions[faction].startingTownHall).plan
+    const exported = serializeBuildOrder(faction, gameProfile, plan, false, opening)
+    expect(JSON.parse(exported)).toEqual({ ...document, gameRulesVersion: GAME_RULES_VERSION })
+    const shared = createShareableLink("https://example.com", faction, gameProfile, plan, opening)
+    expect(parseShareableLink(new URL(shared).hash)).toEqual({ ...parsed, warning: null })
 })
 
 test("link documents reuse JSON validation, ignore timings, and warn on different rules", () => {

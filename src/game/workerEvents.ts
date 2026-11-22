@@ -1,4 +1,4 @@
-import { MAX_PLAN_ACTIONS, validateCommandTime, validatePlanTime } from "./plannerLimits"
+import { MAX_WORKER_COUNT, validateCommandTime, validatePlanTime } from "./plannerLimits"
 import type { FactionId, PlannerItem } from "./gameData"
 
 export type WorkerEventCommand = { type: "make-idle" | "make-active"; commandTime: number; count: number; travelDuration?: number }
@@ -12,8 +12,8 @@ export function workerEventIdentity(type: WorkerEventCommand["type"], faction: F
 
 export function parseWorkerEvent(command: WorkerEventCommand) {
     validateCommandTime(command.commandTime)
-    if (!Number.isSafeInteger(command.count) || command.count < 1 || command.count > MAX_PLAN_ACTIONS + 5)
-        throw new Error(`Worker count must be a positive integer no greater than ${MAX_PLAN_ACTIONS + 5}.`)
+    if (!Number.isSafeInteger(command.count) || command.count < 1 || command.count > MAX_WORKER_COUNT)
+        throw new Error(`Worker count must be a positive integer no greater than ${MAX_WORKER_COUNT}.`)
     const travelDuration = command.type === "make-active" ? command.travelDuration ?? 0 : 0
     validatePlanTime(travelDuration, "Reactivation travel")
     return { ...command, travelDuration }

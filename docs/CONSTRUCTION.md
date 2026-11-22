@@ -75,9 +75,11 @@ travelling to a building, constructing, or returning remain excluded from Make i
 losses. Returning gatherers are eligible for construction and upgrades immediately at completion.
 If no eligible worker exists, the command waits for a worker to become eligible.
 
-The planner assigns all five starting workers to gold or wood; the UI permits 1–4 gold miners, while
-JSON/API opening allocations permit 0–5. Use Make idle during the build to pause gathering. Newly
-trained workers join gold up to the profile-derived threshold or active gold miner limit, then wood.
+The planner assigns all six starting workers to gold or wood. The UI permits 1–5 gold miners, and
+JSON and API opening allocations permit 0–6. [Opening defaults](../src/game/gameProfile.ts) · [Planner slider](../src/App.tsx) · [Import validation](../src/game/buildOrderFile.ts)
+
+Use Make idle during the build to pause gathering. Newly trained workers join gold up to the
+profile-derived threshold or active gold miner limit, then wood.
 Workers temporarily constructing still count toward their saved resource assignment.
 
 ## Interrupted gathering

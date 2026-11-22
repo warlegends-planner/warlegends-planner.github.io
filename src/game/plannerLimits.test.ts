@@ -73,6 +73,25 @@ test("hostile profile durations and gathering cycles fail validation before simu
     expect(() => parseBuildOrder(JSON.stringify(doc))).toThrow("budget")
 })
 
+test("a v3 profile near the gathering budget still loads with six starting workers", () => {
+    const draft = {
+        format: "wl-build-order", version: 3, gameRulesVersion: "2026-11-22.1", faction: "light",
+        gameProfile: { basic: { woodGatherTime: 6.42 }, map: { sawmillWoodTravelTime: 0 } },
+        buildOrder: [{ type: "allocate-workers", goldWorkers: 4 }],
+    }
+    const { gameProfile, opening } = parseBuildOrder(JSON.stringify(draft))
+    expect(gameProfile.basic.woodGatherTime).toBe(6.42)
+    expect(gameProfile.player).toMatchObject({ startingGold: 400, startingWood: 300 })
+    expect(economyFromProfile(gameProfile, opening)).toMatchObject({ workerCount: 6, goldWorkers: 4, woodWorkers: 2 })
+})
+
+test("six starting workers leave capacity for a recruit from every supported action", () => {
+    const workers = new WorkerEconomy(economy)
+    for (let i = 0; i < MAX_PLAN_ACTIONS; i++) workers.addWorker("wood")
+    expect(workers.workers).toHaveLength(106)
+    expect(() => workers.addWorker("wood")).toThrow("Unsupported worker count")
+})
+
 test("simulation remains within 30 minutes and blocks late construction and builder returns", () => {
     const scroll = createScrollAction({ type: "use-scroll", scrollId: "gold-rush", commandTime: MAX_COMMAND_SECONDS }, "light")
     const result = simulate([resource(MAX_COMMAND_SECONDS), scroll], { ...economy, startingMana: 100, baseManaLimit: 100 })

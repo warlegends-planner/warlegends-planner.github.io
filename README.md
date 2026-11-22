@@ -23,8 +23,9 @@ If the switch takes more than 100 ms, the planner shows a spinner while loading 
 
 ### Build order
 
-- Use **Initial worker allocation** (Light) or **Initial slave allocation** (Dark) to split your starting
-  workers between gold and wood.
+- Fresh builds start with 400 gold, 300 wood, and six workers. Use **Initial worker allocation**
+  (Light) or **Initial slave allocation** (Dark) to assign 1–5 workers to gold. The default is four
+  on gold and two on wood. [Opening rules](docs/GAME_MODEL.md#factions-and-initial-state)
 - From **Worker events** (Light) or **Slave events** (Dark), choose **Limit gold miners** to control gold
   assignments from a chosen time. Gatherers can switch after delivering a load, and empty-handed
   builders can switch when construction finishes.
@@ -60,10 +61,11 @@ number of gold miners. Miners can go idle or build during a gather and resume th
 - Expand **JSON files** to import a build or export a backup. See the
   [file-format guide](docs/BUILD_ORDER_FILES.md) for details.
 
-The new economy preview uses v3 JSON files, share links, and browser saves. Older files and links
-produce a version error. If the preview would otherwise restore an older browser save, it starts
-with the corresponding preview defaults and shows a warning. Existing v2 saves are available in
-the old planner.
+The new economy preview uses v3 JSON files, share links, and browser saves. Existing v3 plans
+keep their saved resource values, gold miner count, and commands and recalculate with the current
+rules. Earlier files and links produce a version error. If the preview would otherwise restore
+an older browser save, it starts with the corresponding preview defaults and shows a warning.
+Existing v2 saves are available in the old planner.
 
 Plans support up to **100 actions** after the opening allocation and a **30-minute** simulation.
 Timings are estimates you can check in-game. See the [game model](docs/GAME_MODEL.md).

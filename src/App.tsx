@@ -49,7 +49,7 @@ import {
     type PlannerItem,
 } from "./game/gameData"
 import { manaAt, projectedGoldAssignmentsBefore, resourceAt, workerAllocationAt } from "./game/resourceSimulation"
-import { economyFromProfile, type GameProfile } from "./game/gameProfile"
+import { economyFromProfile, initialOpeningAction, STARTING_WORKER_COUNT, type GameProfile } from "./game/gameProfile"
 import { loadSavedProfile, saveProfile } from "./game/profileStorage"
 import { discardFactionDraft, loadActiveFaction, saveActiveFaction, loadFactionDrafts, saveFactionDrafts } from "./game/draftStorage"
 import type { BuildDraft } from "./game/draftStorage"
@@ -63,6 +63,9 @@ import "./layout-overrides.css"
 import "./build-order-files.css"
 import "./scrolls.css"
 import "./build-order-busy.css"
+
+const minimumOpeningGoldWorkers = 1
+const maximumOpeningGoldWorkers = STARTING_WORKER_COUNT - 1
 
 const workerResourceEventIcons: Partial<Record<PlannerItem["icon"], Record<FactionId, string>>> = {
     limitGoldMiners: {
@@ -388,7 +391,7 @@ export default function App() {
         const commitAllocation = () => {
             const value = slider.valueAsNumber
             slider.value = String(economy.goldWorkers)
-            if (Number.isFinite(value)) setOpeningGoldWorkers(Math.min(4, Math.max(1, Math.round(value))))
+            if (Number.isFinite(value)) setOpeningGoldWorkers(Math.min(maximumOpeningGoldWorkers, Math.max(minimumOpeningGoldWorkers, Math.round(value))))
         }
         // React's range onChange fires for every movement. The native change
         // event commits on pointer release and on each keyboard adjustment.
@@ -484,7 +487,7 @@ export default function App() {
         setDependencyError(null)
         setBuildOrder(current => current.filter(entry => entry !== item))
     }
-    const defaultGoldWorkers = Math.min(4, initialWorkerCount)
+    const defaultGoldWorkers = initialOpeningAction.goldWorkers
     const clearBuildOrder = () => {
         updateDraft(factionId, { items: [], opening: { type: "allocate-workers", goldWorkers: defaultGoldWorkers } }, gameProfile, () => {
             setActionNotice(null)
@@ -898,7 +901,8 @@ export default function App() {
                         <section className="opening-action" aria-label={`Opening ${workerName} allocation`}>
                             <div className="worker-allocation">
                                 <label htmlFor="initial-worker-allocation">Initial {workerName} allocation ({initialWorkerCount} {workerName}s)</label>
-                                <input ref={openingSlider} id="initial-worker-allocation" type="range" min={1} max={4} step={1}
+                                <input ref={openingSlider} id="initial-worker-allocation" type="range"
+                                    min={minimumOpeningGoldWorkers} max={maximumOpeningGoldWorkers} step={1}
                                     aria-label="Initial gold miners"
                                     aria-valuetext={`${economy.goldWorkers} gold miners, ${economy.woodWorkers} wood gatherers`}
                                     defaultValue={economy.goldWorkers} />

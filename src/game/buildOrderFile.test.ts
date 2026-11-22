@@ -219,7 +219,7 @@ test("invalid JSON has a readable error", () => {
     expect(() => parseBuildOrder("{")).toThrow("not valid JSON")
 })
 
-test.each([0, 2, 5])("opening allocation %s round trips and reproduces resource deliveries", goldWorkers => {
+test.each([0, 1, 2, 3, 4, 5, 6])("opening allocation %s round trips and reproduces resource deliveries", goldWorkers => {
     const opening = { type: "allocate-workers" as const, goldWorkers }
     const worker = factions.light.items.find(item => item.id === "worker")!
     const economy = economyFromProfile(profile, opening)
@@ -240,7 +240,7 @@ test.each([
     ["empty actions", (doc: any) => { doc.buildOrder = [] }],
     ["negative allocation", (doc: any) => { doc.buildOrder[0].goldWorkers = -1 }],
     ["missing allocation", (doc: any) => { delete doc.buildOrder[0].goldWorkers }],
-    ["allocation exceeds count", (doc: any) => { doc.buildOrder[0].goldWorkers = 6 }],
+    ["allocation exceeds count", (doc: any) => { doc.buildOrder[0].goldWorkers = 7 }],
     ["duplicate opening", (doc: any) => { doc.buildOrder.push(doc.buildOrder[0]) }],
     ["misplaced opening", (doc: any) => { doc.buildOrder.reverse() }],
 ])("rejects %s without accepting an ambiguous opening", (_name, mutate) => {

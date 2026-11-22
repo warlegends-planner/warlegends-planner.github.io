@@ -6,7 +6,7 @@ import { workerAllocationAt } from "./resourceSimulation"
 import { createScrollAction } from "./scrolls"
 
 function simulate(faction: FactionId, items: PlannerItem[], economy: ReturnType<typeof economyFromProfile>) {
-    return simulateBuildOrder(items, economy, 10, 20, economy.foodPerFarm, factions[faction].startingTownHall, { until: 60 })
+    return simulateBuildOrder(items, economy, 12, 20, economy.foodPerFarm, factions[faction].startingTownHall, { until: 60 })
 }
 
 test.each<FactionId>(["light", "dark"])("%s preview deposits 65 gold after the opening trip", faction => {
@@ -36,11 +36,11 @@ test.each<FactionId>(["light", "dark"])("%s recruits follow effective mining tim
         return workerAllocationAt(economy, orderedPlan, 60)
     }
 
-    expect(allocation(defaultEconomy, [worker])).toMatchObject({ total: 6, gold: 4, wood: 2 })
-    expect(allocation(economyFromProfile(travelProfile), [worker])).toMatchObject({ total: 6, gold: 4, wood: 2 })
+    expect(allocation(defaultEconomy, [worker])).toMatchObject({ total: 7, gold: 4, wood: 3 })
+    expect(allocation(economyFromProfile(travelProfile), [worker])).toMatchObject({ total: 7, gold: 4, wood: 3 })
     const equippedEconomy = economyFromProfile(equippedProfile)
-    expect(allocation(equippedEconomy, [worker])).toMatchObject({ total: 6, gold: 5, wood: 1 })
-    expect(allocation(equippedEconomy, [limit, worker])).toMatchObject({ total: 6, gold: 4, wood: 2 })
+    expect(allocation(equippedEconomy, [worker])).toMatchObject({ total: 7, gold: 5, wood: 2 })
+    expect(allocation(equippedEconomy, [limit, worker])).toMatchObject({ total: 7, gold: 4, wood: 3 })
 })
 
 test.each([[10, 75], [10.5, 65]])("Gold Rush cast at %ss fixes the opening load at %s gold", (commandTime, gold) => {

@@ -36,18 +36,19 @@ catalogs, with Castle/Citadel levels 1–4 available in the action picker. Light
 and Lumber Gathering; Dark scrolls are Whip and Legion's Call. See the catalog guide for each
 faction's units, producers, prerequisites, and building limits.
 
-Each game starts with one completed Castle/Citadel and five Workers/Slaves. The initial town hall
+Each game starts with one completed Castle/Citadel and six Workers/Slaves. The initial town hall
 costs nothing and can produce workers after the configured order delay. Worker count is a game-rule
 constant, not a profile field.
 
-The required opening allocation defaults to four gold miners and one wood gatherer. The UI slider
-permits 1–4 gold miners; JSON/API allocation accepts integers 0–5. All remaining starting workers
-gather wood. Initial food usage is 10, regardless of the split. During the build, Make idle pauses
+The required opening allocation defaults to four gold miners and two wood gatherers. The UI slider
+permits 1–5 gold miners. JSON and API allocations accept integers 0–6. All remaining starting workers
+gather wood. Initial food usage is 12, regardless of the split. During the build, Make idle pauses
 workers and Make active restores their saved assignments.
 
-Default resources are 150 gold, 50 wood, 20 base food capacity, and 35 mana with 50 base mana
+Default resources are 400 gold, 300 wood, 20 base food capacity, and 35 mana with 50 base mana
 capacity. Initial mana-well ownership is zero. Profile fields are editable or, for hidden settings,
 configurable through JSON. Personal profiles and working drafts are independent per faction.
+[Starting values](../src/game/gameProfile.ts) · [Planner slider](../src/App.tsx) · [Import validation](../src/game/buildOrderFile.ts)
 
 ## Resource cycles
 

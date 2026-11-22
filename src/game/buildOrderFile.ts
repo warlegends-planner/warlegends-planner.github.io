@@ -18,7 +18,7 @@ import { createScrollAction, scrollCommand, type ScrollCommand } from "./scrolls
 
 export const FILE_VERSION = 3
 // Bump when catalog values or simulation rules change; historical rules are not retained.
-export const GAME_RULES_VERSION = "2026-11-22.1"
+export const GAME_RULES_VERSION = "2026-11-22.2"
 export const MAX_FILE_BYTES = 1024 * 1024
 export type BuildOrderDocument = {
     format: "wl-build-order"
@@ -143,7 +143,7 @@ export function parseBuildOrder(text: string): {
     if (first.type !== "allocate-workers") throw new Error("The first action must allocate starting workers.")
     validateEventConstructionModifier(first.construction)
     const goldWorkers = number(first.goldWorkers, "Opening action.goldWorkers", false, true)
-    if (goldWorkers > STARTING_WORKER_COUNT) throw new Error("The opening allocation exceeds the starting worker count of five.")
+    if (goldWorkers > STARTING_WORKER_COUNT) throw new Error(`The opening allocation exceeds the starting worker count of ${STARTING_WORKER_COUNT}.`)
     const opening: OpeningAction = { type: "allocate-workers", goldWorkers }
     const faction = doc.faction
     const catalog = new Map(factions[faction].items.map(item => [item.id, item]))

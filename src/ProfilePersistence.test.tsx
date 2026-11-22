@@ -37,7 +37,7 @@ test.each([false, true].flatMap(saved => [false, true].flatMap(hasDraft =>
             fireEvent.change(screen.getByLabelText("Import build order JSON"), { target: { files: [file] } })
             await waitFor(() => expect(gold()).toBe("999"))
         }
-        const expected = source !== "direct" ? "999" : hasDraft ? "888" : saved ? "777" : "150"
+        const expected = source !== "direct" ? "999" : hasDraft ? "888" : saved ? "777" : "400"
         expect(gold()).toBe(expected)
         expect(loadSavedProfile("light")).toEqual(saved ? personal : null)
         expect((screen.getByRole("button", { name: "Load saved profile" }) as HTMLButtonElement).disabled).toBe(!saved)
@@ -120,7 +120,7 @@ test.each([
     render(<App />)
     const notice = screen.getByRole("status")
     expect(notice.textContent).toContain(warning)
-    expect(gold()).toBe("150")
+    expect(gold()).toBe("400")
     expect((screen.getByLabelText("Initial gold miners") as HTMLInputElement).value).toBe("4")
     expect(screen.queryByRole("button", { name: "Remove Worker" })).toBeNull()
     expect((screen.getByRole("button", { name: "Load saved profile" }) as HTMLButtonElement).disabled).toBe(true)
@@ -212,7 +212,7 @@ test("missing drafts do not warn or create storage; invalid inactive drafts warn
     expect(screen.queryByText(resetNotice)).toBeNull()
     click("Dark")
     expect(screen.getByText(resetNotice)).toBeTruthy()
-    expect(gold()).toBe("150")
+    expect(gold()).toBe("400")
     expect(window.localStorage.getItem(draftStorageKey("dark"))).toBeNull()
     second.unmount()
     render(<App />)

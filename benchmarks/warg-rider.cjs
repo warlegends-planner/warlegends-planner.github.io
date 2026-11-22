@@ -26,7 +26,8 @@ function prepare() {
     assert(buildOrder.every((item, index) => changedBuild[index] === item))
     assert.equal(changedBuild.at(-1), rider)
 
-    const economy = economyFromProfile(gameProfile, opening)
+    // The fixed scroll timestamps and checksum are calibrated to the part-one opening.
+    const economy = { ...economyFromProfile(gameProfile, opening), workerCount: 5, woodWorkers: 5 - opening.goldWorkers }
     const initialFoodUsed = (economy.goldWorkers + economy.woodWorkers) * 2
     return { buildOrder, changedBuild, args: [economy, initialFoodUsed, gameProfile.player.baseFoodLimit, economy.foodPerFarm, factionData.startingTownHall] }
 }

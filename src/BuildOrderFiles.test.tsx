@@ -55,7 +55,7 @@ test("success notices stay for five seconds after the latest operation and suppo
         render(<App />)
         const loadTemplate = () => {
             fireEvent.click(screen.getByText("Share / Import"))
-            fireEvent.click(screen.getByRole("button", { name: "10 workers T2 on basic account", exact: true }))
+            fireEvent.click(screen.getByRole("button", { name: "11 workers T2 on basic account", exact: true }))
         }
         loadTemplate()
         expect(screen.getByRole("status").classList.contains("file-notice-success")).toBe(true)
@@ -88,11 +88,11 @@ test("shared-link error popups also disappear after five seconds", () => {
 })
 
 test.each([
-    ["light", "10 workers T2 on basic account", ["worker", "worker", "worker", "worker", "barracks", "farm", "worker", "castle-lvl-2"]],
-    ["light", "10 workers T2 with swordsman", ["worker", "worker", "worker", "barracks", "worker", "farm", "worker", "swordsman", "castle-lvl-2"]],
-    ["dark", "10 slaves T2 on basic account", ["slave", "slave", "slave", "slave", "barracks", "pigsty", "slave", "citadel-lvl-2"]],
-    ["dark", "10 slaves T2 with goon", ["slave", "slave", "slave", "barracks", "slave", "pigsty", "slave", "goon", "citadel-lvl-2"]],
-    ["dark", "11 slaves T2 on basic account", ["slave", "slave", "sawmill", "slave", "slave", "pigsty", "slave", "barracks", "slave", "citadel-lvl-2"]],
+    ["light", "11 workers T2 on basic account", ["worker", "worker", "worker", "worker", "barracks", "farm", "worker", "castle-lvl-2"]],
+    ["light", "11 workers T2 with swordsman", ["worker", "worker", "worker", "barracks", "worker", "farm", "worker", "swordsman", "castle-lvl-2"]],
+    ["dark", "11 slaves T2 on basic account", ["slave", "slave", "slave", "slave", "barracks", "pigsty", "slave", "citadel-lvl-2"]],
+    ["dark", "11 slaves T2 with goon", ["slave", "slave", "slave", "barracks", "slave", "pigsty", "slave", "goon", "citadel-lvl-2"]],
+    ["dark", "12 slaves T2 on basic account", ["slave", "slave", "sawmill", "slave", "slave", "pigsty", "slave", "barracks", "slave", "citadel-lvl-2"]],
 ] as const)("%s template %s keeps the entire game profile and persists the exact order", (faction, name, ids) => {
     const confirm = jest.spyOn(window, "confirm").mockReturnValue(true)
     const profile = {
@@ -109,7 +109,7 @@ test.each([
         fireEvent.click(screen.getByText("Share / Import"))
         fireEvent.click(screen.getByRole("button", { name, exact: true }))
         expect(confirm).not.toHaveBeenCalled()
-        const goldWorkers = name === "11 slaves T2 on basic account" ? 4 : 3
+        const goldWorkers = name === "12 slaves T2 on basic account" ? 4 : 3
         const expected = [{ type: "allocate-workers", goldWorkers }, ...ids.map(itemId => ({ itemId }))]
         expect(JSON.parse(window.localStorage.getItem(draftStorageKey(faction))!).buildOrder).toEqual(expected)
         expect(JSON.parse(window.localStorage.getItem(profileStorageKey(faction))!).gameProfile).toEqual(profile)
@@ -130,7 +130,7 @@ test("template orders warn before replacement and cancellation retains the draft
         fireEvent.click(screen.getByRole("button", { name: /^Sawmill \d+ gold/ }))
         const original = window.localStorage.getItem(draftStorageKey("light"))
         fireEvent.click(screen.getByText("Share / Import"))
-        const template = screen.getByRole("button", { name: "10 workers T2 with swordsman", exact: true })
+        const template = screen.getByRole("button", { name: "11 workers T2 with swordsman", exact: true })
         fireEvent.click(template)
         expect(confirm).toHaveBeenCalledWith(expect.stringContaining("will replace your current build order"))
         expect(window.localStorage.getItem(draftStorageKey("light"))).toBe(original)
@@ -149,18 +149,18 @@ test("template suggestions follow the selected faction and leave the other facti
     const darkDraft = window.localStorage.getItem(draftStorageKey("dark"))
     fireEvent.click(screen.getByText("Share / Import"))
     const templates = screen.getByRole("region", { name: "Start from template" })
-    expect(within(templates).getByRole("button", { name: "10 slaves T2 on basic account", exact: true })).toBeTruthy()
-    expect(within(templates).getByRole("button", { name: "10 slaves T2 with goon", exact: true })).toBeTruthy()
-    expect(within(templates).queryByRole("button", { name: /10 workers/ })).toBeNull()
+    expect(within(templates).getByRole("button", { name: "11 slaves T2 on basic account", exact: true })).toBeTruthy()
+    expect(within(templates).getByRole("button", { name: "11 slaves T2 with goon", exact: true })).toBeTruthy()
+    expect(within(templates).queryByRole("button", { name: /11 workers/ })).toBeNull()
     expect(within(templates).getAllByRole("button").map(button => button.textContent)).toEqual([
-        "10 slaves T2 with goon", "10 slaves T2 on basic account", "11 slaves T2 on basic account",
+        "11 slaves T2 with goon", "11 slaves T2 on basic account", "12 slaves T2 on basic account",
     ])
     fireEvent.click(screen.getByRole("button", { name: "Light", exact: true }))
     fireEvent.click(screen.getByText("Share / Import"))
     expect(within(screen.getByRole("region", { name: "Start from template" })).getAllByRole("button").map(button => button.textContent)).toEqual([
-        "10 workers T2 with swordsman", "10 workers T2 on basic account",
+        "11 workers T2 with swordsman", "11 workers T2 on basic account",
     ])
-    fireEvent.click(screen.getByRole("button", { name: "10 workers T2 on basic account", exact: true }))
+    fireEvent.click(screen.getByRole("button", { name: "11 workers T2 on basic account", exact: true }))
     expect(window.localStorage.getItem(draftStorageKey("dark"))).toBe(darkDraft)
     fireEvent.click(screen.getByRole("button", { name: "Dark", exact: true }))
     expect(screen.getByRole("button", { name: "Remove Slave" })).toBeTruthy()
@@ -286,7 +286,7 @@ test("Copy link copies the current profile without timings and closes the menu",
         expect(sharedDocument.buildOrder).toEqual([{ type: "allocate-workers", goldWorkers: 3 }, { itemId: "worker" }])
         expect(result.gameProfile.player.startingGold).toBe(777)
         expect(result.opening.goldWorkers).toBe(3)
-        expect(5 - result.opening.goldWorkers).toBe(2)
+        expect(economyFromProfile(result.gameProfile, result.opening).woodWorkers).toBe(3)
         writeText.mockRejectedValueOnce(new Error("Clipboard blocked"))
         fireEvent.click(screen.getByText("Share / Import"))
         fireEvent.click(screen.getByRole("button", { name: "Copy link" }))
@@ -362,9 +362,9 @@ test("Reset all restores every imported profile group while retaining faction, o
         await waitFor(() => expect(screen.getByRole("button", { name: "Dark", exact: true }).classList.contains("selected")).toBe(true))
         fireEvent.click(screen.getByRole("button", { name: "Reset all" }))
         expect(screen.queryByLabelText("Gold travel time (seconds each way)")).toBeNull()
-        expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("150")
-        expect((screen.getByLabelText("Starting wood") as HTMLInputElement).value).toBe("50")
-        expect(screen.getByText("Initial gold miners: 2 · Initial wood gatherers: 3")).toBeTruthy()
+        expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("400")
+        expect((screen.getByLabelText("Starting wood") as HTMLInputElement).value).toBe("300")
+        expect(screen.getByText("Initial gold miners: 2 · Initial wood gatherers: 4")).toBeTruthy()
         expect(screen.getByRole("button", { name: "Dark", exact: true }).classList.contains("selected")).toBe(true)
         expect(screen.getAllByRole("button", { name: "Remove Goon" })).toHaveLength(2)
         fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
@@ -405,8 +405,8 @@ test("import replaces faction, profile and order, recalculates timings and prese
     fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
     expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("2000")
     expect((screen.getByLabelText("Initial gold miners") as HTMLInputElement).value).toBe("2")
-    expect(screen.getByText("Initial gold miners: 2 · Initial wood gatherers: 3")).toBeTruthy()
-    expect((screen.getByRole("slider", { name: "Initial gold miners" }) as HTMLInputElement).max).toBe("4")
+    expect(screen.getByText("Initial gold miners: 2 · Initial wood gatherers: 4")).toBeTruthy()
+    expect((screen.getByRole("slider", { name: "Initial gold miners" }) as HTMLInputElement).max).toBe("5")
     expect((screen.getByLabelText("Base food limit") as HTMLInputElement).value).toBe("30")
     expect((screen.getByLabelText("Construction start delay (seconds)") as HTMLInputElement).value).toBe("2")
     expect((screen.getByLabelText("Order delay (seconds)") as HTMLInputElement).value).toBe("2.5")
@@ -426,13 +426,13 @@ test("import replaces faction, profile and order, recalculates timings and prese
     upload(JSON.stringify(invalidModifier))
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Construction time modifier is only available"))
     expect(order.getAllByRole("button", { name: "Remove Goon" })).toHaveLength(2)
-    const invalidOpening = { ...doc, buildOrder: [{ type: "allocate-workers", goldWorkers: 6 }, ...doc.buildOrder.slice(1)] }
+    const invalidOpening = { ...doc, buildOrder: [{ type: "allocate-workers", goldWorkers: 7 }, ...doc.buildOrder.slice(1)] }
     upload(JSON.stringify(invalidOpening))
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("exceeds the starting worker count"))
     expect((screen.getByLabelText("Initial gold miners") as HTMLInputElement).value).toBe("2")
     expect(order.getAllByRole("button", { name: "Remove Goon" })).toHaveLength(2)
     fireEvent.change(screen.getByRole("slider", { name: "Initial gold miners" }), { target: { value: "3" } })
-    expect(screen.getByText("Initial gold miners: 3 · Initial wood gatherers: 2")).toBeTruthy()
+    expect(screen.getByText("Initial gold miners: 3 · Initial wood gatherers: 3")).toBeTruthy()
     expect(screen.queryByText("Moving the slider uses 5 workers.")).toBeNull()
 })
 

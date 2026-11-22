@@ -72,9 +72,10 @@ with a clear error.
 
 ## Compatibility policy
 
-JSON schema version 3 and link encoding version 3 are the preview compatibility baseline. The
-change in gold gathering rules requires a fresh v3 document. Imports of earlier formats show a
-version error and preserve the active plan.
+JSON schema version 3 and link encoding version 3 are the preview compatibility baseline. Valid
+v3 drafts, files, and links retain their explicit starting resources, opening gold miner count,
+and commands. The planner calculates the timeline under the current rules. Imports of earlier
+formats show a version error and preserve the active plan.
 
 | Change | Version and compatibility requirements |
 | --- | --- |
@@ -211,10 +212,10 @@ for the detailed rule. Missing growth/cap fields in existing files and saved pro
 defaults; all three settings accept finite non-negative values up to 1800 seconds. Zero growth
 disables increases, and zero maximum makes new wood travel instantaneous.
 
-Every game starts with five workers, defined by a game-rule constant rather than a profile field.
-The opening action stores goldWorkers (0–5); wood gatherers are 5 minus goldWorkers and initial food
-usage is always 10. Game-profile durations remain simulation inputs. The current JSON format version
-is 3. Earlier schema versions produce a version error.
+Every game starts with six workers. The opening action stores `goldWorkers` (0–6). Wood gatherers
+are six minus `goldWorkers`, and initial food usage is 12. Game-profile durations remain simulation
+inputs. The current JSON format version is 3. Earlier schema versions produce a version error.
+[Opening defaults](../src/game/gameProfile.ts) · [Import validation](../src/game/buildOrderFile.ts)
 
 Example profile using the current defaults:
 
@@ -234,8 +235,8 @@ Example profile using the current defaults:
     "maxWoodTravelTime": 5
   },
   "player": {
-    "startingGold": 150,
-    "startingWood": 50,
+    "startingGold": 400,
+    "startingWood": 300,
     "baseFoodLimit": 20,
     "startingMana": 35,
     "baseManaLimit": 50,
@@ -286,9 +287,9 @@ participate in profile save/load and basic/all resets.
 Resource collection appears below the timeline, with starting resources, gathering reductions,
 food/mana settings, and player levels in the main grid. Advanced reveals travel and delay inputs;
 hidden Basic fields are preserved by imports and exports. The allocation slider lives in a fixed
-opening action at the top of Build order, ranges from 1 to 4 gold miners in whole workers, and
-cannot be removed or dragged. JSON/API allocations accept 0–5 gold miners. Moving the slider changes
-the build without changing the resource profile.
+opening action at the top of Build order, ranges from 1 to 5 gold miners in whole workers, and
+cannot be removed or dragged. JSON and API allocations accept 0–6 gold miners. Moving the slider changes
+the build without changing the resource profile. [Planner slider](../src/App.tsx)
 
 `buildOrder` begins with exactly one `{ "type": "allocate-workers", "goldWorkers": 4 }` entry,
 followed by `{ "itemId": "worker" }` catalog entries. The opening is required even when there are no
@@ -305,7 +306,7 @@ recalculates the schedule.
 
 Validation requires finite non-negative profile numbers, integer worker assignments, and strictly
 positive gathering durations. Files are limited to 1 MB, 100 subsequent actions plus the opening
-allocation, and five initial workers. Unknown additional fields are ignored. Errors leave the
+allocation, and six initial workers. Unknown additional fields are ignored. Errors leave the
 current planner state intact.
 
 ## Timed scroll commands

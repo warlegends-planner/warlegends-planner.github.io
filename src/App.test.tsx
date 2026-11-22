@@ -186,7 +186,7 @@ test("shared imports replace their faction draft and preserve the other draft", 
 })
 
 test("resource-blocked orders are highlighted in both panels and clear when resources are available", () => {
-    window.localStorage.setItem(draftStorageKey("light"), serializeBuildOrder("light", initialGameProfile, [], false, { type: "allocate-workers", goldWorkers: 5 }))
+    window.localStorage.setItem(draftStorageKey("light"), serializeBuildOrder("light", initialGameProfile, [], false, { type: "allocate-workers", goldWorkers: 6 }))
     const { container } = render(<App />)
     fireEvent.change(screen.getByLabelText("Starting wood"), { target: { value: "0" } })
     fireEvent.click(within(container.querySelector(".action-panel") as HTMLElement).getByRole("button", { name: /^Barracks \d/ }))
@@ -208,8 +208,8 @@ test("resource-blocked orders are highlighted in both panels and clear when reso
 test("a newly blocked Worker shows its food shortage in the notification and both panels", () => {
     const { container } = render(<App />)
     const actions = within(container.querySelector(".action-panel") as HTMLElement)
-    for (let i = 0; i < 6; i++) fireEvent.click(actions.getByRole("button", { name: /^Worker \d/ }))
-    const row = screen.getAllByRole("button", { name: "Remove Worker" })[5].closest("li")!
+    for (let i = 0; i < 5; i++) fireEvent.click(actions.getByRole("button", { name: /^Worker \d/ }))
+    const row = screen.getAllByRole("button", { name: "Remove Worker" })[4].closest("li")!
     const reason = "Insufficient supply: requires 2, available 0 (20/20 used)"
     expect(within(row).getByText(reason)).toBeTruthy()
     expect(within(screen.getByRole("region", { name: "Blocked actions" })).getByText(reason)).toBeTruthy()
@@ -219,19 +219,19 @@ test("a newly blocked Worker shows its food shortage in the notification and bot
     expect(screen.queryByRole("region", { name: "Blocked actions" })).toBeNull()
 })
 
-test("main worker slider selects one to four gold miners and retains it within its faction and advanced changes", () => {
+test("main worker slider selects one to five gold miners and retains it within its faction and advanced changes", () => {
     const { container } = render(<App />)
     const slider = screen.getByRole("slider", { name: "Initial gold miners" }) as HTMLInputElement
     expect(slider.min).toBe("1")
-    expect(slider.max).toBe("4")
+    expect(slider.max).toBe("5")
     expect(slider.step).toBe("1")
     expect(slider.closest("#advanced-profile")).toBeNull()
-    for (let gold = 1; gold <= 4; gold++) {
+    for (let gold = 1; gold <= 5; gold++) {
         fireEvent.change(slider, { target: { value: String(gold) } })
         expect(slider.value).toBe(String(gold))
-        expect(slider.getAttribute("aria-valuetext")).toBe(`${gold} gold miners, ${5 - gold} wood gatherers`)
-        expect(screen.getByText(`Initial gold miners: ${gold} · Initial wood gatherers: ${5 - gold}`)).toBeTruthy()
-        expect(container.querySelector(".resource-legend")!.textContent).toContain("10 / 20")
+        expect(slider.getAttribute("aria-valuetext")).toBe(`${gold} gold miners, ${6 - gold} wood gatherers`)
+        expect(screen.getByText(`Initial gold miners: ${gold} · Initial wood gatherers: ${6 - gold}`)).toBeTruthy()
+        expect(container.querySelector(".resource-legend")!.textContent).toContain("12 / 20")
     }
     fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
     expect(screen.queryByRole("spinbutton", { name: "Initial gold miners" })).toBeNull()
@@ -240,8 +240,8 @@ test("main worker slider selects one to four gold miners and retains it within i
     fireEvent.click(screen.getByRole("button", { name: "Dark" }))
     expect(slider.value).toBe("4")
     fireEvent.click(screen.getByRole("button", { name: "Light" }))
-    expect(slider.value).toBe("4")
-    expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 1")).toBeTruthy()
+    expect(slider.value).toBe("5")
+    expect(screen.getByText("Initial gold miners: 5 · Initial wood gatherers: 1")).toBeTruthy()
 })
 
 test("action cards expose hover costs and group upgrades in dropdown cards", () => {
@@ -369,9 +369,9 @@ test("resource collection follows the timeline and advanced settings retain edit
     expect(panels[1].classList.contains("timeline")).toBe(true)
     expect(panels[2].classList.contains("economy")).toBe(true)
     expect(container.querySelector(".workspace > .action-panel")).toBeNull()
-    expect((screen.getByLabelText("Starting wood") as HTMLInputElement).value).toBe("50")
+    expect((screen.getByLabelText("Starting wood") as HTMLInputElement).value).toBe("300")
     expect(screen.getByRole("slider", { name: "Initial gold miners" })).toBeTruthy()
-    expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 1")).toBeTruthy()
+    expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 2")).toBeTruthy()
     fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
     fireEvent.change(screen.getByLabelText("Initial gold miners"), { target: { value: "3" } })
     expect(screen.getByLabelText("Order delay (seconds)")).toBeTruthy()
@@ -379,7 +379,7 @@ test("resource collection follows the timeline and advanced settings retain edit
     expect(screen.queryByLabelText("Initial gold travel reduction (seconds)")).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Hide advanced" }))
     expect(screen.getByRole("slider", { name: "Initial gold miners" })).toBeTruthy()
-    expect(screen.getByText("Initial gold miners: 3 · Initial wood gatherers: 2")).toBeTruthy()
+    expect(screen.getByText("Initial gold miners: 3 · Initial wood gatherers: 3")).toBeTruthy()
     expect(screen.getByLabelText("Starting gold")).toBeTruthy()
     fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
     expect((screen.getByLabelText("Initial gold miners") as HTMLInputElement).value).toBe("3")
@@ -392,7 +392,7 @@ test("Miriel appears in the heroes row, consumes food, and removing her releases
     const hero = within(screen.getByRole("region", { name: "heroes" })).getByRole("button", { name: /Miriel/ })
     fireEvent.click(hero)
     const summary = container.querySelector(".resource-summary") as HTMLElement
-    expect(within(summary).getByText("20 / 40")).toBeTruthy()
+    expect(within(summary).getByText("22 / 40")).toBeTruthy()
     expect(Array.from(container.querySelectorAll(".queue-label")).some(label => label.textContent === "Altar of Heroes")).toBe(true)
     expect(container.querySelector(".event.hero")).toBeTruthy()
     const heroRow = screen.getByRole("button", { name: "Remove Miriel" }).closest("li")!
@@ -525,25 +525,25 @@ test("initial allocations derive food, and hovering reads exact delivery boundar
     const { container } = render(<App />)
     fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
     expect((screen.getByLabelText("Initial gold miners") as HTMLInputElement).value).toBe("4")
-    expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 1")).toBeTruthy()
+    expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 2")).toBeTruthy()
     expect(screen.queryByLabelText("Workers available")).toBeNull()
     expect(screen.queryByLabelText("Initial food used")).toBeNull()
     const chart = container.querySelector(".resource-chart") as HTMLElement
     jest.spyOn(chart, "getBoundingClientRect").mockReturnValue({ left: 0, width: 1200 } as DOMRect)
     fireEvent.mouseMove(chart, { clientX: 155 })
     expect(within(screen.getByRole("tooltip")).getByText("0:15.5")).toBeTruthy()
-    expect(within(screen.getByRole("tooltip")).getByText("Gold: 150")).toBeTruthy()
-    expect(within(screen.getByRole("tooltip")).getByText("Wood: 50")).toBeTruthy()
-    expect(within(screen.getByRole("tooltip")).getByText("Food: 10/20")).toBeTruthy()
+    expect(within(screen.getByRole("tooltip")).getByText("Gold: 400")).toBeTruthy()
+    expect(within(screen.getByRole("tooltip")).getByText("Wood: 300")).toBeTruthy()
+    expect(within(screen.getByRole("tooltip")).getByText("Food: 12/20")).toBeTruthy()
     fireEvent.mouseMove(chart, { clientX: 156 })
     expect(within(screen.getByRole("tooltip")).getByText("0:15.6")).toBeTruthy()
-    expect(within(screen.getByRole("tooltip")).getByText("Gold: 280")).toBeTruthy()
+    expect(within(screen.getByRole("tooltip")).getByText("Gold: 530")).toBeTruthy()
     expect(container.querySelectorAll(".hover-line").length).toBe(2)
     fireEvent.mouseLeave(chart)
     expect(screen.queryByRole("tooltip")).toBeNull()
     fireEvent.change(screen.getByLabelText("Initial gold miners"), { target: { value: "3" } })
     fireEvent.mouseMove(chart, { clientX: 0 })
-    expect(within(screen.getByRole("tooltip")).getByText("Food: 10/20")).toBeTruthy()
+    expect(within(screen.getByRole("tooltip")).getByText("Food: 12/20")).toBeTruthy()
 })
 
 test("latest-command markers stay inside graphs during hover while amounts follow the cursor", () => {

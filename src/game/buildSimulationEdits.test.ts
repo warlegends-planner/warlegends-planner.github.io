@@ -12,7 +12,8 @@ const farm = faction.items.find(item => item.id === "farm")!
 
 function lightFixture() {
     const { buildOrder, gameProfile, opening } = parseShareableLink(link)
-    const economy = economyFromProfile(gameProfile, opening)
+    // Keep the original crew for the fixed timestamps and food budget in this replay.
+    const economy = { ...economyFromProfile(gameProfile, opening), workerCount: 5, woodWorkers: 5 - opening.goldWorkers }
     const args = [economy, (economy.goldWorkers + economy.woodWorkers) * 2,
         gameProfile.player.baseFoodLimit, economy.foodPerFarm, faction.startingTownHall] as const
     return { buildOrder, args }

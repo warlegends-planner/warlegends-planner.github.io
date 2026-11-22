@@ -31,7 +31,7 @@ test("adding and removing the second Tower of Mana preserves the Light build", (
     expect(previous.plan[36].finishTime).toBeGreaterThan(added.commandTime!)
     const beforeCommand = ({ time }: { time: number }) => time < added.commandTime!
     const beforeTower = previous.deliveries.filter(beforeCommand)
-    expect(beforeTower).toHaveLength(192)
+    expect(beforeTower).toHaveLength(217)
     expect(result.deliveries.filter(beforeCommand)).toEqual(beforeTower)
     const withTower = simulateBuildOrder(extended, ...args)
     expect(result).toEqual(withTower)
@@ -116,7 +116,9 @@ const gilbertLink = "#build=3.eJzFVktv20YQ_i9zJgWSsoyWt9pBEgMOUjhGfSh6GJEjcqHZXW
 
 function gilbertFixture(woodGatherTime?: number) {
     const { buildOrder, gameProfile, economy: previewEconomy } = previewFixture(gilbertLink)
-    const economy = { ...previewEconomy, woodGatherTime: woodGatherTime ?? previewEconomy.woodGatherTime }
+    // The interruption fixture depends on the original crew being occupied at the command time.
+    const economy = { ...previewEconomy, workerCount: 5, woodWorkers: 5 - previewEconomy.goldWorkers,
+        woodGatherTime: woodGatherTime ?? previewEconomy.woodGatherTime }
     const args = [economy, (economy.goldWorkers + economy.woodWorkers) * 2,
         gameProfile.player.baseFoodLimit, economy.foodPerFarm, faction.startingTownHall] as const
     return { buildOrder, args }
