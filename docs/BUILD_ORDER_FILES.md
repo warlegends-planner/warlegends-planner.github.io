@@ -590,9 +590,12 @@ event/scroll command times from 00:00 to 29:59. Simulation and graphs stop at 30
 that would finish or return their builder after 30:00 remain blocked; scrolls whose effects would
 finish after the horizon are also blocked. Profile durations must be within 0–1,800 seconds
 (gathering base durations must remain positive). A conservative gathering-work estimate rejects
-profiles that could exceed the runtime budget of 200,000 simulation steps. Graphs use at most 361
-regular samples, with bounded action timestamps added for food/mana discontinuities. These checks
-apply to editing, import/export, links and draft restore/save.
+profiles that could exceed the [normal simulation budget](../src/game/plannerLimits.ts).
+The [worker simulator](../src/game/resourceSimulation.ts) allows extra runtime work for plans
+with Whip, which can speed up both gold slots. Graphs use at most 361 regular samples, with
+bounded action timestamps added for food/mana discontinuities. These checks apply to editing,
+import/export, links and draft restore/save.
+
 ### Bring wood back
 
 An immediate return is stored as `{ "type": "bring-wood-back-to-base", "commandTime": 8, "mode": "immediate" }`.

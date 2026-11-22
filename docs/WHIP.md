@@ -2,7 +2,8 @@
 
 Whip costs 50 mana and activates one second after its fixed command timestamp. It uses the existing
 mana readiness and shared scroll cooldown rules, including the configured order delay (one second by
-default). `player.darkWhipLevel` accepts levels 1–6. Movement speed is ×1.15 at every level.
+default). Miners already travelling at command time continue their trip. `player.darkWhipLevel`
+accepts levels 1–6. Movement speed is ×1.15 at every level. See [scroll effect values](../src/game/scrolls.ts).
 
 | Level | Gold mining reduction | Wood harvesting reduction | Duration |
 |---|---|---|---|
@@ -17,20 +18,6 @@ The command is stored as `{ "type": "use-scroll", "scrollId": "whip", "commandTi
 survives JSON, links and Dark drafts. The card appears beside Dark heroes and uses the
 `dark-whip.png` artwork. Its level is editable in Resources collection and resets with basic
 settings.
-
-## Player preparation approximation
-
-Players commonly stop the miner approaching the mine before casting Whip so it receives the effect
-before entering. The planner approximates this player action with extra travel; the delay is not an
-intrinsic scroll effect.
-
-At each successful Whip command timestamp (before activation), if at least four living workers are
-actively assigned to gold, this preparation adds one second of normal-speed travel to the worker
-traveling toward the mine who is closest to arrival. Skip queued miners, workers inside the mine,
-returning workers and builders. If no worker is traveling toward the mine, do nothing. Equal arrival
-times use worker ID as a stable tie-breaker. Existing and subsequent movement bonuses shorten this
-extra travel; it is not a fixed pause. Reapplications repeat this rule. Blocked commands do not add
-travel. Worker-state replay uses the same command timestamp and selection logic.
 
 ## Worker eligibility and refresh
 
@@ -53,20 +40,20 @@ carry any unfinished return distance into that job. See
 The normal gathering times already include equipment reductions. Effective gathering durations are
 clamped to at least 0.001 seconds.
 
-Gold gathering speed is chosen when the worker takes a mine slot. A worker with Whip gathers at the
-rate set by the normal time minus the configured gold reduction. A returning miner applies that
-rate to the work remaining in the load. Activation or expiry during an active gather does not
-change its rate.
+Gold and wood gathering both preserve progress when Whip starts or expires. If the normal load
+time is `T`, the worker gathers `1/T` of a load per second at normal speed and
+`1 / max(0.001, T − R)` under Whip. `R` is the reduction for the resource being gathered.
+When Whip activates or expires, the new rate applies to the unfinished fraction of the load.
+Carrying capacity is unchanged.
 
-Wood progress is continuous. For normal load time T, the progress rates are 1/T without Whip and
-1/max(0.001, T−R) with Whip, where R is the configured wood reduction. Activation and expiry
-preserve the work already done. If Whip begins after S normal gathering seconds and lasts until
-completion, total gathering time is:
+A miner takes a gathering slot at the rate set by their current effect. A miner returning with
+a partial load rejoins the queue with their saved progress and gathers the remaining fraction
+at the rate in effect when they take a slot.
 
-`S + (1 − S/T) × (T − R)`
-
-At level 1 (R = 2), for T = 12.1 and S = 6.05, this is 11.1 seconds. At S = 6.25 it is approximately
-11.1331 seconds. Carrying capacity is unchanged.
+With the 8.1-second gold default, a miner who gathers for 4.05 seconds before level 1 Whip activates
+has filled half their load. If Whip stays active, the second half takes 3.8 seconds, so gathering
+finishes in 7.85 seconds. Under the same half-load activation, level 1 Whip shortens a default
+12.1-second wood gather to 11.1 seconds.
 
 Movement uses normal speed ×1.15 while active. Activation and expiry preserve distance already
 traveled. A fully affected trip takes normal travel time / 1.15; this applies independently to both
@@ -76,8 +63,8 @@ resets still determine the normal duration of each resource leg.
 ## Scheduling
 
 Worker simulation processes activation and expiry alongside arrivals, gathering completions and
-deliveries. Gold duration is fixed at entry; remaining wood work and resource travel are rescaled
-when the effect changes.
+deliveries. Build-order scheduling and worker allocation replay both apply these boundaries to
+remaining gathering work and travel.
 
 Construction travel is projected across accepted future Whip activations and expiry. The planner
 replays with validated casts as travel forecasts until those casts agree, ensuring a cast during

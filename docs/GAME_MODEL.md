@@ -278,9 +278,10 @@ completion through construction and inactivity, including when it is delivered a
 Overlapping windows of the same scroll do not stack. Worker loss discards cargo.
 
 Dark Whip costs 50 mana. At levels 1–6, it reduces wood harvesting by 2.0–2.5 seconds and gold
-mining by 0.5–0.8 seconds, increases movement speed by 15%, and lasts 30–33.5 seconds. Its
-per-worker duration refreshes without stacking; starting construction clears it. See
-[WHIP.md](WHIP.md) for level values, eligibility, progress, and mine-entry rules.
+mining by 0.5–0.8 seconds, increases movement speed by 15%, and lasts 30–33.5 seconds. After its
+one-second activation delay, Whip speeds up remaining gold and wood gathering, including work
+already in progress. Expiry restores normal speed while preserving progress. A fresh cast refreshes
+each affected worker's duration, and starting construction clears the effect. See [the Whip guide](WHIP.md).
 
 Dark Legion's Call costs 25 mana and accelerates recruitment in one selected completed Production
 building or Citadel at an exact level. It starts one second after command time. Levels 1–6 reduce
