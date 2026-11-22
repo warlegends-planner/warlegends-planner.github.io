@@ -66,13 +66,17 @@ test.each([[12, 55], [21, 56]])("wood saved at a %s-second construction command 
     ])
 })
 
-test("construction still discards interrupted gold cargo before an empty builder switches to wood", () => {
+test("construction preserves a full gold load and an explicit limit switches the builder after deposit", () => {
     const settings = { ...economy, startingGold: 0, goldWorkers: 1, woodWorkers: 0 }
     const result = simulate([{ ...farm, construction: { outwardDuration: 0, returnDuration: 2 } }, funds(7, farm.gold), limit(9, 0)], settings)
 
     expect(result.plan[0]).toMatchObject({ commandTime: 8, finishTime: 33 })
-    expect(workerAllocationAt(settings, result.orderedPlan, 33)).toMatchObject({ gold: 0, wood: 1 })
-    expect(result.deliveries.find(delivery => delivery.worker === 0)).toMatchObject({ time: 61, gold: 0, wood: settings.woodPerTrip })
+    expect(workerAllocationAt(settings, result.orderedPlan, 33)).toMatchObject({ gold: 0, wood: 0, buildingOrTravelling: 1 })
+    expect(workerAllocationAt(settings, result.orderedPlan, 38)).toMatchObject({ gold: 0, wood: 1 })
+    expect(result.deliveries.filter(delivery => delivery.worker === 0).slice(0, 2)).toMatchObject([
+        { time: 38, gold: settings.goldPerTrip, wood: 0 },
+        { time: 66, gold: 0, wood: settings.woodPerTrip },
+    ])
 })
 
 test("a completed recruit fills the gold slot before a builder who finishes at the same time", () => {

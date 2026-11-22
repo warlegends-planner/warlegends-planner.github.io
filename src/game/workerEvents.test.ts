@@ -173,14 +173,6 @@ test("a future hero death can release the level-one Altar tier for a different h
     expect(result.plan.find(action => action.item === gilbert)).toMatchObject({ blocked: false, commandTime: deathTime })
 })
 
-test("idle selection excludes in-mine workers and gold reactivation discards interrupted cargo", () => {
-    const economy = { ...settings, goldWorkers: 1, woodWorkers: 0, goldTravelTime: 4, goldGatherTime: 3, initialGoldTravelReduction: 0 }
-    const run = (items: PlannerItem[]) => simulateBuildOrder(items, economy, 2, 200, economy.foodPerFarm, "Castle", 40)
-    expect(run([idle(5)]).plan[0]).toMatchObject({ blocked: true, commandTime: 5 })
-    const result = run([idle(8), active(10)])
-    expect(result.deliveries[0]).toMatchObject({ time: 17, gold: economy.goldPerTrip })
-})
-
 test("reactivation retains a completed wood load instead of gathering another", () => {
     const economy = { ...settings, woodTravelTime: 4, woodGatherTime: 12, woodTravelTimeIncreaseBase: 0, maxWoodTravelTime: 5 }
     const result = simulateBuildOrder([idle(17), active(30)], economy, 2, 200, economy.foodPerFarm, "Castle", 40)

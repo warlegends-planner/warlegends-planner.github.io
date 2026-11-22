@@ -58,7 +58,8 @@ available balance at its timestamp, so discarded deficits do not reduce later in
 
 Two workers can gather gold at the mine at the same time. A worker travels outbound, joins the
 shared queue, gathers, and returns to deposit. Miners enter the available slots in arrival order,
-with worker ID breaking ties. Gathering completion and worker losses free slots immediately.
+with worker ID breaking ties. Gathering completion, interruption, and worker losses free slots
+immediately.
 A full load pays 65–70 gold at deposit, depending on Castle or Citadel progression.
 
 The preview defaults are 8.1 seconds of gathering and 4.25 seconds of travel each way. These
@@ -68,17 +69,16 @@ See [the profile defaults](../src/game/gameProfile.ts).
 
 Wood workers gather independently, with no shared node capacity. Default gathering time is 12.1
 seconds and initial travel is 3.5 seconds each way. Initial gold miners and the first wood gatherer
-start at time zero; additional initial wood gatherers start at `delays.orderDelay` (default 1
-second).
+start at time zero. Additional initial wood gatherers start at `delays.orderDelay` (default 1
+second). See [the profile defaults](../src/game/gameProfile.ts).
 
 `map.goldTravelTime` and `map.woodTravelTime` each apply to both travel directions. Equipment
 modifiers `player.goldMiningTimeReduction` (0–1 seconds) and `player.woodMiningTimeReduction` (0–5
 seconds) subtract from gathering durations. Effective gathering time is at least 0.001 seconds.
 Neither modifier changes travel or base cargo yield.
 
-The `growingWoodTravelTime` function models forest logging: as nearby trees are cut down, workers
-must travel farther to reach the remaining trees. Increasing travel time gradually represents this
-effect without tracking individual trees or forest positions.
+Workers travel farther as nearby trees are cut down. The planner represents this effect through
+increasing travel time. See [the travel growth calculation](../src/game/gatheringRules.ts).
 
 Wood travel increases in steps both before and after a Sawmill. Before the first completion, the
 initial value is `map.woodTravelTime` (default 3.5 seconds each way), and growth is measured from
@@ -137,7 +137,9 @@ unchanged. The rule applies to both factions.
 Until the first **Limit gold miners** event, recruits join gold until the gold assignment reaches
 `round(2 * (2 * goldTravelTime + effectiveGoldGatherTime) / effectiveGoldGatherTime)`, then join wood.
 This calculation sizes the crew for two gathering slots and two normal travel legs. It gives four
-miners with the preview defaults and uses the equipment-adjusted gathering time.
+miners with the preview defaults and uses the equipment-adjusted gathering time. See [the gold
+assignment calculation](../src/game/goldMinerLimit.ts).
+
 The timed event sets an explicit limit of 0–5 for completed recruits and workers returning to gold
 through **Make active**. The next event replaces the limit. The opening allocation takes effect as
 entered. Gold-assigned builders and reactivating gold miners count when checking for an open slot.
@@ -158,8 +160,8 @@ At construction completion, an empty-handed wood builder can go directly to gold
 is active and a slot is open. An empty-handed gold builder can go directly to wood while gold is
 above the limit. In either direction, the worker takes one trip using the longer of the normal
 construction return leg and the destination travel. The first forest trip follows the Sawmill rule
-above. A wood builder with saved progress or cargo returns as usual and finishes delivering the
-load before switching. Builders drawn from idle workers become idle at the site.
+above. A builder with saved progress or cargo returns to their existing assignment and finishes
+delivering the load before switching. Builders drawn from idle workers become idle at the site.
 
 Decreases require reassignment, as does applying the same threshold when too many workers are
 assigned to gold. If the first action at 00:00 sets a limit below the opening allocation, the planner
@@ -183,7 +185,8 @@ corresponding family; there are no separate account levels per building instance
 Recruitment bonuses use `townHallLevel` for Workers/Slaves, `barracksLevel` for Barracks,
 `industrialBuildingLevel` for Factory/Workshop, `arcaneBuildingLevel` for Sanctuary/Dark Gate,
 `shipyardLevel` for Shipyard, and `altarOfHeroesLevel` for Altar of Heroes. All mappings apply to
-both factions. Duration is `baseSeconds * (1 - reduction)`.
+both factions. Duration is `baseSeconds * (1 - reduction)`. See [the progression tables and
+formulas](../src/game/playerLevels.ts).
 
 In-match upgrades unlock catalog prerequisites, producer capabilities, and building limits. They do
 not change the profile's resource yields or account bonuses.
@@ -207,12 +210,14 @@ Each order can override the default outward and return travel durations. Eligibl
 can also adjust their construction duration. See [Construction and gathering](CONSTRUCTION.md).
 
 Ordinary orders select wood gatherers with the least gathered or carried cargo, then gold workers
-with the least cargo outside the mine. Worker ID breaks ties. An order can also explicitly request
-an idle worker. A returning gatherer can take another construction job immediately. The unfinished
-return distance sets a minimum for the next return trip.
+with the least gathered or carried gold. Actively gathering miners are eligible and free their slot
+when selected. Worker ID breaks ties. An order can also explicitly request an idle worker. A
+returning gatherer can take another construction job immediately. The unfinished return distance
+sets a minimum for the next return trip.
 
-Construction and upgrades preserve wood progress and cargo, including progress earned under Whip.
-They discard interrupted gold cargo. Workers resume their saved assignments after returning.
+Construction and upgrades preserve gathering progress and cargo across repeated interruptions.
+Workers resume their saved assignments after returning. Gold miners with a partial load rejoin the
+queue, and miners with a full load travel directly to deposit. See [Interrupted gathering](CONSTRUCTION.md#interrupted-gathering).
 
 Upgrades reserve an exact preceding-level building instance and its queue. Its completed lower level
 still satisfies prerequisites and limits during the upgrade; the higher level unlocks at completion.
@@ -268,10 +273,9 @@ For both Light scrolls, levels 1–6 last 30, 30.3, 30.8, 31.5, 32.4, and 33.5 s
 Levels are independent profile settings, editable for Light in Resources collection, and default to
 1.
 
-Scroll windows include their start and exclude expiry. Cargo is fixed at gathering completion, so a
-bonus load retains its bonus when delivered after expiry, including wood loads held through
-construction. Overlapping windows of the same scroll do not stack. Worker loss discards cargo.
-Construction discards gold cargo.
+Scroll windows include their start and exclude expiry. A load keeps the bonus earned at gathering
+completion through construction and inactivity, including when it is delivered after expiry.
+Overlapping windows of the same scroll do not stack. Worker loss discards cargo.
 
 Dark Whip costs 50 mana. At levels 1–6, it reduces wood harvesting by 2.0–2.5 seconds and gold
 mining by 0.5–0.8 seconds, increases movement speed by 15%, and lasts 30–33.5 seconds. Its
@@ -299,12 +303,15 @@ changes retain invalid saved expenditures with a blocked reason.
 
 ## Worker activity and losses
 
-Make idle pauses the requested number of available gatherers, using the same wood-first ranking as
-builder selection. Make active restores their saved resource assignments immediately. With an explicit
-gold miner limit in effect, former miners resume on wood if all gold slots are occupied. Workers resume
-gathering after the specified reactivation travel. The planner blocks the event if fewer workers
-are available than requested. Workers retain wood progress and cargo. Interrupted gold cargo is
-discarded. Whip affects reactivation travel, and construction can interrupt that trip.
+Make idle pauses the requested number of available gatherers using the same ranking as builder
+selection, including actively gathering miners. A paused miner frees their gathering slot. Workers
+retain partial progress and full loads while idle.
+
+Make active restores the saved assignment immediately. If an explicit gold limit is already full,
+a former miner starts on wood with an empty bag and their saved gold is discarded. After reactivation
+travel, a miner with unfinished gathering work rejoins the queue. A miner with a full load travels
+directly to deposit and is credited once. Whip affects reactivation travel, and construction can
+interrupt that trip. The planner blocks an activity event if fewer workers are available than requested.
 
 Manual moves select from the source assignments present at command time, including builders.
 Miners finish and deposit a load before moving to wood. Empty outbound wood gatherers can move
@@ -324,7 +331,8 @@ pending moves have priority, then new move, activity and casualty commands follo
 Automatic reassignment follows those commands.
 A worker can fulfill one manual move per timestamp and can switch automatically again at a later transition.
 
-Gathering casualties include workers travelling to or from resources and workers inside the mine.
+Gathering casualties include workers travelling to or from resources and workers gathering or
+waiting at the mine.
 Idle casualties require an available, deliberately idle worker. Builders are ineligible throughout
 construction and its travel phases. If the selected group is empty, the event is blocked. Worker
 activity and casualty events at the same timestamp run in Build order sequence before construction.

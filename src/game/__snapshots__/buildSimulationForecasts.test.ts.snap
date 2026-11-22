@@ -1966,132 +1966,138 @@ Object {
 }
 `;
 
-exports[`preparation can depart when a miner leaves the mine before the next delivery 1`] = `
+exports[`preparation can depart while a miner is gathering and preserves the unfinished load 1`] = `
 Object {
   "deliveries": Array [
     Object {
       "gold": 65,
-      "time": 59,
+      "time": 48,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 74,
+      "time": 63,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 89,
+      "time": 78,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 104,
+      "time": 93,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 119,
+      "time": 108,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 134,
+      "time": 123,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 149,
+      "time": 138,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 164,
+      "time": 153,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 179,
+      "time": 168,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 194,
+      "time": 183,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 209,
+      "time": 198,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 224,
+      "time": 213,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 239,
+      "time": 228,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 254,
+      "time": 243,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 269,
+      "time": 258,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 284,
+      "time": 273,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 299,
+      "time": 288,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 314,
+      "time": 303,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 329,
+      "time": 318,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 344,
+      "time": 333,
       "wood": 0,
       "worker": 0,
     },
     Object {
       "gold": 65,
-      "time": 359,
+      "time": 348,
+      "wood": 0,
+      "worker": 0,
+    },
+    Object {
+      "gold": 65,
+      "time": 363,
       "wood": 0,
       "worker": 0,
     },
@@ -2232,13 +2238,13 @@ Object {
     Object {
       "blocked": false,
       "buildingInstanceId": 1,
-      "commandTime": 21,
+      "commandTime": 18,
       "cost": Object {
         "gold": 150,
         "wood": 200,
       },
-      "departureTime": 13,
-      "finishTime": 46,
+      "departureTime": 10,
+      "finishTime": 43,
       "item": Object {
         "buildingId": "pigsty",
         "construction": Object {
@@ -2290,10 +2296,10 @@ Object {
         "upgradeFrom": undefined,
         "wood": 200,
       },
-      "startTime": 21,
+      "startTime": 18,
       "workerId": 0,
-      "workerReturnEndTime": 46,
-      "workerReturnTime": 46,
+      "workerReturnEndTime": 43,
+      "workerReturnTime": 43,
     },
     Object {
       "blocked": false,
@@ -2460,13 +2466,13 @@ Object {
     Object {
       "blocked": false,
       "buildingInstanceId": 1,
-      "commandTime": 21,
+      "commandTime": 18,
       "cost": Object {
         "gold": 150,
         "wood": 200,
       },
-      "departureTime": 13,
-      "finishTime": 46,
+      "departureTime": 10,
+      "finishTime": 43,
       "item": Object {
         "buildingId": "pigsty",
         "construction": Object {
@@ -2518,10 +2524,10 @@ Object {
         "upgradeFrom": undefined,
         "wood": 200,
       },
-      "startTime": 21,
+      "startTime": 18,
       "workerId": 0,
-      "workerReturnEndTime": 46,
-      "workerReturnTime": 46,
+      "workerReturnEndTime": 43,
+      "workerReturnTime": 43,
     },
     Object {
       "blocked": false,

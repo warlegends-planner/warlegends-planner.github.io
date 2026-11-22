@@ -65,20 +65,20 @@ releases its builder at 35.5s.
 The planner selects an available worker at departure in this order.
 
 1. Wood workers, ordered by least carried/gathered wood.
-2. Gold workers, ordered by least carried gold, excluding workers inside the mine.
+2. Gold workers, ordered by least gathered or carried gold. Workers actively gathering at the mine
+   are eligible.
 
-Outbound workers and workers waiting outside the mine carry zero. Wood gathered so far is
-proportional to time spent chopping; workers returning to deposit carry a full trip. Worker ID
-breaks ties for reproducible results. Mine workers become eligible when they exit the mine; other
-queued miners can enter the freed slot. Workers travelling to a building, constructing, or returning
-remain excluded from Make idle and worker losses. Returning gatherers are eligible for
-construction and upgrades immediately at completion. If no eligible worker exists, the command waits
-for a worker to become eligible.
+The planner counts saved progress and cargo when ranking workers on their way to a resource or
+waiting at the mine. Worker ID breaks ties. Selecting an active miner frees a gathering slot for
+the next worker in the queue. Make idle uses the same ranking among eligible gatherers. Workers
+travelling to a building, constructing, or returning remain excluded from Make idle and worker
+losses. Returning gatherers are eligible for construction and upgrades immediately at completion.
+If no eligible worker exists, the command waits for a worker to become eligible.
 
 The planner assigns all five starting workers to gold or wood; the UI permits 1–4 gold miners, while
 JSON/API opening allocations permit 0–5. Use Make idle during the build to pause gathering. Newly
-trained workers join gold up to the profile-derived threshold or active gold miner limit, then wood. Workers
-temporarily constructing still count toward their saved resource assignment.
+trained workers join gold up to the profile-derived threshold or active gold miner limit, then wood.
+Workers temporarily constructing still count toward their saved resource assignment.
 
 ## Interrupted gathering
 
@@ -88,9 +88,13 @@ After the return delay, the worker resumes only the remaining work at its curren
 worker interrupted while carrying a completed load keeps that load, including any Lumber Gathering
 bonus, and travels to deposit it after returning without gathering again.
 
-Interrupted gold cargo is discarded; returning gold workers queue for the mine. Any pending delivery
-is rescheduled. No additional normal outbound gathering travel is charged on the first resumed trip.
-Subsequent trips use the normal resource outbound, gathering, and deposit travel times.
+Gold workers keep partial progress and full loads through construction and repeated interruptions.
+A returning miner with a partial load rejoins the mine queue and gathers only the remaining amount
+once admitted. After returning with a full load, the worker starts the normal trip to deposit it,
+including any Gold Rush bonus already earned. Each load is credited once at deposit.
+
+An interrupted delivery is rescheduled. Gathering resumes after builder return without an
+additional outbound resource trip. Subsequent cycles use the usual travel and gathering rules.
 
 Wood example: a worker interrupted at 5s for a 30-second building returns at 43s, keeps its one
 second of gathering progress, chops for the remaining 11.1s, then travels 4s to deposit 50 wood at

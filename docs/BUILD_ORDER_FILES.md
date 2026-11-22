@@ -339,8 +339,8 @@ Gold Rush spends 50 mana at command time. Its start is command time plus 1 secon
 duration is 30, 30.3, 30.8, 31.5, 32.4, and 33.5 seconds, and its gold cargo bonus is +10, +11, +12,
 +13, +14, and +15 respectively. Workers who finish gathering at or after start and before expiry
 carry the bonus. Cargo is fixed at gathering completion, so a bonus load deposited after expiry
-keeps the bonus. Overlapping Gold Rush effects give a single level-dependent bonus while either
-is active. Construction interruption discards the load normally.
+keeps the bonus, including after a construction or Make idle interruption. Overlapping Gold Rush
+effects give a single level-dependent bonus while either is active.
 
 The command fields are preserved in plain and timed JSON, local drafts, and shareable links.
 Optional `timings` may accompany a scroll, but are ignored on import, just like catalog-action

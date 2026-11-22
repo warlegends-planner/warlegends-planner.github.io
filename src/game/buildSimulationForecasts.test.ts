@@ -57,7 +57,7 @@ test("changed scroll windows and producer targets preserve complete results acro
     for (const [index, action] of previous.plan.entries()) expect(action.item).toBe(first[index])
 })
 
-test("preparation can depart when a miner leaves the mine before the next delivery", () => {
+test("preparation can depart while a miner is gathering and preserves the unfinished load", () => {
     const singleMiner = { ...economy, goldWorkers: 1, woodWorkers: 0, workerCount: 1,
         goldTravelTime: 2, goldGatherTime: 11, initialGoldTravelReduction: 0 }
     // Keep the initial worker count fixed while the catalog advances through four orders.
@@ -66,8 +66,10 @@ test("preparation can depart when a miner leaves the mine before the next delive
     const rows = [recruit, recruit, recruit, recruit, pigsty, whip(40)]
     const result = simulateBuildOrder(rows, singleMiner, 2, 200, 20, dark.startingTownHall, { until: 85 })
 
-    // The candidate pass must retain the mine exit at 13, before the delivery at 15.
-    expect(result.plan[4]).toMatchObject({ blocked: false, departureTime: 13, commandTime: 21 })
+    // The fourth order makes 18s the earliest purchase. The miner departs at
+    // 10s, with three seconds of gathering left after returning at 43s.
+    expect(result.plan[4]).toMatchObject({ blocked: false, workerId: 0, departureTime: 10, commandTime: 18, workerReturnTime: 43 })
+    expect(result.deliveries.find(({ gold }) => gold > 0)).toEqual({ worker: 0, time: 48, gold: 65, wood: 0 })
     expect(result).toMatchSnapshot()
 })
 

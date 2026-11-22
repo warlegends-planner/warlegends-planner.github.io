@@ -186,7 +186,7 @@ test("ordinary builders exclude idle workers and prefer wood before eligible gol
     const wood = requireBuilder(simulation)
     expect(wood.assignment).toBe("wood")
     simulation.construct(wood, 30)
-    expect(simulation.selectBuilder()).toBeUndefined() // Gold worker is still inside the mine.
+    expect(simulation.selectBuilder()?.assignment).toBe("gold")
     simulation.advanceTo(7)
     expect(simulation.selectBuilder()?.assignment).toBe("gold")
 })
@@ -270,12 +270,12 @@ test("taking a queued gold worker does not reserve or block the mine", () => {
     ])
 })
 
-test("interrupting a gold return discards cargo and restarts mining after construction travel", () => {
+test("interrupting a gold return preserves cargo through construction travel", () => {
     const simulation = new WorkerEconomy({ ...settings, workerCount: 1, goldWorkers: 1 })
     simulation.advanceTo(7)
     simulation.construct(requireBuilder(simulation), 30)
-    simulation.advanceTo(51.9)
+    simulation.advanceTo(48.9)
     expect(simulation.deliveries).toEqual([])
-    simulation.advanceTo(52)
-    expect(simulation.deliveries).toEqual([{ time: 52, gold: 50, wood: 0, worker: 0 }])
+    simulation.advanceTo(49)
+    expect(simulation.deliveries).toEqual([{ time: 49, gold: 50, wood: 0, worker: 0 }])
 })

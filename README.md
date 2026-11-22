@@ -46,7 +46,7 @@ prerequisites automatically. Right-click a building or upgrade level to configur
 See the [construction guide](docs/CONSTRUCTION.md) for timing and worker options.
 Open **Control point events** to record gaining or losing a mana well. Open **Worker events** (Light) or
 **Slave events** (Dark) to move workers between gold and wood, idle or activate them, or limit the
-number of gold miners.
+number of gold miners. Miners can go idle or build during a gather and resume their load afterward.
 
 ### Timeline
 

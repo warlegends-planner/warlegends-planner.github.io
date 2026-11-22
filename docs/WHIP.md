@@ -53,9 +53,10 @@ carry any unfinished return distance into that job. See
 The normal gathering times already include equipment reductions. Effective gathering durations are
 clamped to at least 0.001 seconds.
 
-Gold visit duration is chosen on mine entry: normal time minus the configured gold reduction if the
-worker has Whip then. Activation or expiry inside the mine does not change that visit. A waiting
-worker checks its effect when admitted to the mine.
+Gold gathering speed is chosen when the worker takes a mine slot. A worker with Whip gathers at the
+rate set by the normal time minus the configured gold reduction. A returning miner applies that
+rate to the work remaining in the load. Activation or expiry during an active gather does not
+change its rate.
 
 Wood progress is continuous. For normal load time T, the progress rates are 1/T without Whip and
 1/max(0.001, T−R) with Whip, where R is the configured wood reduction. Activation and expiry
