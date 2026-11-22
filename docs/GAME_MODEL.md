@@ -222,6 +222,9 @@ queue, and miners with a full load travel directly to deposit. See [Interrupted 
 
 Upgrades reserve an exact preceding-level building instance and its queue. Its completed lower level
 still satisfies prerequisites and limits during the upgrade; the higher level unlocks at completion.
+Castle and Citadel upgrades to tiers 2, 3, and 4 take 65, 70, and 75 seconds of upgrade time,
+respectively. Builder travel, preparation, and return follow the usual scheduling rules. [Catalog values](../src/game/data.json)
+
 Each producer has one recruitment slot, and additional physical producers have independent queues.
 Upgrading and training cannot use the same building simultaneously.
 
@@ -258,7 +261,7 @@ including blocked commands.
 
 | Command | Current behavior |
 | --- | --- |
-| Gold Rush (Light) | Spends 50 mana. Starts 1 second after command and adds 10–15 gold to loads that finish gathering during its level-dependent window. |
+| Gold Rush (Light) | Spends 50 mana. Starts 1 second after command and adds 7–12 gold to loads that finish gathering during its level-dependent window. |
 | Lumber Gathering (Light) | Spends 25 mana; starts 1 second after command; adds 15–20 wood to loads finishing gathering during its level-dependent window. |
 | Resources collected (both factions) | Instantly adjusts gold and wood without mana, worker, or delay requirements. Negative amounts subtract resources, clamping each resulting balance to zero at that timestamp. |
 | Mana spent (both factions) | Immediately spends a chosen finite positive whole-number amount (default 75). Respects and starts shared scroll cooldown, with no order delay or other spell effect. |
@@ -272,14 +275,14 @@ including blocked commands.
 
 For both Light scrolls, levels 1–6 last 30, 30.3, 30.8, 31.5, 32.4, and 33.5 seconds respectively.
 Levels are independent profile settings, editable for Light in Resources collection, and default to
-1.
+1. [Scroll effect values](../src/game/scrolls.ts)
 
 Scroll windows include their start and exclude expiry. A load keeps the bonus earned at gathering
 completion through construction and inactivity, including when it is delivered after expiry.
 Overlapping windows of the same scroll do not stack. Worker loss discards cargo.
 
 Dark Whip costs 50 mana. At levels 1–6, it reduces wood harvesting by 2.0–2.5 seconds and gold
-mining by 0.5–0.8 seconds, increases movement speed by 15%, and lasts 30–33.5 seconds. After its
+mining by 0.7–1.0 seconds, increases movement speed by 30%, and lasts 30–33.5 seconds. After its
 one-second activation delay, Whip speeds up remaining gold and wood gathering, including work
 already in progress. Expiry restores normal speed while preserving progress. A fresh cast refreshes
 each affected worker's duration, and starting construction clears the effect. See [the Whip guide](WHIP.md).

@@ -97,8 +97,8 @@ test("editing Elven Tree preparation preserves the Light worker schedule and del
     changed[12] = { ...tree, construction: { ...tree.construction, preparationDuration: 4 } }
     const result = simulateBuildOrder(changed, ...args, { previous })
 
-    expect(result.plan[12]).toMatchObject({ blocked: false, commandTime: 145.5, departureTime: 141.5,
-        startTime: 146.5, finishTime: 196.5, workerId: 8, workerReturnTime: 200.5 })
+    expect(result.plan[12]).toMatchObject({ blocked: false, commandTime: 165.5, departureTime: 161.5,
+        startTime: 166.5, finishTime: 216.5, workerId: 8, workerReturnTime: 220.5 })
     expect(result).toEqual(simulateBuildOrder(changed, ...args))
 }, 60000)
 

@@ -53,7 +53,7 @@ test.each(["light", "dark"] as const)("%s catalog contains the confirmed higher 
     const find = (id: string) => faction.items.find(item => item.id === id)!
 
     expect(find(`${base}-lvl-3`)).toMatchObject({
-        kind: "upgrade", type: "Economic", gold: 400, wood: 400, seconds: 50,
+        kind: "upgrade", type: "Economic", gold: 400, wood: 400, seconds: 70,
         producer: `${faction.startingTownHall} lvl 2`,
         requirements: [
             { item: base, count: 1, minLevel: 2 },
@@ -63,7 +63,7 @@ test.each(["light", "dark"] as const)("%s catalog contains the confirmed higher 
         ],
     })
     expect(find(`${base}-lvl-4`)).toMatchObject({
-        kind: "upgrade", type: "Economic", gold: 600, wood: 600, seconds: 55,
+        kind: "upgrade", type: "Economic", gold: 600, wood: 600, seconds: 75,
         producer: `${faction.startingTownHall} lvl 3`,
         requirements: [
             { item: base, count: 1, minLevel: 3 },

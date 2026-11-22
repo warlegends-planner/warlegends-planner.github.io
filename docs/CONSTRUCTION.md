@@ -116,7 +116,7 @@ their start, completion, and worker return timestamps.
 
 ## Dark Whip and builder travel
 
-An affected Slave travels toward construction at ×1.15 movement speed while Whip remains active.
+An affected Slave travels toward construction at ×1.30 movement speed while Whip remains active.
 Activation during travel and expiry preserve distance already traveled. Construction starts at the
 resulting arrival time and immediately removes Whip; construction duration stays unchanged. Return
 travel uses normal speed unless a fresh cast activates after construction finishes. A builder

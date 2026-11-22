@@ -3,16 +3,16 @@
 Whip costs 50 mana and activates one second after its fixed command timestamp. It uses the existing
 mana readiness and shared scroll cooldown rules, including the configured order delay (one second by
 default). Miners already travelling at command time continue their trip. `player.darkWhipLevel`
-accepts levels 1–6. Movement speed is ×1.15 at every level. See [scroll effect values](../src/game/scrolls.ts).
+accepts levels 1–6. Movement speed is ×1.3 at every level. See [scroll effect values](../src/game/scrolls.ts).
 
 | Level | Gold mining reduction | Wood harvesting reduction | Duration |
 |---|---|---|---|
-| 1 | 0.5 seconds | 2.0 seconds | 30.0 seconds |
-| 2 | 0.6 seconds | 2.1 seconds | 30.3 seconds |
-| 3 | 0.6 seconds | 2.2 seconds | 30.8 seconds |
-| 4 | 0.7 seconds | 2.3 seconds | 31.5 seconds |
-| 5 | 0.7 seconds | 2.4 seconds | 32.4 seconds |
-| 6 | 0.8 seconds | 2.5 seconds | 33.5 seconds |
+| 1 | 0.7 seconds | 2.0 seconds | 30.0 seconds |
+| 2 | 0.8 seconds | 2.1 seconds | 30.3 seconds |
+| 3 | 0.8 seconds | 2.2 seconds | 30.8 seconds |
+| 4 | 0.9 seconds | 2.3 seconds | 31.5 seconds |
+| 5 | 0.9 seconds | 2.4 seconds | 32.4 seconds |
+| 6 | 1.0 seconds | 2.5 seconds | 33.5 seconds |
 
 The command is stored as `{ "type": "use-scroll", "scrollId": "whip", "commandTime": 91 }`. It
 survives JSON, links and Dark drafts. The card appears beside Dark heroes and uses the
@@ -51,12 +51,12 @@ a partial load rejoins the queue with their saved progress and gathers the remai
 at the rate in effect when they take a slot.
 
 With the 8.1-second gold default, a miner who gathers for 4.05 seconds before level 1 Whip activates
-has filled half their load. If Whip stays active, the second half takes 3.8 seconds, so gathering
-finishes in 7.85 seconds. Under the same half-load activation, level 1 Whip shortens a default
+has filled half their load. If Whip stays active, the second half takes 3.7 seconds, so gathering
+finishes in 7.75 seconds. Under the same half-load activation, level 1 Whip shortens a default
 12.1-second wood gather to 11.1 seconds.
 
-Movement uses normal speed ×1.15 while active. Activation and expiry preserve distance already
-traveled. A fully affected trip takes normal travel time / 1.15; this applies independently to both
+Movement uses normal speed ×1.3 while active. Activation and expiry preserve distance already
+traveled. A fully affected trip takes normal travel time / 1.3; this applies independently to both
 resource travel directions and travel to a construction site. Forest travel growth and Sawmill
 resets still determine the normal duration of each resource leg.
 

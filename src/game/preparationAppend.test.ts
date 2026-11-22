@@ -24,22 +24,25 @@ test("adding and removing the second Tower of Mana preserves the Light build", (
 
     expect(previous.plan).toHaveLength(37)
     expect(result.plan).toHaveLength(38)
-    expect(result.plan.slice(0, 37)).toEqual(previous.plan)
     expect(added).toMatchObject({ item: tower, blocked: false })
-    expect(added.commandTime).toBeCloseTo(423.1, 3)
-    expect(added.finishTime).toBeCloseTo(466.1, 3)
+    expect(added.commandTime).toBeCloseTo(451.5, 3)
+    expect(added.finishTime).toBeCloseTo(494.5, 3)
     expect(previous.plan[36].finishTime).toBeGreaterThan(added.commandTime!)
+    expect(added.finishTime).toBeGreaterThan(previous.plan[36].finishTime!)
+    const altar = previous.plan[30]
+    expect(altar).toMatchObject({ item: { id: "altar-of-heroes-lvl-2" }, workerId: added.workerId, workerReturnEndTime: 452.5 })
+    expect(result.plan.slice(0, 37)).toEqual(previous.plan.map(action =>
+        action === altar ? { ...action, workerReturnEndTime: added.commandTime } : action))
     const beforeCommand = ({ time }: { time: number }) => time < added.commandTime!
     const beforeTower = previous.deliveries.filter(beforeCommand)
-    expect(beforeTower).toHaveLength(217)
+    expect(beforeTower).toHaveLength(231)
     expect(result.deliveries.filter(beforeCommand)).toEqual(beforeTower)
     const withTower = simulateBuildOrder(extended, ...args)
     expect(result).toEqual(withTower)
     for (const source of [withTower, result]) {
         const removed = simulateBuildOrder(buildOrder, ...args, { previous: source })
         expect(removed).toEqual(previous)
-        expect(removed.deliveries[removed.deliveries.length - 1].time)
-            .toBeLessThan(source.deliveries[source.deliveries.length - 1].time)
+        expect(removed.plan[30].workerReturnEndTime).toBe(452.5)
     }
 }, 30000)
 
@@ -135,13 +138,13 @@ test("the tower after Gilbert interrupts the returning Altar builder", () => {
 
     const altar = previous.plan[30]
     const added = result.plan[36]
-    expect(altar).toMatchObject({ item: { id: "altar-of-heroes-lvl-2" }, workerId: 4 })
-    expect(altar.workerReturnEndTime).toBeCloseTo(418, 3)
-    expect(added).toMatchObject({ blocked: false, workerId: 4 })
-    expect(added.commandTime).toBeCloseTo(417, 3)
+    expect(altar).toMatchObject({ item: { id: "altar-of-heroes-lvl-2" }, workerId: 6 })
+    expect(altar.workerReturnEndTime).toBeCloseTo(438, 3)
+    expect(added).toMatchObject({ blocked: false, workerId: 6 })
+    expect(added.commandTime).toBeCloseTo(437, 3)
     expect(result.plan[30].workerReturnEndTime).toBe(added.commandTime)
     expect(result).toEqual(simulateBuildOrder(extended, ...args))
-    expect(altar.workerReturnEndTime).toBeCloseTo(418, 3)
+    expect(altar.workerReturnEndTime).toBeCloseTo(438, 3)
 }, 30000)
 
 test("a previous result without verified simulator state does not change the solve", () => {
@@ -160,8 +163,8 @@ test("recruiting Fox Rider after Gilbert preserves all earlier actions", () => {
     const result = simulateBuildOrder(extended, ...args, { previous })
 
     expect(result.plan.slice(0, 36)).toEqual(previous.plan)
-    expect(result.plan[36].commandTime).toBeCloseTo(416, 3)
-    expect(result.plan[36].finishTime).toBeCloseTo(454.61, 3)
+    expect(result.plan[36].commandTime).toBeCloseTo(436, 3)
+    expect(result.plan[36].finishTime).toBeCloseTo(474.61, 3)
     expect(result).toEqual(simulateBuildOrder(extended, ...args))
 }, 30000)
 

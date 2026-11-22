@@ -140,7 +140,7 @@ test("Whip speeds outward travel but leaves the preparation offset exact", () =>
     const farm = { ...factions.dark.items.find(item => item.id === "pigsty")!, construction: { preparationDuration: 10, outwardDuration: 10 } }
     const result = run([farm, cast], { ...economy, startingMana: 500, baseManaLimit: 500 }, "dark")
     expect(result.plan[0]).toMatchObject({ departureTime: 0, commandTime: 10 })
-    expect(result.plan[0].startTime! - result.plan[0].commandTime!).toBeCloseTo(10 / 1.15)
+    expect(result.plan[0].startTime! - result.plan[0].commandTime!).toBeCloseTo(10 / 1.3)
 })
 
 test("preparation at the same time as a prerequisite command can change its builder and finish", () => {

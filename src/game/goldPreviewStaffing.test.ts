@@ -43,7 +43,7 @@ test.each<FactionId>(["light", "dark"])("%s recruits follow effective mining tim
     expect(allocation(equippedEconomy, [limit, worker])).toMatchObject({ total: 7, gold: 4, wood: 3 })
 })
 
-test.each([[10, 75], [10.5, 65]])("Gold Rush cast at %ss fixes the opening load at %s gold", (commandTime, gold) => {
+test.each([[10, 72], [10.5, 65]])("Gold Rush cast at %ss fixes the opening load at %s gold", (commandTime, gold) => {
     const economy = economyFromProfile({ ...initialGameProfile, player: { ...initialGameProfile.player, startingMana: 50 } })
     const rush = createScrollAction({ type: "use-scroll", scrollId: "gold-rush", commandTime }, "light")
     const result = simulate("light", [rush], economy)

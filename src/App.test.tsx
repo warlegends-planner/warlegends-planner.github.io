@@ -267,7 +267,7 @@ test("action cards expose hover costs and group upgrades in dropdown cards", () 
     expect(within(worker).getByText("150/0/2")).toBeTruthy()
     expect(within(castle).queryByText("60s")).toBeNull()
     expect(within(worker).queryByText("17.82s")).toBeNull()
-    expect(within(upgrade).queryByText("45s")).toBeNull()
+    expect(within(upgrade).queryByText("65s")).toBeNull()
     expect(castle.title).toBe("Castle\nGold: 500\nWood: 500\nTime: 60s")
     expect(worker.title).toContain("Food: 2")
     expect(worker.title).toContain("Time: 17.82s")
@@ -315,7 +315,7 @@ test("timeline shows a 120-second window and extends 30 seconds past the last re
     fireEvent.change(screen.getByLabelText("Starting gold"), { target: { value: "100000" } })
     fireEvent.change(screen.getByLabelText("Starting wood"), { target: { value: "100000" } })
     chooseUpgrade("Castle lvl 2")
-    expect(canvas.style.width).toBe("100%")
+    expect(parseFloat(canvas.style.width)).toBeCloseTo(136 / 120 * 100)
     chooseUpgrade("Castle lvl 3")
     const finishes = Array.from(container.querySelectorAll(".queue-track .construction-phase"))
         .map(phase => phase.getAttribute("aria-label")!.match(/ to (\d+):(\d+(?:\.\d+)?)$/)!)
@@ -396,7 +396,7 @@ test("Miriel appears in the heroes row, consumes food, and removing her releases
     expect(Array.from(container.querySelectorAll(".queue-label")).some(label => label.textContent === "Altar of Heroes")).toBe(true)
     expect(container.querySelector(".event.hero")).toBeTruthy()
     const heroRow = screen.getByRole("button", { name: "Remove Miriel" }).closest("li")!
-    expect(within(heroRow).getByText("2:19.0 - 3:03.6")).toBeTruthy()
+    expect(within(heroRow).getByText("2:39.0 - 3:23.6")).toBeTruthy()
     fireEvent.click(hero)
     expect(screen.getByRole("alert").textContent).toContain("Miriel limit reached")
     fireEvent.click(screen.getByRole("button", { name: "Remove Miriel" }))
@@ -618,9 +618,9 @@ test("standard town hall upgrades show the same compact timing in both panels", 
     chooseUpgrade("Castle lvl 2")
 
     expect(container.querySelector(".event.upgrade")?.getAttribute("title")).toBe(
-        "Command 0:35 · Start 0:38 · Finish 1:23",
+        "Command 0:35 · Start 0:38 · Finish 1:43",
     )
     const upgradeRow = screen.getByRole("button", { name: "Remove Castle lvl 2" }).closest("li")!
-    expect(within(upgradeRow).getByText("0:35.0 - 1:23.0")).toBeTruthy()
+    expect(within(upgradeRow).getByText("0:35.0 - 1:43.0")).toBeTruthy()
     expect(upgradeRow.title).toBe(container.querySelector(".event.upgrade")?.getAttribute("title"))
 })

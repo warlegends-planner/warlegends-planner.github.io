@@ -26,7 +26,7 @@ function prepare() {
     assert(buildOrder.every((item, index) => changedBuild[index] === item))
     assert.equal(changedBuild.at(-1), rider)
 
-    // The fixed scroll timestamps and checksum are calibrated to the part-one opening.
+    // Keep the original five-worker opening so the fixed scroll and casualty commands stay valid.
     const economy = { ...economyFromProfile(gameProfile, opening), workerCount: 5, woodWorkers: 5 - opening.goldWorkers }
     const initialFoodUsed = (economy.goldWorkers + economy.woodWorkers) * 2
     return { buildOrder, changedBuild, args: [economy, initialFoodUsed, gameProfile.player.baseFoodLimit, economy.foodPerFarm, factionData.startingTownHall] }
@@ -37,8 +37,8 @@ function assertRider(result) {
     const rider = result.plan.at(-1)
     assert.equal(rider.item.id, 'warg-rider')
     assert.equal(rider.blocked, false)
-    assert(Math.abs(rider.commandTime - 449.5063157894737) < 1e-9)
-    assert(Math.abs(rider.finishTime - 491.0863157894737) < 1e-9)
+    assert(Math.abs(rider.commandTime - 448.64216216216226) < 1e-9)
+    assert(Math.abs(rider.finishTime - 490.22216216216225) < 1e-9)
 }
 
 function assertResult(result) {
@@ -52,7 +52,7 @@ function assertResult(result) {
     assert(necromancers.every(action => action.startTime < legion.finishTime && action.finishTime > legion.startTime))
     const serialized = JSON.stringify(result, (_, value) => value === undefined ? { $undefined: true } : value)
     // Complete output for the v3 preview fixture and economy rules.
-    assert.equal(createHash('sha256').update(serialized).digest('hex'), '5e273a0ffac44b141a32dfaeed216473d714e157ea9fe3d464424fc1494af544')
+    assert.equal(createHash('sha256').update(serialized).digest('hex'), 'f806829b580aa447d5b87d098ed74c75406b13578c3aad74d9a790804e9db46b')
 }
 
 module.exports = { name, link, prepare, assertResult }

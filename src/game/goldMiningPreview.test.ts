@@ -119,7 +119,7 @@ test.each([false, true])("gold cargo survives reactivation unless the explicit l
         expect(first).toMatchObject({ wood: economy.woodPerTrip, gold: 0, worker: 0 })
         expect(result.deliveries.every(delivery => !delivery.gold)).toBe(true)
     } else {
-        expect(first).toMatchObject({ time: 50, gold: economy.goldPerTrip + 10, worker: 0 })
+        expect(first).toMatchObject({ time: 50, gold: economy.goldPerTrip + 7, worker: 0 })
         expect(result.deliveries[1]).toMatchObject({ time: 68, gold: economy.goldPerTrip, worker: 0 })
     }
 })

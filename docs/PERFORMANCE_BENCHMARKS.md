@@ -10,7 +10,7 @@ Full mode uses five warm-ups and 21 measured runs per scenario. `--quick` uses t
 
 The Dark suite simulates every growing prefix from scratch. Its total is the sum of twelve simulation calls. The last- and middle-action suites time the incremental simulation after an edit, supplying the same original result on every run. Fixture parsing, dependency expansion, reference calculations, and complete-result assertions happen outside the timers.
 
-The last-action suite includes four Light edits and the Dark Warg Rider addition. That scenario adds one Warg Rider to a 36-row build with a prepared Napalm Tower, Whip, and Legion's Call. It uses the original five-worker opening to reproduce the fixed scroll scenario and its result checksum. Each round times a fresh 36-row setup, then times the append with the same original result used for all rounds. Setup includes any simulator metadata captured during the call. Setup plus append sums the two intervals in each round. The runner compares complete results to fresh solves and checks the appended result against the v3 preview result checksum. [Dark Warg Rider fixture](../benchmarks/warg-rider.txt)
+The last-action suite includes four Light edits and the Dark Warg Rider addition. That scenario adds one Warg Rider to a 36-row build with a prepared Napalm Tower, Whip, and Legion's Call. It uses the original five-worker opening to keep the fixed scroll and casualty commands valid. Each round times a fresh 36-row setup, then times the append with the same original result used for all rounds. Setup includes any simulator metadata captured during the call. Setup plus append sums the two intervals in each round. The runner compares complete results to fresh solves and checks the appended result against the current preview result checksum. [Dark Warg Rider fixture](../benchmarks/warg-rider.txt)
 
 Run `npm run benchmark -- --work-counts` for a separate Warg Rider diagnostic. It reports public simulation calls, internal passes, resumed passes, and catalog rows processed for both the original-build setup and the addition. The runner adds counters during in-memory transpilation for this mode and saves the counts in a separate JSON result.
 
@@ -20,7 +20,7 @@ Run `node --test benchmarks/runner.test.cjs` to verify the benchmark command and
 
 ## New economy preview
 
-The active fixtures use v3 plans with an 8.1-second gold gather and 4.25 seconds of travel per leg. In the Warg Rider fixture, Legion's Call moves from 4:13 to 4:29 so its effect still overlaps both Necromancer recruitments. The third Bomber casualty moves from 5:35 to 5:50 to follow recruitment and free food for the append. The appended Warg Rider starts at 449.506 seconds and finishes at 491.086 seconds.
+The active fixtures use v3 plans with an 8.1-second gold gather and 4.25 seconds of travel per leg. In the Warg Rider fixture, Legion's Call is at 4:29 so its effect overlaps both Necromancer recruitments. The third Bomber casualty is at 5:50 to follow recruitment and free food for the append. Under the current rules, the appended Warg Rider starts at 448.642 seconds and finishes at 490.222 seconds.
 
 The November 22, 2026 preview baseline used five warm-ups and 21 measured runs per scenario on Windows with an Intel Core Ultra 9 275HX and Node 24.21.0. It was recorded at `c1ef710` with the v3 serializers and fixtures applied in the working tree. [Raw preview baseline](../benchmarks/evidence/new-economy-preview/full-timings.json)
 

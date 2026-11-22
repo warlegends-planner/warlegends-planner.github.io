@@ -123,5 +123,5 @@ test("Whip starting at construction completion speeds up the chosen direct route
     expect(result.plan[3]).toMatchObject({ startTime: 26, blocked: false })
     expect(workerAllocationAt(settings, result.orderedPlan, 26)).toMatchObject({ gold: 1, wood: 0 })
     expect(result.deliveries[0]).toMatchObject({ worker: 0, gold: settings.goldPerTrip, wood: 0 })
-    expect(result.deliveries[0].time).toBeCloseTo(26 + 7 / 1.15 + 3.5 + 3 / 1.15)
+    expect(result.deliveries[0].time).toBeCloseTo(26 + 7 / 1.3 + 3.3 + 3 / 1.3)
 })

@@ -150,7 +150,7 @@ test("reactivation resumes retained wood without an extra journey and Whip prese
     const cast = createScrollAction({ type: "use-scroll", scrollId: "whip", commandTime: 11 }, "dark")
     const result = run([idle(0), active(10, 10), cast])
     // The cast starts at 12, after two normal-speed seconds of the reactivation journey.
-    expect(result.deliveries[0].time).toBeCloseTo(12 + 8 / 1.15 + 10 + 4 / 1.15)
+    expect(result.deliveries[0].time).toBeCloseTo(12 + 8 / 1.3 + 10 + 4 / 1.3)
 })
 
 test("delayed initial gatherers are counted once and can be made idle before activation", () => {

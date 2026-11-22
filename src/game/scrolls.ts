@@ -18,11 +18,12 @@ export type ScrollAction = PlannerItem & {
     targetItemId?: string
 }
 
-export const GOLD_RUSH = { manaCost: 50, startDelay: 1, duration: 30, goldBonus: 10 } as const
+export const GOLD_RUSH = { manaCost: 50, startDelay: 1, duration: 30, goldBonus: 7 } as const
 export const LUMBER_GATHERING = { manaCost: 25, startDelay: 1, duration: 30, woodBonus: 15 } as const
 const SCROLL_DURATIONS = [30, 30.3, 30.8, 31.5, 32.4, 33.5] as const
+const WHIP_MOVEMENT_PERCENT = 30
 export const WHIP = { manaCost: 50, startDelay: 1, duration: 30,
-    woodTimeReduction: 2, goldTimeReduction: 0.5, movementMultiplier: 1.15 } as const
+    woodTimeReduction: 2, goldTimeReduction: 0.7, movementMultiplier: 1 + WHIP_MOVEMENT_PERCENT / 100 } as const
 export const LEGIONS_CALL = { manaCost: 25, startDelay: 1, duration: 25, recruitmentTimeReduction: 0.2 } as const
 
 export function isLegionsCallTarget(item: PlannerItem) {
@@ -39,9 +40,9 @@ export function whipEffect(settings: { darkWhipLevel?: number }) {
     const index = scrollLevel(settings.darkWhipLevel)
     const duration = SCROLL_DURATIONS[index]
     const woodTimeReduction = [2, 2.1, 2.2, 2.3, 2.4, 2.5][index]
-    const goldTimeReduction = [0.5, 0.6, 0.6, 0.7, 0.7, 0.8][index]
+    const goldTimeReduction = [WHIP.goldTimeReduction, 0.8, 0.8, 0.9, 0.9, 1][index]
     return { ...SCROLLS.whip, duration, woodTimeReduction, goldTimeReduction, incomeBonus: 0,
-        description: `50 mana · starts after 1 second · workers: wood harvesting −${woodTimeReduction} seconds, gold mining −${goldTimeReduction} seconds, movement speed +15% for ${duration} seconds.` }
+        description: `50 mana · starts after 1 second · workers: wood harvesting −${woodTimeReduction} seconds, gold mining −${goldTimeReduction.toFixed(1)} seconds, movement speed +${WHIP_MOVEMENT_PERCENT}% for ${duration} seconds.` }
 }
 
 export function legionsCallEffect(settings: { darkLegionsCallLevel?: number }) {
@@ -67,11 +68,11 @@ export function scrollEffect(id: ScrollId, settings: { lightGoldRushLevel?: numb
 }
 export const SCROLLS = {
     "gold-rush": { ...GOLD_RUSH, faction: "light", name: "Gold Rush", icon: "lightGoldRush",
-        description: "50 mana · starts after 1 second · +10 gold per load gathered during the next 30 seconds." },
+        description: `50 mana · starts after 1 second · +${GOLD_RUSH.goldBonus} gold per load gathered during the next 30 seconds.` },
     "lumber-gathering": { ...LUMBER_GATHERING, faction: "light", name: "Lumber Gathering", icon: "lightLumberGathering",
         description: "25 mana · starts after 1 second · +15 wood per gathering stage completed in the forest during the next 30 seconds." },
     whip: { ...WHIP, faction: "dark", name: "Whip", icon: "darkWhip",
-        description: "50 mana · starts after 1 second · workers: wood harvesting −2 seconds, gold mining −0.5 seconds, movement speed +15% for 30 seconds." },
+        description: `50 mana · starts after 1 second · workers: wood harvesting −2 seconds, gold mining −${WHIP.goldTimeReduction} seconds, movement speed +${WHIP_MOVEMENT_PERCENT}% for 30 seconds.` },
     "legions-call": { ...LEGIONS_CALL, faction: "dark", name: "Legion's Call", icon: "darkLegionsCall",
         description: "25 mana · starts after 1 second · recruitment time −20% in one selected building for 25 seconds." },
 } as const

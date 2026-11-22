@@ -59,7 +59,7 @@ test("Whip activation during a wait advances the target and uses the faster retu
     const whip = createScrollAction({ type: "use-scroll", scrollId: "whip", commandTime: 3 }, "dark")
     const result = simulate([waitForWood(2, 25), whip], settings, "dark")
     expect(result.plan[0]).toMatchObject({ startTime: 6.4, woodReturn: { delivered: 25 } })
-    expect(result.plan[0].finishTime).toBeCloseTo(6.4 + 2 / 1.15)
+    expect(result.plan[0].finishTime).toBeCloseTo(6.4 + 2 / 1.3)
 })
 
 test("Whip expiry during a wait retains the wood already gathered and restores ordinary movement", () => {
@@ -204,7 +204,7 @@ test("Whip affects partial gathering and travel while Lumber Gathering only boos
     const whip = createScrollAction({ type: "use-scroll", scrollId: "whip", commandTime: 1 }, "dark")
     const dark = simulate([whip, immediate(5)], settings, "dark")
     expect(dark.plan[1].woodReturn?.delivered).toBe(18)
-    expect(dark.plan[1].finishTime).toBeCloseTo(5 + 2 / 1.15)
+    expect(dark.plan[1].finishTime).toBeCloseTo(5 + 2 / 1.3)
     const lumber = createScrollAction({ type: "use-scroll", scrollId: "lumber-gathering", commandTime: 1 }, "light")
     const light = simulate([lumber, immediate(5)], settings)
     expect(light.deliveries[0].wood).toBe(15)
