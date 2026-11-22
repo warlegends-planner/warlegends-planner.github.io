@@ -77,7 +77,7 @@ for a worker to become eligible.
 
 The planner assigns all five starting workers to gold or wood; the UI permits 1–4 gold miners, while
 JSON/API opening allocations permit 0–5. Use Make idle during the build to pause gathering. Newly
-trained workers join gold up to mine saturation or the active gold miner limit, then wood. Workers
+trained workers join gold up to the profile-derived threshold or active gold miner limit, then wood. Workers
 temporarily constructing still count toward their saved resource assignment.
 
 ## Interrupted gathering

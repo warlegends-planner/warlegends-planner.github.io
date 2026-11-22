@@ -1,3 +1,5 @@
+import { GOLD_MINE_CAPACITY } from "./gatheringRules"
+
 /** Shared supported-plan policy. The opening allocation is not a subsequent action. */
 export const MAX_PLAN_SECONDS = 30 * 60
 export const MAX_COMMAND_SECONDS = MAX_PLAN_SECONDS - 1
@@ -36,7 +38,7 @@ export function validateEconomyDurations(settings: {
     const workers = maximumWorkers
     const goldGatherTime = Math.max(0.001, settings.goldGatherTime)
     const goldCycle = goldGatherTime + 2 * settings.goldTravelTime
-    const goldTripsPerSecond = Math.min(1 / goldGatherTime, workers / goldCycle)
+    const goldTripsPerSecond = Math.min(GOLD_MINE_CAPACITY / goldGatherTime, workers / goldCycle)
     const woodCycle = Math.max(0.001, settings.woodGatherTime) + 2 * Math.min(settings.woodTravelTime, settings.sawmillWoodTravelTime, settings.maxWoodTravelTime)
     const steps = 6 * MAX_PLAN_SECONDS * (goldTripsPerSecond + workers / woodCycle)
     if (steps > MAX_SIMULATION_STEPS * 0.9)

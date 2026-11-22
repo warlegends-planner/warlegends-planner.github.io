@@ -5,14 +5,14 @@ import { actionDuration, initialPlayerLevels, playerLevelFields, productionDurat
 import { parseBuildOrder, parseGameProfile, serializeBuildOrder } from "./buildOrderFile"
 
 test.each([
-    [1, 50, 20, 0.99], [4, 50, 20, 0.99], [5, 51, 21, 0.98], [8, 51, 21, 0.98],
-    [9, 52, 22, 0.97], [12, 52, 22, 0.97], [13, 53, 23, 0.96], [16, 53, 23, 0.96],
-    [17, 54, 24, 0.95], [20, 54, 24, 0.95], [21, 55, 25, 0.94], [24, 55, 25, 0.94],
-])("level %s derives yields and worker training duration", (level, resources, food, multiplier) => {
+    [1, 65, 50, 20, 0.99], [4, 65, 50, 20, 0.99], [5, 66, 51, 21, 0.98], [8, 66, 51, 21, 0.98],
+    [9, 67, 52, 22, 0.97], [12, 67, 52, 22, 0.97], [13, 68, 53, 23, 0.96], [16, 68, 53, 23, 0.96],
+    [17, 69, 54, 24, 0.95], [20, 69, 54, 24, 0.95], [21, 70, 55, 25, 0.94], [24, 70, 55, 25, 0.94],
+])("level %s derives yields and worker training duration", (level, gold, woodAndMana, food, multiplier) => {
     const profile = { ...initialGameProfile, player: { ...initialGameProfile.player,
         townHallLevel: level, sawmillLevel: level, farmLevel: level, manaTowerLevel: level } }
     const economy = economyFromProfile(profile)
-    expect(economy).toMatchObject({ goldPerTrip: resources, woodPerTrip: resources, foodPerFarm: food, manaPerTower: resources })
+    expect(economy).toMatchObject({ goldPerTrip: gold, woodPerTrip: woodAndMana, foodPerFarm: food, manaPerTower: woodAndMana })
     for (const faction of Object.values(factions)) {
         const worker = faction.items.find(item => item.name === faction.workerName)!
         expect(productionDuration(worker, economy)).toBeCloseTo(worker.seconds * multiplier)
@@ -63,7 +63,7 @@ test.each(playerLevelFields)("%s round trips exactly, rejects invalid levels,", 
     const doc = JSON.parse(serializeBuildOrder("light", profile, []))
     const parsed = parseBuildOrder(JSON.stringify(doc)).gameProfile
     expect(parsed).toEqual(profile)
-    expect(economyFromProfile(parsed).goldPerTrip).toBe(field === "townHallLevel" ? 55 : 50)
+    expect(economyFromProfile(parsed).goldPerTrip).toBe(field === "townHallLevel" ? 70 : 65)
     for (const invalid of [0, -1, 1.5, 25, "5", null]) {
         doc.gameProfile.player[field] = invalid
         expect(() => parseBuildOrder(JSON.stringify(doc))).toThrow(field)

@@ -219,7 +219,7 @@ Example profile using the current defaults:
 ```json
 {
   "basic": {
-    "goldGatherTime": 3.1,
+    "goldGatherTime": 8.1,
     "woodGatherTime": 12.1,
     "initialGoldTravelReduction": 1,
     "timeBetweenScrolls": 10
@@ -337,12 +337,10 @@ warning, no mana expenditure, and no effect; it does not wait for regeneration.
 
 Gold Rush spends 50 mana at command time. Its start is command time plus 1 second. At levels 1–6 its
 duration is 30, 30.3, 30.8, 31.5, 32.4, and 33.5 seconds, and its gold cargo bonus is +10, +11, +12,
-+13, +14, and +15 respectively. Workers exiting the mine at or after start and strictly before
-finish carry the bonus, including a worker already gathering when the effect starts. A worker still
-inside at finish receives no bonus. Cargo is fixed at mine exit, so a bonus load deposited after
-expiry keeps the bonus, and a load already outside before activation receives none. Overlapping Gold
-Rush effects give a single level-dependent bonus while either is active. Construction interruption
-discards the load normally.
++13, +14, and +15 respectively. Workers who finish gathering at or after start and before expiry
+carry the bonus. Cargo is fixed at gathering completion, so a bonus load deposited after expiry
+keeps the bonus. Overlapping Gold Rush effects give a single level-dependent bonus while either
+is active. Construction interruption discards the load normally.
 
 The command fields are preserved in plain and timed JSON, local drafts, and shareable links.
 Optional `timings` may accompany a scroll, but are ignored on import, just like catalog-action

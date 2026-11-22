@@ -12,7 +12,10 @@ const farm = faction.items.find(item => item.id === "farm")!
 
 function lightFixture() {
     const { buildOrder, gameProfile, opening } = parseShareableLink(link)
-    const economy = economyFromProfile(gameProfile, opening)
+    const economy = economyFromProfile({
+        ...gameProfile,
+        basic: { ...gameProfile.basic, goldGatherTime: initialGameProfile.basic.goldGatherTime },
+    }, opening)
     const args = [economy, (economy.goldWorkers + economy.woodWorkers) * 2,
         gameProfile.player.baseFoodLimit, economy.foodPerFarm, faction.startingTownHall] as const
     return { buildOrder, args }
@@ -96,8 +99,8 @@ test("editing Elven Tree preparation preserves the Light worker schedule and del
     changed[12] = { ...tree, construction: { ...tree.construction, preparationDuration: 4 } }
     const result = simulateBuildOrder(changed, ...args, { previous })
 
-    expect(result.plan[12]).toMatchObject({ blocked: false, commandTime: 143.94, departureTime: 139.94,
-        startTime: 144.94, finishTime: 194.94, workerId: 5, workerReturnTime: 198.94 })
+    expect(result.plan[12]).toMatchObject({ blocked: false, commandTime: 145.5, departureTime: 141.5,
+        startTime: 146.5, finishTime: 196.5, workerId: 8, workerReturnTime: 200.5 })
     expect(result).toEqual(simulateBuildOrder(changed, ...args))
 }, 60000)
 

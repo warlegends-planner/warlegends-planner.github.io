@@ -16,7 +16,7 @@ const economy = { ...economyFromProfile(initialGameProfile), startingGold: 10000
 const solve = (rows: PlannerItem[], previous?: ReturnType<typeof simulateBuildOrder>) =>
     simulateBuildOrder(rows, economy, 6, 200, 20, dark.startingTownHall, { until: 85, previous })
 
-// These snapshots were captured before checkpoint reuse was enabled for scroll forecasts.
+// Snapshots record complete preview forecast results alongside fresh-solve comparisons.
 test("prepared construction and fixed events preserve same-time ordering and blocked actions", () => {
     // Run each recruit in seven seconds after the initial Citadel's 1% bonus.
     const recruit = { ...item("slave"), seconds: 7 / 0.99 }

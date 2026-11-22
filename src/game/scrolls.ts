@@ -62,12 +62,12 @@ export function scrollEffect(id: ScrollId, settings: { lightGoldRushLevel?: numb
     const scroll = SCROLLS[id]
     return { ...scroll, duration, incomeBonus,
         description: id === "gold-rush"
-            ? `${scroll.manaCost} mana · starts after 1 second · +${incomeBonus} gold per mine exit for ${duration} seconds.`
+            ? `${scroll.manaCost} mana · starts after 1 second · +${incomeBonus} gold per load gathered during the next ${duration} seconds.`
             : `${scroll.manaCost} mana · starts after 1 second · +${incomeBonus} wood per gathering stage completed in the forest during the next ${duration} seconds.` }
 }
 export const SCROLLS = {
     "gold-rush": { ...GOLD_RUSH, faction: "light", name: "Gold Rush", icon: "lightGoldRush",
-        description: "50 mana · starts after 1 second · +10 gold per mine exit for 30 seconds." },
+        description: "50 mana · starts after 1 second · +10 gold per load gathered during the next 30 seconds." },
     "lumber-gathering": { ...LUMBER_GATHERING, faction: "light", name: "Lumber Gathering", icon: "lightLumberGathering",
         description: "25 mana · starts after 1 second · +15 wood per gathering stage completed in the forest during the next 30 seconds." },
     whip: { ...WHIP, faction: "dark", name: "Whip", icon: "darkWhip",

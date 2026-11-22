@@ -108,7 +108,7 @@ test.each([[1, 30, 10], [2, 30.3, 11], [3, 30.8, 12], [4, 31.5, 13], [5, 32.4, 1
 
 test("scroll position does not change income or catalog scheduling; bonus can unblock an earlier row", () => {
     const worker = factions.light.items.find(item => item.id === "worker")!
-    const economy = { ...settings, startingGold: 40, goldWorkers: 1, woodWorkers: 0, workerCount: 1,
+    const economy = { ...settings, startingGold: 10, goldWorkers: 1, woodWorkers: 0, workerCount: 1,
         goldTravelTime: 2, initialGoldTravelReduction: 0, goldGatherTime: 4 }
     const before = simulate([scroll(0), worker], economy)
     const after = simulate([worker, scroll(0)], economy)

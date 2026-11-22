@@ -76,7 +76,7 @@ test("travel switches speed in either direction and respects expiration", () => 
 })
 
 test("gold checks effect on mine entry, retaining the result after activation or expiry", () => {
-    const economy = { ...settings, goldWorkers: 1, woodWorkers: 0 }
+    const economy = { ...settings, goldWorkers: 1, woodWorkers: 0, goldGatherTime: 3.1 }
     const late = new WorkerEconomy(economy)
     late.scheduleScroll("whip", 5, 35)
     late.advanceTo(5)
@@ -96,11 +96,11 @@ test("gold checks effect on mine entry, retaining the result after activation or
 })
 
 test("waiting miners receive Whip and check it when their mine slot opens", () => {
-    const workers = new WorkerEconomy({ ...settings, workerCount: 2, goldWorkers: 2, woodWorkers: 0 })
+    const workers = new WorkerEconomy({ ...settings, workerCount: 3, goldWorkers: 3, woodWorkers: 0, goldGatherTime: 3.1 })
     workers.scheduleScroll("whip", 5, 35)
     workers.advanceTo(7.1)
-    expect(workers.workers[1].state).toBe("gathering")
-    expect(workers.workers[1].nextAt).toBeCloseTo(9.7)
+    expect(workers.workers[2].state).toBe("gathering")
+    expect(workers.workers[2].nextAt).toBeCloseTo(9.7)
 })
 
 test("refresh sets thirty seconds from reapplication, without stacking or adding duration", () => {
@@ -235,9 +235,11 @@ test.each([4, 5])("player preparation with %s miners delays exactly the closest 
 })
 
 test("player preparation skips queued, mining and returning workers", () => {
-    const workers = new WorkerEconomy({ ...settings, workerCount: 4, goldWorkers: 4, woodWorkers: 0 })
+    const workers = new WorkerEconomy({ ...settings, workerCount: 7, goldWorkers: 7, woodWorkers: 0, goldGatherTime: 3.1 })
     workers.advanceTo(12)
-    expect(workers.workers.map(worker => worker.state)).toEqual(["outbound", "deposit", "gathering", "waiting"])
+    expect(workers.workers.map(worker => worker.state)).toEqual([
+        "outbound", "outbound", "deposit", "deposit", "gathering", "gathering", "waiting",
+    ])
     const arrivals = workers.workers.map(worker => worker.nextAt)
     workers.prepareGoldWorkerForWhip()
     expect(workers.workers.map(worker => worker.nextAt)).toEqual(arrivals.map((time, id) => time + (id === 0 ? 1 : 0)))
@@ -291,9 +293,11 @@ test("successful commands model player preparation in scheduling and replay; blo
     reference.scheduleScroll("whip", 13, 43)
     reference.advanceTo(343) // The selected scroll finishes at 43; project five more minutes.
     expect(actual.deliveries).toEqual(reference.deliveries)
-    // First worker was due at 13, is delayed to 14 by the command at 12,
-    // then travels its remaining normal second at boosted speed from 13.
-    expect(actual.deliveries[4].time).toBeCloseTo(13 + 1 / 1.15 + 0.5 + 4 / 1.15)
+    // The unaffected miner arrives at 13. The stopped miner fills the other slot later.
+    expect(actual.deliveries[4]).toMatchObject({ worker: 1 })
+    expect(actual.deliveries[4].time).toBeCloseTo(13 + 0.5 + 4 / 1.15)
+    expect(actual.deliveries[5]).toMatchObject({ worker: 0 })
+    expect(actual.deliveries[5].time).toBeCloseTo(13 + 1 / 1.15 + 0.5 + 4 / 1.15)
     expect(workerAllocationAt(economy, actual.plan, 12)).toMatchObject({ gold: 4, buildingOrTravelling: 0 })
 
     const blocked = { ...economy, startingMana: 0, manaPerMinute: 0 }

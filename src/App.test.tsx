@@ -342,11 +342,11 @@ test("player levels default to one and edits stay within integer levels 1–24",
     for (const label of ["Gold per trip", "Wood per trip", "Food per Farm"]) {
         expect(screen.queryByLabelText(label)).toBeNull()
     }
-    expect(screen.getByText(/Gold per trip: 50 · Wood per trip: 50 · Food per Farm: 20/)).toBeTruthy()
+    expect(screen.getByText(/Gold per trip: 65 · Wood per trip: 50 · Food per Farm: 20/)).toBeTruthy()
     fireEvent.change(screen.getByLabelText("Castle level"), { target: { value: "21" } })
     fireEvent.change(screen.getByLabelText("Sawmill level"), { target: { value: "9" } })
     fireEvent.change(screen.getByLabelText("Farm level"), { target: { value: "5" } })
-    expect(screen.getByText(/Gold per trip: 55 · Wood per trip: 52 · Food per Farm: 21/)).toBeTruthy()
+    expect(screen.getByText(/Gold per trip: 70 · Wood per trip: 52 · Food per Farm: 21/)).toBeTruthy()
     expect(screen.getByRole("button", { name: /Worker.*16.92s/ })).toBeTruthy()
     fireEvent.change(screen.getByLabelText("Worker level"), { target: { value: "21" } })
     expect(screen.getByRole("button", { name: /Barracks.*28.5s/ })).toBeTruthy()
@@ -356,7 +356,7 @@ test("player levels default to one and edits stay within integer levels 1–24",
     expect(screen.getByLabelText("Workshop level")).toBeTruthy()
     expect(screen.getByLabelText("Dark Gate level")).toBeTruthy()
     expect((screen.getByLabelText("Slave level") as HTMLInputElement).value).toBe("1")
-    expect(screen.getByText(/Gold per trip: 50 · Wood per trip: 50 · Food per Pigsty: 20/)).toBeTruthy()
+    expect(screen.getByText(/Gold per trip: 65 · Wood per trip: 50 · Food per Pigsty: 20/)).toBeTruthy()
     expect(screen.queryByLabelText("Castle level")).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Light" }))
     expect((screen.getByLabelText("Castle level") as HTMLInputElement).value).toBe("21")
@@ -481,6 +481,7 @@ test.each([
     if (faction === "Dark") {
         fireEvent.click(screen.getByRole("button", { name: "Dark" }))
     }
+    fireEvent.change(screen.getByLabelText("Starting gold"), { target: { value: "300" } })
     const action = container.querySelector(".action-panel") as HTMLElement
     const addWorker = within(action).getByRole("button", { name: new RegExp(`^${worker} \\d`) })
     fireEvent.click(addWorker)
@@ -529,14 +530,14 @@ test("initial allocations derive food, and hovering reads exact delivery boundar
     expect(screen.queryByLabelText("Initial food used")).toBeNull()
     const chart = container.querySelector(".resource-chart") as HTMLElement
     jest.spyOn(chart, "getBoundingClientRect").mockReturnValue({ left: 0, width: 1200 } as DOMRect)
-    fireEvent.mouseMove(chart, { clientX: 105 })
-    expect(within(screen.getByRole("tooltip")).getByText("0:10.5")).toBeTruthy()
+    fireEvent.mouseMove(chart, { clientX: 155 })
+    expect(within(screen.getByRole("tooltip")).getByText("0:15.5")).toBeTruthy()
     expect(within(screen.getByRole("tooltip")).getByText("Gold: 150")).toBeTruthy()
     expect(within(screen.getByRole("tooltip")).getByText("Wood: 50")).toBeTruthy()
     expect(within(screen.getByRole("tooltip")).getByText("Food: 10/20")).toBeTruthy()
-    fireEvent.mouseMove(chart, { clientX: 106 })
-    expect(within(screen.getByRole("tooltip")).getByText("0:10.6")).toBeTruthy()
-    expect(within(screen.getByRole("tooltip")).getByText("Gold: 200")).toBeTruthy()
+    fireEvent.mouseMove(chart, { clientX: 156 })
+    expect(within(screen.getByRole("tooltip")).getByText("0:15.6")).toBeTruthy()
+    expect(within(screen.getByRole("tooltip")).getByText("Gold: 280")).toBeTruthy()
     expect(container.querySelectorAll(".hover-line").length).toBe(2)
     fireEvent.mouseLeave(chart)
     expect(screen.queryByRole("tooltip")).toBeNull()

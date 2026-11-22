@@ -3,7 +3,7 @@ import type { WorkerEventAction } from "./workerEvents"
 import { woodReturnTargetError, type WoodReturnAction, type WoodReturnResult } from "./woodReturn"
 import { alignTimeWithGoldMinerLimit, goldMinerLimitTimeKey, profileGoldMinerLimit, timestampRoundoff, type GoldMinerLimitAction } from "./goldMinerLimit"
 import { manualWorkerMoveIdentities, recordManualWorkerMoveBoundary, type ManualWorkerMoveAction, type ManualWorkerMoveResult, type ManualWorkerMoveSource } from "./manualWorkerMoves"
-import { growingWoodTravelTime } from "./gatheringRules"
+import { GOLD_MINE_CAPACITY, growingWoodTravelTime } from "./gatheringRules"
 import { MAX_PLAN_ACTIONS, MAX_SIMULATION_STEPS, validateEconomyDurations, validatePlanTime } from "./plannerLimits"
 import type { PlayerBuildingLevels } from "./playerLevels"
 import { scrollEffect, whipEffect, type ScrollId } from "./scrolls"
@@ -130,7 +130,6 @@ export class WorkerEconomy {
     private explicitGoldLimit: number | undefined
     private allowWoodReassignment = false
     private readonly profileGoldLimit: number
-    private mineWorker: number | null = null
     private delayedInitialWoodWorkerIds: number[] = []
     private applyingWorkerCommands = false
     private commandTransitions: HeldTransition[] = []
@@ -245,7 +244,6 @@ export class WorkerEconomy {
         const worker = this.workers[workerId]
         if (!worker || !this.canKillWorker(worker)) return false
         this.finishWoodReturn(worker, "Worker killed before depositing the wood.")
-        if (this.mineWorker === workerId) this.mineWorker = null
         this.delayedInitialWoodWorkerIds = this.delayedInitialWoodWorkerIds.filter(id => id !== workerId)
         worker.assignment = "idle"
         worker.cargoGold = 0
@@ -379,18 +377,22 @@ export class WorkerEconomy {
     }
 
     private startMine() {
-        if (this.mineWorker !== null) {
-            return
-        }
-        const next = this.workers
-            .filter((worker) => worker.state === "waiting")
-            .sort((a, b) => a.stateSince - b.stateSince || a.id - b.id)[0]
-        if (next) {
-            this.mineWorker = next.id
+        if (this.hasGoldArrivalAfterReassignment(this.commandTransitions)) return
+        const occupied = this.workers.filter(worker => worker.assignment === "gold" && worker.state === "gathering").length
+        if (occupied >= GOLD_MINE_CAPACITY) return
+        const waiting = this.workers
+            .filter(worker => worker.state === "waiting")
+            .sort((a, b) => a.stateSince - b.stateSince || a.id - b.id)
+        for (const next of waiting.slice(0, GOLD_MINE_CAPACITY - occupied)) {
             // Mining speed is locked on entry, unlike continuously updated wood progress.
             this.transition(next, "gathering", Math.max(0.001, this.settings.goldGatherTime -
                 (next.whipUntil > this.time ? this.whip.goldTimeReduction : 0)))
         }
+    }
+
+    private hasGoldArrivalAfterReassignment(transitions: HeldTransition[]) {
+        return transitions.some(({ worker, nextAt, state }) =>
+            worker.assignment === "gold" && worker.state === state && worker.nextAt === Infinity && nextAt === this.time)
     }
 
     get nextEventTime() {
@@ -427,6 +429,9 @@ export class WorkerEconomy {
                     atCommand ? incomingManualMoveSources : undefined, atCommand ? roundoff : 0)
             } while (transitions && this.nextEventTime === next)
 
+            // A same-time deposit can rejoin the queue immediately if it stays on gold.
+            const awaitingGoldArrival = transitions && this.hasGoldArrivalAfterReassignment(transitions)
+            if (!awaitingGoldArrival && this.nextEventTime !== next) this.startMine()
             if (atCommand) {
                 const runCommands = commandsAtTime!
                 commandsAtTime = undefined
@@ -435,6 +440,7 @@ export class WorkerEconomy {
                 this.runWorkerCommands(() => this.resolvePendingManualMoves(), transitions)
             }
             if (transitions) this.reassignAtTransitions(transitions)
+            if (awaitingGoldArrival && this.nextEventTime !== next) this.startMine()
         }
         this.time = time
         if (commandsAtTime) {
@@ -745,7 +751,7 @@ export class WorkerEconomy {
                 }
             }
         }
-        // Process simultaneous arrivals/departures before assigning the mine slot.
+        // Process simultaneous arrivals and departures before assigning mine slots.
         for (const worker of this.workers.filter((candidate) => candidate.nextAt === this.time)) {
             if (++this.steps > MAX_SIMULATION_STEPS) throw new Error("Simulation work budget exceeded.")
             if (worker.state === "construction-outbound") {
@@ -755,7 +761,6 @@ export class WorkerEconomy {
                 this.arrive(worker)
             } else if (worker.state === "gathering") {
                 if (worker.assignment === "gold") {
-                    this.mineWorker = null
                     // Lock cargo at mine exit: start is inclusive, expiry is exclusive.
                     worker.cargoGold = this.settings.goldPerTrip + Math.max(0,
                         ...this.goldRushWindows.filter(window => window.startTime <= this.time && this.time < window.finishTime)
@@ -795,7 +800,6 @@ export class WorkerEconomy {
                 }
             }
         }
-        this.startMine()
     }
 
     /** Remaining work already accounts for Whip activation and expiry. */
@@ -911,7 +915,7 @@ export class WorkerEconomy {
 }
 
 /**
- * Creates discrete delivery events. Gold workers contend for a single mine;
+ * Creates discrete delivery events. Gold workers share two gathering slots;
  * wood workers gather independently. This deliberately models trips rather
  * than approximating income as a per-second rate.
  */

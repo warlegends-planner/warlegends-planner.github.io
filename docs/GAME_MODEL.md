@@ -56,10 +56,15 @@ resources equal starting resources plus deliveries and Resources collected adjus
 accepted catalog commands' costs. Each negative Resources collected adjustment is limited to the
 available balance at its timestamp, so discarded deficits do not reduce later income.
 
-Gold uses one shared mine slot. A worker travels outbound, waits for the slot, gathers, and returns
-to deposit. Default gathering time is 3.1 seconds, with 4.25 seconds of travel each way. Initial
-gold miners' first outbound trip is shortened by `basic.initialGoldTravelReduction` (default 1
-second), clamped at zero. Queue waits emerge from arrivals and mine availability.
+Two workers can gather gold at the mine at the same time. A worker travels outbound, joins the
+shared queue, gathers, and returns to deposit. Miners enter the available slots in arrival order,
+with worker ID breaking ties. Gathering completion and worker losses free slots immediately.
+A full load pays 65–70 gold at deposit, depending on Castle or Citadel progression.
+
+The preview defaults are 8.1 seconds of gathering and 4.25 seconds of travel each way. These
+timings are provisional pending replay validation. `basic.initialGoldTravelReduction` shortens
+opening miners' first outbound trip by one second by default, with a minimum travel time of zero.
+See [the profile defaults](../src/game/gameProfile.ts).
 
 Wood workers gather independently, with no shared node capacity. Default gathering time is 12.1
 seconds and initial travel is 3.5 seconds each way. Initial gold miners and the first wood gatherer
@@ -129,8 +134,10 @@ unchanged. The rule applies to both factions.
 
 ### Gold miner limits
 
-Until the first **Limit gold miners** event, newly recruited workers join gold until assigned gold workers reach
-`ceil((2 * goldTravelTime + effectiveGoldGatherTime) / effectiveGoldGatherTime)`, then join wood.
+Until the first **Limit gold miners** event, recruits join gold until the gold assignment reaches
+`round(2 * (2 * goldTravelTime + effectiveGoldGatherTime) / effectiveGoldGatherTime)`, then join wood.
+This calculation sizes the crew for two gathering slots and two normal travel legs. It gives four
+miners with the preview defaults and uses the equipment-adjusted gathering time.
 The timed event sets an explicit limit of 0–5 for completed recruits and workers returning to gold
 through **Make active**. The next event replaces the limit. The opening allocation takes effect as
 entered. Gold-assigned builders and reactivating gold miners count when checking for an open slot.
@@ -166,7 +173,7 @@ corresponding family; there are no separate account levels per building instance
 
 | Player levels | 1–4 | 5–8 | 9–12 | 13–16 | 17–20 | 21–24 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Gold per trip (`townHallLevel`) | 50 | 51 | 52 | 53 | 54 | 55 |
+| Gold per trip (`townHallLevel`) | 65 | 66 | 67 | 68 | 69 | 70 |
 | Wood per trip (`sawmillLevel`) | 50 | 51 | 52 | 53 | 54 | 55 |
 | Food per completed Farm/Pigsty (`farmLevel`) | 20 | 21 | 22 | 23 | 24 | 25 |
 | Capacity per completed Tower of Mana (`manaTowerLevel`) | 50 | 51 | 52 | 53 | 54 | 55 |
@@ -245,7 +252,7 @@ including blocked commands.
 
 | Command | Current behavior |
 | --- | --- |
-| Gold Rush (Light) | Spends 50 mana; starts 1 second after command; adds 10–15 gold to loads exiting the mine during its level-dependent window. |
+| Gold Rush (Light) | Spends 50 mana. Starts 1 second after command and adds 10–15 gold to loads that finish gathering during its level-dependent window. |
 | Lumber Gathering (Light) | Spends 25 mana; starts 1 second after command; adds 15–20 wood to loads finishing gathering during its level-dependent window. |
 | Resources collected (both factions) | Instantly adjusts gold and wood without mana, worker, or delay requirements. Negative amounts subtract resources, clamping each resulting balance to zero at that timestamp. |
 | Mana spent (both factions) | Immediately spends a chosen finite positive whole-number amount (default 75). Respects and starts shared scroll cooldown, with no order delay or other spell effect. |
@@ -261,10 +268,10 @@ For both Light scrolls, levels 1–6 last 30, 30.3, 30.8, 31.5, 32.4, and 33.5 s
 Levels are independent profile settings, editable for Light in Resources collection, and default to
 1.
 
-Scroll windows include their start and exclude expiry. Cargo is fixed at mine exit or wood-gathering
-completion, so a bonus load retains its bonus when delivered after expiry, including wood loads held
-through construction. Overlapping windows of the same scroll do not stack. Worker loss discards
-cargo; construction discards only gold cargo.
+Scroll windows include their start and exclude expiry. Cargo is fixed at gathering completion, so a
+bonus load retains its bonus when delivered after expiry, including wood loads held through
+construction. Overlapping windows of the same scroll do not stack. Worker loss discards cargo.
+Construction discards gold cargo.
 
 Dark Whip costs 50 mana. At levels 1–6, it reduces wood harvesting by 2.0–2.5 seconds and gold
 mining by 0.5–0.8 seconds, increases movement speed by 15%, and lasts 30–33.5 seconds. Its

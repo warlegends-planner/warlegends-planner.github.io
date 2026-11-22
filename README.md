@@ -10,6 +10,7 @@ timeline.
 
 - Buildings, units, heroes, upgrades, and faction scrolls, with automatic prerequisite insertion.
 - Gold, wood, food, and mana simulation, including gathering, construction, and production queues.
+- Two workers can gather gold at once, with a shared queue and [provisional preview timings](docs/GAME_MODEL.md#resource-cycles).
 - Timed events for resources, mana, unit losses, and worker commands. Send a wood gatherer back immediately or wait for a target amount.
 - Editable account and map settings
 - Reorderable build orders, starter templates, and warnings for blocked actions.
