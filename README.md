@@ -58,7 +58,8 @@ number of gold miners. Miners can go idle or build during a gather and resume th
 
 ### Share / Import
 
-- Load a starter template to try an opening with your current **Resource collection** settings.
+- Load a starter template to try a tier-2 opening with 10 or 11 workers and your current
+  **Resource collection** settings.
 - Use **Copy link** to share your build and its settings.
 - Expand **JSON files** to import a build or export a backup. See the
   [file-format guide](docs/BUILD_ORDER_FILES.md) for details.

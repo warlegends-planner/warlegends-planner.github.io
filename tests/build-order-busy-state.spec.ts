@@ -322,7 +322,8 @@ test("locks for template application, opening allocation and Clear", async ({ pa
     await releaseWorker(page)
     await expect(rows).toHaveCount(1)
     await page.getByText("Share / Import", { exact: true }).click()
-    const template = page.getByRole("button", { name: "11 workers T2 with swordsman" })
+    const template = page.getByRole("button", { name: "10 workers T2 with swordsman" })
+    const templateRowCount = 8
     page.once("dialog", dialog => dialog.dismiss())
     await template.click()
     await expect(planner(page)).toHaveAttribute("aria-busy", "false")
@@ -334,7 +335,7 @@ test("locks for template application, opening allocation and Clear", async ({ pa
     await expect(page.getByText("Build order template loaded.", { exact: false })).toHaveCount(0)
     await releaseWorker(page)
     await expect(planner(page)).toHaveAttribute("aria-busy", "false")
-    await expect(rows).toHaveCount(9)
+    await expect(rows).toHaveCount(templateRowCount)
     await expect(profile).toHaveValue("900")
     await expect(page.getByRole("status")).toContainText("Build order template loaded.")
 
@@ -368,7 +369,7 @@ test("locks for template application, opening allocation and Clear", async ({ pa
     await expect(confirmation).toHaveAccessibleDescription(/remove all actions and reset the initial worker allocation to its default/i)
     await confirmation.getByRole("button", { name: "Cancel" }).click()
     await expect(confirmation).toBeHidden()
-    await expect(rows).toHaveCount(9)
+    await expect(rows).toHaveCount(templateRowCount)
     await expect(slider).toHaveValue("2")
     await expect(planner(page)).toHaveAttribute("aria-busy", "false")
 
@@ -377,13 +378,13 @@ test("locks for template application, opening allocation and Clear", async ({ pa
     await releaseWorker(page, true)
     await expect(planner(page)).toHaveAttribute("aria-busy", "false")
     await expect(clear).toBeFocused()
-    await expect(rows).toHaveCount(9)
+    await expect(rows).toHaveCount(templateRowCount)
     await expect(slider).toHaveValue("2")
 
     await clear.click()
     await confirmation.getByRole("button", { name: "Clear", exact: true }).click()
     await expect(planner(page)).toHaveAttribute("aria-busy", "true")
-    await expect(rows).toHaveCount(9)
+    await expect(rows).toHaveCount(templateRowCount)
     await expect(page.getByText("Initial gold miners: 2 · Initial wood gatherers: 4")).toBeVisible()
     await releaseWorker(page)
     await expect(planner(page)).toHaveAttribute("aria-busy", "false")

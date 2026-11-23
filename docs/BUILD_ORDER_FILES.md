@@ -18,7 +18,9 @@ If recalculation fails, the planner keeps the current draft and displays an erro
 Start from template replaces the selected faction's build and opening allocation while retaining its
 active Resource collection settings. It asks before replacing a build with subsequent actions.
 Once confirmed, the template uses the same recalculation and saves the resulting working draft
-when it succeeds. Templates are declared in `src/game/buildOrderTemplates.ts`.
+when it succeeds. The Light templates reach 10 Workers before Castle tier 2. The Dark templates
+reach 10 or 11 Slaves before Citadel tier 2. These totals include the six starting workers.
+[Template commands](../src/game/buildOrderTemplates.ts)
 
 Personal profiles and working drafts are stored separately per faction in browser local storage
 (`wl-resource-profile-v3-*` and `wl-build-draft-v3-*`). Save profile and Load saved profile appear
