@@ -1,10 +1,10 @@
 import { factions, type FactionId } from "./gameData"
 import type { BuildDraft } from "./draftStorage"
+import { initialOpeningAction } from "./gameProfile"
 
 type BuildOrderTemplate = {
     name: string
     itemIds: string[]
-    goldWorkers?: number
 }
 
 export const buildOrderTemplates: Record<FactionId, BuildOrderTemplate[]> = {
@@ -29,7 +29,6 @@ export const buildOrderTemplates: Record<FactionId, BuildOrderTemplate[]> = {
         },
         {
             name: "11 slaves T2 on basic account",
-            goldWorkers: 4,
             itemIds: ["slave", "sawmill", "slave", "slave", "pigsty", "slave", "barracks", "slave", "citadel-lvl-2"],
         },
     ],
@@ -37,7 +36,7 @@ export const buildOrderTemplates: Record<FactionId, BuildOrderTemplate[]> = {
 
 export function createBuildOrderFromTemplate(faction: FactionId, template: BuildOrderTemplate): BuildDraft {
     return {
-        opening: { type: "allocate-workers", goldWorkers: template.goldWorkers ?? 3 },
+        opening: { ...initialOpeningAction },
         items: template.itemIds.map(id => {
             const item = factions[faction].items.find(candidate => candidate.id === id)
             if (!item) throw new Error(`Unknown build order template item: ${id}`)

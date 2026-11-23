@@ -340,7 +340,7 @@ test("locks for template application, opening allocation and Clear", async ({ pa
     await expect(page.getByRole("status")).toContainText("Build order template loaded.")
 
     const slider = page.getByRole("slider", { name: "Initial gold miners" })
-    await expect(slider).toHaveValue("3")
+    await expect(slider).toHaveValue("4")
     const track = (await slider.boundingBox())!
     const trackY = track.y + track.height / 2
     await page.mouse.move(track.x + track.width * 2 / 3, trackY)
@@ -353,7 +353,7 @@ test("locks for template application, opening allocation and Clear", async ({ pa
     await expect(planner(page)).toHaveAttribute("aria-busy", "false")
     await page.mouse.up()
     await expect(planner(page)).toHaveAttribute("aria-busy", "true")
-    await expect(page.getByText("Initial gold miners: 3 · Initial wood gatherers: 3")).toBeVisible()
+    await expect(page.getByText("Initial gold miners: 4 · Initial wood gatherers: 2")).toBeVisible()
     await releaseWorker(page)
     await expect(planner(page)).toHaveAttribute("aria-busy", "false")
     await expect(slider).toHaveValue("1")

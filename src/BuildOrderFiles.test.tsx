@@ -89,12 +89,12 @@ test("shared-link error popups also disappear after five seconds", () => {
 })
 
 test.each([
-    ["light", "10 workers T2 on basic account", 10, 3, ["worker", "worker", "worker", "barracks", "farm", "worker", "castle-lvl-2"]],
-    ["light", "10 workers T2 with swordsman", 10, 3, ["worker", "worker", "barracks", "worker", "farm", "worker", "swordsman", "castle-lvl-2"]],
-    ["dark", "10 slaves T2 on basic account", 10, 3, ["slave", "slave", "slave", "barracks", "pigsty", "slave", "citadel-lvl-2"]],
-    ["dark", "10 slaves T2 with goon", 10, 3, ["slave", "slave", "barracks", "slave", "pigsty", "slave", "goon", "citadel-lvl-2"]],
-    ["dark", "11 slaves T2 on basic account", 11, 4, ["slave", "sawmill", "slave", "slave", "pigsty", "slave", "barracks", "slave", "citadel-lvl-2"]],
-] as const)("%s template %s reaches the advertised total and preserves the game profile", (faction, name, workerTotal, goldWorkers, ids) => {
+    ["light", "10 workers T2 on basic account", 10, ["worker", "worker", "worker", "barracks", "farm", "worker", "castle-lvl-2"]],
+    ["light", "10 workers T2 with swordsman", 10, ["worker", "worker", "barracks", "worker", "farm", "worker", "swordsman", "castle-lvl-2"]],
+    ["dark", "10 slaves T2 on basic account", 10, ["slave", "slave", "slave", "barracks", "pigsty", "slave", "citadel-lvl-2"]],
+    ["dark", "10 slaves T2 with goon", 10, ["slave", "slave", "barracks", "slave", "pigsty", "slave", "goon", "citadel-lvl-2"]],
+    ["dark", "11 slaves T2 on basic account", 11, ["slave", "sawmill", "slave", "slave", "pigsty", "slave", "barracks", "slave", "citadel-lvl-2"]],
+] as const)("%s template %s opens with four gold and two wood and reaches the advertised total", (faction, name, workerTotal, ids) => {
     const confirm = jest.spyOn(window, "confirm").mockReturnValue(true)
     const profile = {
         ...initialGameProfile,
@@ -110,11 +110,11 @@ test.each([
         fireEvent.click(screen.getByText("Share / Import"))
         fireEvent.click(screen.getByRole("button", { name, exact: true }))
         expect(confirm).not.toHaveBeenCalled()
-        const expected = [{ type: "allocate-workers", goldWorkers }, ...ids.map(itemId => ({ itemId }))]
+        const expected = [{ type: "allocate-workers", goldWorkers: 4 }, ...ids.map(itemId => ({ itemId }))]
         const storedDraft = window.localStorage.getItem(draftStorageKey(faction))!
         expect(JSON.parse(storedDraft).buildOrder).toEqual(expected)
         expect(JSON.parse(window.localStorage.getItem(profileStorageKey(faction))!).gameProfile).toEqual(profile)
-        expect((screen.getByRole("slider", { name: "Initial gold miners" }) as HTMLInputElement).value).toBe(String(goldWorkers))
+        expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 2")).toBeVisible()
         expect((screen.getByText("Share / Import").parentElement as HTMLDetailsElement).open).toBe(false)
 
         const { buildOrder, opening } = parseBuildOrder(storedDraft)
@@ -127,6 +127,7 @@ test.each([
 
         unmount()
         render(<App />)
+        expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 2")).toBeVisible()
         expect(screen.getAllByRole("button", { name: faction === "light" ? "Remove Worker" : "Remove Slave", exact: true })).toHaveLength(ids.filter(id => id === "worker" || id === "slave").length)
         expect(screen.getByRole("button", { name: faction === "light" ? "Remove Castle lvl 2" : "Remove Citadel lvl 2" })).toBeTruthy()
         expect(JSON.parse(window.localStorage.getItem(draftStorageKey(faction))!).buildOrder).toEqual(expected)
