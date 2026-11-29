@@ -16,3 +16,4 @@
 - Preserve the exact original v2 payload for legacy handoff. Cancel and failed recalculation retain the link; successful conversion consumes only its applied build fragment.
 - Clear stale conversion choices on newer links and preserve a newer pending fragment when an earlier import completes.
 - Add App, transport and browser coverage for link cancellation/reload, v3 sharing round trips, errors, failure recovery and pending-link isolation; refresh shared-link documentation.
+- Verification: production build (via the Playwright web-server command) and typecheck passed. All 56 Jest suites passed (942 tests, 4 snapshots); all 25 Chromium checks across conversion, shared links and busy-state behavior passed. Independent standards and spec reviews found no actionable issues.
