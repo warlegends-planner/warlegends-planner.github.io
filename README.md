@@ -67,9 +67,9 @@ number of gold miners. Miners can go idle or build during a gather and resume th
 
 The new economy preview uses v3 JSON files, share links, and browser saves. Existing v3 plans
 keep their saved resource values, gold miner count, and commands and recalculate with the current
-rules. Valid v2 JSON imports offer **Convert to v3**, **Open in legacy planner**, or **Cancel**.
-Conversion adjusts the starting economy and may need manual timing corrections. Earlier shared
-links still produce a version error. If the preview would otherwise restore
+rules. Valid v2 JSON imports and shared links offer **Convert to v3**, **Open in legacy planner**,
+or **Cancel**. Conversion adjusts the starting economy and may need manual timing corrections.
+Other unsupported versions produce a version error. If the preview would otherwise restore
 an older browser save, it starts with the corresponding preview defaults and shows a warning.
 Existing v2 saves are available in the old planner.
 

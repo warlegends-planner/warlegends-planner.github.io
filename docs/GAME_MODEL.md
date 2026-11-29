@@ -380,8 +380,8 @@ duration follows the plan within the same maximum; regular sampling is bounded t
 Version-3 JSON files and compressed shareable links store the faction, profile, opening allocation,
 and exact commands. Optional exported timings are ignored on import and recalculated. Rules-revision
 mismatches warn without loading historical rules. Browser drafts and explicitly saved personal
-profiles persist per faction using separate v3 keys. Valid v2 JSON files offer explicit conversion
-or legacy handoff; older shared links and other unsupported formats produce version errors.
+profiles persist per faction using separate v3 keys. Valid v2 JSON files and shared links offer
+explicit conversion or legacy handoff; other unsupported formats produce version errors.
 The preview warns when it uses defaults in place of a legacy browser save. See the
 [file and storage guide](BUILD_ORDER_FILES.md).
 

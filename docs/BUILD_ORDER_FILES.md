@@ -79,8 +79,8 @@ with a clear error.
 JSON schema version 3 and link encoding version 3 are the preview compatibility baseline. Valid
 v3 drafts, files, and links retain their explicit starting resources, opening gold miner count,
 and commands. The planner calculates the timeline under the current rules. Imports of earlier
-formats other than v2 show a version error and preserve the active plan. V2 JSON imports offer
-the explicit conversion choices below; v2 shared links still show a version error.
+formats other than v2 show a version error and preserve the active plan. V2 JSON imports and
+shared links offer the explicit conversion choices below.
 
 | Change | Version and compatibility requirements |
 | --- | --- |
@@ -219,7 +219,7 @@ disables increases, and zero maximum makes new wood travel instantaneous.
 
 Every game starts with six workers. The opening action stores `goldWorkers` (0–6). Wood gatherers
 are six minus `goldWorkers`, and initial food usage is 12. Game-profile durations remain simulation
-inputs. The current JSON format version is 3. V2 JSON files offer explicit conversion; other
+inputs. The current JSON format version is 3. V2 JSON files and links offer explicit conversion; other
 earlier schema versions produce a version error.
 [Opening defaults](../src/game/gameProfile.ts) · [Import validation](../src/game/buildOrderFile.ts)
 
@@ -454,7 +454,8 @@ sequence, and complete profile. Calculated timings are always omitted, regardles
 checkbox; required scroll command timestamps remain. Successful copying closes the menu and shows a
 notice. If clipboard access fails, the menu stays open with the link selected for manual copying.
 
-Open the copied URL in a browser to restore the build order and profile automatically. Changes to
+Open a current v3 URL in a browser to restore the build order and profile automatically. V2 URLs
+offer the conversion choices described below. Changes to
 the URL fragment in an already-open planner also load the new shared order. Imports reuse JSON
 validation and current catalog/simulation rules; saved timings are ignored. Different game-rules
 revisions warn without blocking. Invalid or unsupported links display an error and leave the current
@@ -475,7 +476,8 @@ reachable planner at that address.
 
 Generated URLs are limited to 16,000 characters; larger orders should use JSON files. Decoding also
 bounds the compressed payload and decompressed JSON size before running the existing validator.
-`serializeBuildOrder` and `parseBuildOrder` remain shared by both file and link transports.
+Files and links share document validation and v2 conversion rules in
+[buildOrderFile.ts](../src/game/buildOrderFile.ts); ordinary persistence stays v3-only.
 
 ## Resources collected events
 
@@ -613,9 +615,9 @@ Drafts, JSON files, and share links store the command. The planner recalculates 
 worker, deposit, and any interruption from the current build order and profile. An imported target
 above the current profile's maximum stays visible as a blocked event so it can be edited.
 
-## Importing a v2 JSON build
+## Importing a v2 build
 
-A valid v2 JSON file opens **Old build order** before changing your draft or active profile.
+A valid v2 JSON file or shared link opens **Old build order** before changing your draft or active profile.
 Choose **Convert to v3** to use the current economy, **Open in legacy planner** to inspect the
 original build in a new tab, or **Cancel** to keep working. Escape and clicking the backdrop also
 cancel. Malformed files are rejected before this choice.
@@ -639,3 +641,11 @@ Legacy handoff uses the original v2 data. If it cannot fit the supported share-l
 legacy homepage opens and the current planner tells you to import the original JSON file there.
 Cancellation and legacy handoff preserve the current draft and profile. Browser-storage migration
 is separate and unchanged.
+
+For shared links, successful conversion removes only the applied `build` fragment parameter,
+preserving unrelated parameters. Reload then restores the converted v3 draft. Cancellation,
+Escape, backdrop dismissal, legacy handoff, and recalculation failure retain the original v2
+fragment; refreshing offers the choice again. A newer link arriving during recalculation keeps
+its own fragment and import choice. Legacy handoff carries the original encoded v2 payload.
+V2 framing and its JSON document version must agree. The existing link-size and decompression
+limits apply to both supported versions. [Link transport](../src/game/shareableLink.ts)

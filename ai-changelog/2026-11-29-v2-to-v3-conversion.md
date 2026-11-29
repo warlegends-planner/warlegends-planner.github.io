@@ -9,3 +9,10 @@
 - Update the README and import/game-model guides and cover conversion at the approved file and App integration seams.
 - Review: standards found no hard violations; the spec review's backdrop-focus issue was fixed by preventing the native backdrop mousedown default.
 - Verification: production build and typecheck passed; all 56 Jest suites passed (932 tests, 4 snapshots). Two Chromium tests passed for native backdrop focus restoration and failed-worker conversion preservation. Browser tests required elevated localhost access after a sandbox socket restriction.
+
+## 2026-11-29 — Shared links
+
+- Decode validated v2 links through the same bounded transport and conversion workflow as JSON imports, while enforcing framing/document version agreement.
+- Preserve the exact original v2 payload for legacy handoff. Cancel and failed recalculation retain the link; successful conversion consumes only its applied build fragment.
+- Clear stale conversion choices on newer links and preserve a newer pending fragment when an earlier import completes.
+- Add App, transport and browser coverage for link cancellation/reload, v3 sharing round trips, errors, failure recovery and pending-link isolation; refresh shared-link documentation.

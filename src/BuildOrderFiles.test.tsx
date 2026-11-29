@@ -3,7 +3,7 @@ import { trackEvent } from "./analytics"
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import App from "./App"
 import { FILE_VERSION, GAME_RULES_VERSION, parseBuildOrder } from "./game/buildOrderFile"
-import { createShareableLink, parseShareableLink } from "./game/shareableLink"
+import { createShareableLink, parseShareableLink, createLegacyBuildOrderLink } from "./game/shareableLink"
 import { initialGameProfile } from "./game/gameProfile"
 import { factions } from "./game/gameData"
 import { simulateBuildOrder } from "./game/buildSimulation"
@@ -343,7 +343,7 @@ test("a v2 JSON import offers explicit conversion while cancellation keeps the p
     render(<App />)
 
     const originalDraft = window.localStorage.getItem(draftStorageKey("light"))
-    window.history.replaceState(null, "", legacyBuildV2.hash)
+    window.history.replaceState(null, "", "#build=1.invalid")
     fireEvent(window, new Event("hashchange"))
     expect(screen.getByRole("alert")).toHaveTextContent("Unsupported shareable link version")
     expect(screen.getByRole("button", { name: "Remove Worker" })).toBeTruthy()
@@ -457,6 +457,115 @@ test("malformed v2 JSON is rejected before any conversion choice or state change
     upload(JSON.stringify({ ...legacyBuildV2.document, buildOrder: [{ type: "allocate-workers", goldWorkers: 6 }] }))
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("starting worker count of 5"))
     expect(screen.queryByRole("dialog")).toBeNull()
+    expect(localStorage.getItem(draftStorageKey("light"))).toBe(before)
+    expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+})
+
+test("the fixed v2 shared link waits for a choice, converts, consumes only build, and reloads as v3", async () => {
+    window.history.replaceState(null, "", `${legacyBuildV2.hash}&view=timeline`)
+    const { unmount } = render(<App />)
+    const dialog = screen.getByRole("dialog", { name: "Old build order" })
+    expect(screen.getByRole("button", { name: "Light", exact: true })).toHaveClass("selected")
+    expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+    fireEvent.click(within(dialog).getByRole("button", { name: "Convert to v3" }))
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByRole("button", { name: "Dark", exact: true })).toHaveClass("selected")
+    expect(screen.getByRole("status")).toHaveTextContent("Converted to v3")
+    expect(window.location.hash).toBe("#view=timeline")
+    expect(screen.queryByRole("button", { name: "Remove Slave" })).toBeNull()
+    expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("400")
+    const saved = localStorage.getItem(draftStorageKey("dark"))!
+    expect(JSON.parse(saved).version).toBe(3)
+    unmount()
+    render(<App />)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByRole("button", { name: "Dark", exact: true })).toHaveClass("selected")
+    expect(localStorage.getItem(draftStorageKey("dark"))).toBe(saved)
+})
+
+test.each(["Cancel", "Escape", "backdrop"])("v2 link %s retains the fragment and restored state and offers again after reload", action => {
+    window.history.replaceState(null, "", legacyBuildV2.hash)
+    const { unmount } = render(<App />)
+    const before = localStorage.getItem(draftStorageKey("light"))
+    const dialog = screen.getByRole("dialog", { name: "Old build order" })
+    if (action === "Cancel") fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }))
+    else if (action === "Escape") fireEvent.keyDown(dialog, { key: "Escape" })
+    else fireEvent.mouseDown(dialog.parentElement!)
+    expect(window.location.hash).toBe(legacyBuildV2.hash)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(localStorage.getItem(draftStorageKey("light"))).toBe(before)
+    expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+    unmount()
+    render(<App />)
+    expect(screen.getByRole("dialog", { name: "Old build order" })).toBeTruthy()
+})
+
+test("v2 link legacy handoff preserves the exact original payload and current draft", () => {
+    window.history.replaceState(null, "", legacyBuildV2.hash)
+    const open = jest.spyOn(window, "open").mockImplementation(() => null)
+    try {
+        render(<App />)
+        const before = localStorage.getItem(draftStorageKey("light"))
+        fireEvent.click(screen.getByRole("button", { name: "Open in legacy planner" }))
+        expect(open).toHaveBeenCalledWith(`https://luckman.github.io/wl-build-order-planner-legacy/${legacyBuildV2.hash}`, "_blank", "noopener,noreferrer")
+        expect(window.location.hash).toBe(legacyBuildV2.hash)
+        expect(localStorage.getItem(draftStorageKey("light"))).toBe(before)
+        expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+    } finally { open.mockRestore() }
+})
+
+test.each(["light", "dark"] as const)("converted %s link preserves errors, other drafts and profiles and shares as v3 without repeating conversion", async faction => {
+    const worker = faction === "light" ? "worker" : "slave"
+    saveProfile("light", initialGameProfile)
+    saveProfile("dark", initialGameProfile)
+    const profiles = [localStorage.getItem(profileStorageKey("light")), localStorage.getItem(profileStorageKey("dark"))]
+    const writeText = jest.fn().mockResolvedValue(undefined)
+    const clipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard")
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
+    try {
+        const { unmount } = render(<App />)
+        const other = faction === "light" ? "dark" : "light"
+        fireEvent.click(screen.getByRole("button", { name: other === "light" ? "Light" : "Dark", exact: true }))
+        const otherDraft = localStorage.getItem(draftStorageKey(other))
+        const doc = { ...legacyBuildV2.document, faction, buildOrder: [
+            { type: "allocate-workers", goldWorkers: 2 }, { itemId: worker }, { itemId: worker },
+            { type: "unit-is-killed", unitId: faction === "light" ? "swordsman" : "goon", commandTime: 0.5 },
+        ] }
+        window.history.replaceState(null, "", new URL(createLegacyBuildOrderLink(JSON.stringify(doc))).hash)
+        fireEvent(window, new Event("hashchange"))
+        fireEvent.click(screen.getByRole("button", { name: "Convert to v3" }))
+        expect(screen.getByRole("button", { name: "Remove Unit is killed" }).closest("li")).toHaveTextContent("requires a living")
+        expect(localStorage.getItem(draftStorageKey(other))).toBe(otherDraft)
+        expect([localStorage.getItem(profileStorageKey("light")), localStorage.getItem(profileStorageKey("dark"))]).toEqual(profiles)
+        fireEvent.click(screen.getByText("Share / Import"))
+        fireEvent.click(screen.getByRole("button", { name: "Copy link" }))
+        await waitFor(() => expect(writeText).toHaveBeenCalled())
+        const hash = new URL(writeText.mock.calls[0][0]).hash
+        expect(hash).toMatch(/^#build=3\./)
+        const shared = parseShareableLink(hash)!
+        expect(shared.buildOrder.filter(item => item.id === worker)).toHaveLength(1)
+        expect(shared.opening.goldWorkers).toBe(3)
+        expect(shared.buildOrder.at(-1)).toMatchObject({ commandTime: 0.5 })
+        unmount()
+        window.history.replaceState(null, "", hash)
+        render(<App />)
+        expect(screen.queryByRole("dialog")).toBeNull()
+        expect(screen.getAllByRole("button", { name: `Remove ${faction === "light" ? "Worker" : "Slave"}` })).toHaveLength(1)
+    } finally {
+        if (clipboard) Object.defineProperty(navigator, "clipboard", clipboard)
+        else delete (navigator as any).clipboard
+    }
+})
+
+test("a newer invalid link closes a stale v2 choice and leaves the current draft intact", () => {
+    window.history.replaceState(null, "", legacyBuildV2.hash)
+    render(<App />)
+    const before = localStorage.getItem(draftStorageKey("light"))
+    expect(screen.getByRole("dialog", { name: "Old build order" })).toBeTruthy()
+    window.history.replaceState(null, "", "#build=2.invalid!")
+    fireEvent(window, new Event("hashchange"))
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByRole("alert")).toHaveTextContent("invalid or incomplete")
     expect(localStorage.getItem(draftStorageKey("light"))).toBe(before)
     expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
 })

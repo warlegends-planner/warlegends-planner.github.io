@@ -1,5 +1,5 @@
 import { deflate } from "pako"
-import { createShareableLink, MAX_SHARE_LINK_LENGTH, parseShareableLink } from "./shareableLink"
+import { createShareableLink, MAX_SHARE_LINK_LENGTH, parseShareableLink, parseShareableLinkImport } from "./shareableLink"
 import { buildOrderCommand, FILE_VERSION, GAME_RULES_VERSION, MAX_FILE_BYTES, parseBuildOrder, serializeBuildOrder } from "./buildOrderFile"
 import { economyFromProfile, initialGameProfile } from "./gameProfile"
 import { factions, type FactionId } from "./gameData"
@@ -7,10 +7,10 @@ import { simulateBuildOrder } from "./buildSimulation"
 import legacyBuildV2 from "./__fixtures__/legacyBuildV2.json"
 import economyPreviewPartOneV3 from "./__fixtures__/economyPreviewPartOneV3.json"
 
-function encodeDocument(value: unknown) {
+function encodeDocument(value: unknown, version = 3) {
     let binary = ""
     for (const byte of deflate(JSON.stringify(value))) binary += String.fromCharCode(byte)
-    return `#build=3.${btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`
+    return `#build=${version}.${btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`
 }
 
 test.each<FactionId>(["light", "dark"])("%s links preserve duplicate actions and the complete customized profile", faction => {
@@ -55,6 +55,27 @@ test.each(["#build=3.", "#build=3.invalid!", "#build=3.abcd", "#build=3.eJyrVkr"
 test("a v2 share link and a v2 document under a v3 prefix produce version errors", () => {
     expect(() => parseShareableLink(legacyBuildV2.hash)).toThrow("Unsupported shareable link version")
     expect(() => parseShareableLink(encodeDocument(legacyBuildV2.document))).toThrow("Unsupported JSON format version: 2")
+})
+
+test("the v2 fixture link validates as the same original document as a JSON import", () => {
+    const result = parseShareableLinkImport(legacyBuildV2.hash)
+    if (!result || !("legacy" in result)) throw new Error("Expected legacy choice")
+    expect(JSON.parse(result.original)).toEqual(legacyBuildV2.document)
+    expect(result.parsed.opening.goldWorkers).toBe(4)
+    expect(result.parsed.buildOrder.map(item => item.id)).toEqual(["slave"])
+    expect(() => parseShareableLinkImport(encodeDocument(legacyBuildV2.document))).toThrow(/version/)
+    expect(() => parseShareableLinkImport(economyPreviewPartOneV3.hash.replace("build=3.", "build=2."))).toThrow(/version/)
+})
+
+test("v2 imports retain transport limits, framing checks and original-document validation", () => {
+    for (const hash of ["#build=1.abcd", "#build=4.abcd", "#build=2.", "#build=2.invalid!", "#build=2.abcd",
+        encodeDocument({ ...legacyBuildV2.document, version: 1 }, 2),
+        encodeDocument({ ...legacyBuildV2.document, buildOrder: [{ type: "allocate-workers", goldWorkers: 6 }] }, 2),
+        encodeDocument({ ...legacyBuildV2.document, gameProfile: { basic: { goldGatherTime: 0 } } }, 2),
+    ]) expect(() => parseShareableLinkImport(hash)).toThrow()
+    expect(() => parseShareableLinkImport(`#build=2.${"A".repeat(MAX_SHARE_LINK_LENGTH)}`)).toThrow("too large")
+    expect(() => parseShareableLinkImport(encodeDocument({ ...legacyBuildV2.document, padding: "A".repeat(MAX_FILE_BYTES) }, 2))).toThrow("too large")
+    expect(parseShareableLinkImport(economyPreviewPartOneV3.hash)).toEqual(parseShareableLink(economyPreviewPartOneV3.hash))
 })
 
 test("fixed part-one v3 JSON and share link load and re-export with their original profile and commands", () => {

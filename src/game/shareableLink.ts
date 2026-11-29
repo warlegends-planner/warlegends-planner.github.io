@@ -1,5 +1,5 @@
 import { deflate, Inflate } from "pako"
-import { MAX_FILE_BYTES, parseBuildOrder, serializeBuildOrder, type GameProfile } from "./buildOrderFile"
+import { MAX_FILE_BYTES, parseBuildOrder, parseBuildOrderImport, serializeBuildOrder, type GameProfile } from "./buildOrderFile"
 import type { FactionId } from "./gameData"
 import { initialOpeningAction, type OpeningAction } from "./gameProfile"
 import type { ScheduledAction } from "./buildSimulation"
@@ -32,11 +32,28 @@ function encodeLink(baseUrl: string, json: string, prefix: string) {
 }
 
 export function parseShareableLink(hash: string): ReturnType<typeof parseBuildOrder> | null {
+    const decoded = decodeLink(hash, false)
+    return decoded ? parseBuildOrder(decoded.json) : null
+}
+
+/** Explicit import entry point; callers must offer a choice for validated v2 input. */
+export function parseShareableLinkImport(hash: string): ReturnType<typeof parseBuildOrderImport> | null {
+    const decoded = decodeLink(hash, true)
+    if (!decoded) return null
+    const result = parseBuildOrderImport(decoded.json)
+    if (("legacy" in result) !== (decoded.version === "2.")) {
+        throw new Error("The shareable link version does not match its JSON document version.")
+    }
+    return result
+}
+
+function decodeLink(hash: string, allowLegacy: boolean) {
     const encoded = new URLSearchParams(hash.replace(/^#/, "")).get("build")
     if (encoded === null) return null
     if (encoded.length > MAX_SHARE_LINK_LENGTH) throw new Error("This shareable link is too large. Use a JSON file instead.")
-    if (!encoded.startsWith(shareVersionPrefix)) throw new Error("Unsupported shareable link version.")
-    const payload = encoded.slice(shareVersionPrefix.length)
+    const version = encoded.slice(0, 2)
+    if (version !== shareVersionPrefix && !(allowLegacy && version === "2.")) throw new Error("Unsupported shareable link version.")
+    const payload = encoded.slice(2)
     if (!payload || !/^[A-Za-z0-9_-]+$/.test(payload)) throw new Error("The shareable link is invalid or incomplete.")
     let bytes: Uint8Array
     try {
@@ -52,5 +69,5 @@ export function parseShareableLink(hash: string): ReturnType<typeof parseBuildOr
         json += chunk
     }
     if (!inflater.push(bytes, true) || inflater.err) throw new Error("The shareable link is invalid or incomplete.")
-    return parseBuildOrder(json)
+    return { json, version }
 }
