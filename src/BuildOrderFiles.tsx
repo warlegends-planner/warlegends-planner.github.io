@@ -1,9 +1,10 @@
 import Notification, { type NotificationMessage } from "./Notification"
 import { trackEvent } from "./analytics"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { createShareableLink, parseShareableLink } from "./game/shareableLink"
+import { createShareableLink, parseShareableLink, createLegacyBuildOrderLink, LEGACY_PLANNER_URL } from "./game/shareableLink"
 import { saveJson } from "./saveJson"
-import { MAX_FILE_BYTES, parseBuildOrder, serializeBuildOrder, type GameProfile } from "./game/buildOrderFile"
+import { MAX_FILE_BYTES, parseBuildOrder, parseBuildOrderImport, convertLegacyBuildOrder, serializeBuildOrder, type LegacyBuildOrder, type GameProfile } from "./game/buildOrderFile"
+import LegacyBuildOrderDialog from "./LegacyBuildOrderDialog"
 import { type FactionId } from "./game/gameData"
 import { type ScheduledAction } from "./game/buildSimulation"
 
@@ -35,6 +36,7 @@ export default function BuildOrderFiles({ faction, profile, plan, opening, onImp
     const [notice, setNotice] = useState<NotificationMessage | null>(null)
     const [busy, setBusy] = useState(false)
     const [manualLink, setManualLink] = useState<string | null>(null)
+    const [legacyImport, setLegacyImport] = useState<LegacyBuildOrder | null>(null)
     const dismissNotice = useCallback(() => setNotice(null), [])
     useEffect(() => {
         const dismissOutside = (event: MouseEvent) => {
@@ -161,8 +163,9 @@ export default function BuildOrderFiles({ faction, profile, plan, opening, onImp
                 setNotice(null)
                 try {
                     if (file.size > MAX_FILE_BYTES) throw new Error("Choose a JSON file smaller than 1 MB.")
-                    const result = parseBuildOrder(await file.text())
+                    const result = parseBuildOrderImport(await file.text())
                     closeMenu()
+                    if ("legacy" in result) { setLegacyImport(result); return }
                     onImport(result, () => {
                         setNotice({ text: result.warning ?? "Build order and game profile imported. Timings recalculated.", kind: result.warning ? "warning" : "success" })
                     })
@@ -176,5 +179,18 @@ export default function BuildOrderFiles({ faction, profile, plan, opening, onImp
         </div>
     </details>
     <Notification notice={notice} onDismiss={dismissNotice} />
+    {legacyImport && <LegacyBuildOrderDialog onClose={() => setLegacyImport(null)} onConvert={() => {
+        const result = convertLegacyBuildOrder(legacyImport)
+        setLegacyImport(null)
+        onImport(result, () => setNotice({ text: result.warning!, kind: "warning" }))
+    }} onLegacy={() => {
+        let destination = LEGACY_PLANNER_URL
+        try { destination = createLegacyBuildOrderLink(legacyImport.original) }
+        catch {
+            setNotice({ text: "This build is too large for a legacy link. Import the original JSON file on the legacy planner homepage.", kind: "warning" })
+        }
+        window.open(destination, "_blank", "noopener,noreferrer")
+        setLegacyImport(null)
+    }} />}
     </>
 }

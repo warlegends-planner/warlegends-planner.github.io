@@ -335,7 +335,7 @@ function upload(text: string) {
     fireEvent.change(screen.getByLabelText("Import build order JSON"), { target: { files: [file] } })
 }
 
-test("v2 files and share links produce version errors and keep the preview plan", async () => {
+test("a v2 JSON import offers explicit conversion while cancellation keeps the preview plan", async () => {
     const worker = factions.light.items.find(item => item.id === "worker")!
     const plan = simulateBuildOrder([worker], economyFromProfile(initialGameProfile), 10, 20, 20, "Castle").plan
     const previewUrl = createShareableLink(window.location.href, "light", initialGameProfile, plan)
@@ -350,10 +350,115 @@ test("v2 files and share links produce version errors and keep the preview plan"
 
     fireEvent.click(screen.getByText("Share / Import"))
     upload(JSON.stringify(legacyBuildV2.document))
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Unsupported JSON format version: 2"))
+    const dialog = await screen.findByRole("dialog", { name: "Old build order" })
+    expect(dialog).toHaveTextContent("timing errors")
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus()
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }))
     expect(screen.getByRole("button", { name: "Remove Worker" })).toBeTruthy()
     expect(window.localStorage.getItem(draftStorageKey("light"))).toBe(originalDraft)
     expect(window.localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+})
+
+test.each(["light", "dark"] as const)("v2 %s JSON converts explicitly, retains errors, and preserves the other faction and personal profiles", async faction => {
+    const worker = faction === "light" ? "worker" : "slave"
+    saveProfile("light", initialGameProfile)
+    saveProfile("dark", initialGameProfile)
+    const savedProfiles = [localStorage.getItem(profileStorageKey("light")), localStorage.getItem(profileStorageKey("dark"))]
+    const { unmount } = render(<App />)
+    const other = faction === "light" ? "dark" : "light"
+    fireEvent.click(screen.getByRole("button", { name: other === "light" ? "Light" : "Dark", exact: true }))
+    const untouched = localStorage.getItem(draftStorageKey(other))
+    const doc = { ...legacyBuildV2.document, faction, buildOrder: [
+        { type: "allocate-workers", goldWorkers: 3 }, { itemId: worker }, { itemId: worker },
+        { type: "unit-is-killed", unitId: faction === "light" ? "swordsman" : "goon", commandTime: 0.5 },
+    ] }
+    fireEvent.click(screen.getByText("Share / Import"))
+    upload(JSON.stringify(doc))
+    const dialog = await screen.findByRole("dialog", { name: "Old build order" })
+    expect(localStorage.getItem(draftStorageKey(other))).toBe(untouched)
+    fireEvent.click(within(dialog).getByRole("button", { name: "Convert to v3" }))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Converted to v3"))
+    expect(screen.getAllByRole("button", { name: `Remove ${faction === "light" ? "Worker" : "Slave"}` })).toHaveLength(1)
+    expect(screen.getByText(/Initial gold miners: 4 · Initial wood gatherers: 2/)).toBeTruthy()
+    expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("400")
+    expect((screen.getByLabelText("Starting wood") as HTMLInputElement).value).toBe("300")
+    expect(screen.getByRole("button", { name: "Remove Unit is killed" }).closest("li")).toHaveTextContent(/requires a living .* at this timestamp/)
+    expect(localStorage.getItem(draftStorageKey(other))).toBe(untouched)
+    expect([localStorage.getItem(profileStorageKey("light")), localStorage.getItem(profileStorageKey("dark"))]).toEqual(savedProfiles)
+    unmount()
+    render(<App />)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getAllByRole("button", { name: `Remove ${faction === "light" ? "Worker" : "Slave"}` })).toHaveLength(1)
+})
+
+test.each(["Escape", "backdrop"])("v2 JSON %s dismissal restores focus and leaves state unchanged", async dismissal => {
+    render(<App />)
+    fireEvent.click(screen.getByText("Share / Import"))
+    const original = localStorage.getItem(draftStorageKey("light"))
+    upload(JSON.stringify(legacyBuildV2.document))
+    const dialog = await screen.findByRole("dialog", { name: "Old build order" })
+    const cancel = within(dialog).getByRole("button", { name: "Cancel" })
+    fireEvent.keyDown(cancel, { key: "Tab" })
+    expect(within(dialog).getByRole("button", { name: "Open in legacy planner" })).toHaveFocus()
+    fireEvent.keyDown(document.activeElement!, { key: "Tab", shiftKey: true })
+    expect(cancel).toHaveFocus()
+    if (dismissal === "Escape") fireEvent.keyDown(cancel, { key: "Escape" })
+    else fireEvent.mouseDown(dialog.parentElement!)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByText("Share / Import")).toHaveFocus()
+    expect(localStorage.getItem(draftStorageKey("light"))).toBe(original)
+    expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+})
+
+test("v2 JSON legacy handoff carries the original document and leaves the draft unchanged", async () => {
+    const open = jest.spyOn(window, "open").mockImplementation(() => null)
+    try {
+        render(<App />)
+        const before = localStorage.getItem(draftStorageKey("light"))
+        fireEvent.click(screen.getByText("Share / Import"))
+        upload(JSON.stringify(legacyBuildV2.document))
+        const dialog = await screen.findByRole("dialog", { name: "Old build order" })
+        fireEvent.click(within(dialog).getByRole("button", { name: "Open in legacy planner" }))
+        const url = new URL(open.mock.calls[0][0] as string)
+        expect(url.origin + url.pathname).toBe("https://luckman.github.io/wl-build-order-planner-legacy/")
+        const payload = new URLSearchParams(url.hash.slice(1)).get("build")!
+        expect(payload.startsWith("2.")).toBe(true)
+        const bytes = Uint8Array.from(atob(payload.slice(2).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))
+        expect(JSON.parse(inflate(bytes, { to: "string" }))).toEqual(legacyBuildV2.document)
+        expect(localStorage.getItem(draftStorageKey("light"))).toBe(before)
+        expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+    } finally { open.mockRestore() }
+})
+
+test("oversized v2 JSON opens the legacy homepage with original-file instructions", async () => {
+    // Deterministic, poorly compressible metadata is valid but cannot fit a legacy URL.
+    let state = 12345
+    const metadata = Array.from({ length: 40000 }, () => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+        return String.fromCharCode(33 + (state >>> 16) % 90)
+    }).join("")
+    const open = jest.spyOn(window, "open").mockImplementation(() => null)
+    try {
+        render(<App />)
+        fireEvent.click(screen.getByText("Share / Import"))
+        upload(JSON.stringify({ ...legacyBuildV2.document, metadata }))
+        const dialog = await screen.findByRole("dialog", { name: "Old build order" })
+        fireEvent.click(within(dialog).getByRole("button", { name: "Open in legacy planner" }))
+        expect(open).toHaveBeenCalledWith("https://luckman.github.io/wl-build-order-planner-legacy/", "_blank", "noopener,noreferrer")
+        expect(screen.getByRole("status")).toHaveTextContent("Import the original JSON file")
+        expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+    } finally { open.mockRestore() }
+})
+
+test("malformed v2 JSON is rejected before any conversion choice or state change", async () => {
+    render(<App />)
+    const before = localStorage.getItem(draftStorageKey("light"))
+    fireEvent.click(screen.getByText("Share / Import"))
+    upload(JSON.stringify({ ...legacyBuildV2.document, buildOrder: [{ type: "allocate-workers", goldWorkers: 6 }] }))
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("starting worker count of 5"))
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(localStorage.getItem(draftStorageKey("light"))).toBe(before)
+    expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
 })
 
 test("Reset all restores every imported profile group while retaining faction, order, and advanced visibility", async () => {

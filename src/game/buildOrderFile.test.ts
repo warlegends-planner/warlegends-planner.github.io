@@ -1,5 +1,6 @@
 import { initialPlayerLevels } from "./playerLevels"
-import { GAME_RULES_VERSION, parseBuildOrder, serializeBuildOrder, type GameProfile } from "./buildOrderFile"
+import { GAME_RULES_VERSION, parseBuildOrder, parseBuildOrderImport, convertLegacyBuildOrder, serializeBuildOrder, type GameProfile } from "./buildOrderFile"
+import legacyBuildV2 from "./__fixtures__/legacyBuildV2.json"
 import { simulateBuildOrder } from "./buildSimulation"
 import { factions, type FactionId } from "./gameData"
 import { economyFromProfile, initialGameProfile } from "./gameProfile"
@@ -12,6 +13,69 @@ const profile: GameProfile = {
         goldMiningTimeReduction: 0, woodMiningTimeReduction: 0, ...initialPlayerLevels },
     delays: { constructionStartDelay: 2.5, orderDelay: 1 },
 }
+
+test("a valid v2 file waits for conversion and uses historical missing resource defaults", () => {
+    const doc = { ...legacyBuildV2.document, gameProfile: undefined }
+    const result = parseBuildOrderImport(JSON.stringify(doc))
+    if (!("legacy" in result)) throw new Error("Expected a legacy import")
+    expect(JSON.parse(result.original)).toEqual(JSON.parse(JSON.stringify(doc)))
+    const converted = convertLegacyBuildOrder(result)
+    expect(converted.gameProfile.player.startingGold).toBe(400)
+    expect(converted.gameProfile.player.startingWood).toBe(300)
+    expect(converted.gameProfile.basic.goldGatherTime).toBe(8.1)
+    expect(converted.opening.goldWorkers).toBe(4)
+    expect(converted.buildOrder).toEqual([])
+})
+
+test.each(["light", "dark"] as const)("v2 %s conversion removes only the first worker even after T2 and preserves commands and profile settings", faction => {
+    const worker = faction === "light" ? "worker" : "slave"
+    const upgrade = faction === "light" ? "castle-lvl-2" : "citadel-lvl-2"
+    const doc = { ...legacyBuildV2.document, faction, gameProfile: profile, buildOrder: [
+        { type: "allocate-workers", goldWorkers: 2 }, { itemId: upgrade },
+        { type: "resources-collected", commandTime: 90.5, gold: 1, wood: 2, timings: "ignored" },
+        { itemId: worker }, { itemId: "barracks", construction: { timeModifier: 50 } }, { itemId: worker },
+    ] }
+    const imported = parseBuildOrderImport(JSON.stringify(doc))
+    if (!("legacy" in imported)) throw new Error("Expected legacy")
+    const result = convertLegacyBuildOrder(imported)
+    expect(result.buildOrder.map(item => item.id)).toEqual([upgrade, expect.any(String), "barracks", worker])
+    expect(result.buildOrder[1]).toMatchObject({ commandTime: 90.5 })
+    expect(result.buildOrder[2]).toMatchObject({ construction: { timeModifier: 50 } })
+    expect(result.opening.goldWorkers).toBe(3)
+    expect(result.gameProfile).toEqual({ ...profile,
+        basic: { ...profile.basic, goldGatherTime: 8.1 },
+        player: { ...profile.player, startingGold: 2250, startingWood: 2250 },
+    })
+    const economy = economyFromProfile(result.gameProfile, result.opening)
+    const plan = simulateBuildOrder(result.buildOrder, economy, 10, result.gameProfile.player.baseFoodLimit,
+        economy.foodPerFarm, factions[faction].startingTownHall).plan
+    const exported = serializeBuildOrder(faction, result.gameProfile, plan, false, result.opening)
+    expect(JSON.parse(exported).version).toBe(3)
+    expect(parseBuildOrderImport(exported)).toEqual(parseBuildOrder(exported))
+    expect(parseBuildOrder(exported).buildOrder.filter(item => item.id === worker)).toHaveLength(1)
+})
+
+test.each([0, 3, 4, 5])("v2 opening %s receives the sixth worker without removing unrelated rows", goldWorkers => {
+    const doc = { ...legacyBuildV2.document, gameProfile: { player: { baseFoodLimit: 37 } },
+        buildOrder: [{ type: "allocate-workers", goldWorkers }, { itemId: "barracks" }] }
+    const imported = parseBuildOrderImport(JSON.stringify(doc))
+    if (!("legacy" in imported)) throw new Error("Expected legacy")
+    const result = convertLegacyBuildOrder(imported)
+    expect(result.opening.goldWorkers).toBe(({ 0: 1, 3: 4, 4: 4, 5: 5 } as Record<number, number>)[goldWorkers])
+    expect(result.gameProfile.player).toMatchObject({ startingGold: 400, startingWood: 300, baseFoodLimit: 37 })
+    expect(result.buildOrder.map(item => item.id)).toEqual(["barracks"])
+})
+
+test.each([
+    { ...legacyBuildV2.document, buildOrder: [{ type: "allocate-workers", goldWorkers: 6 }] },
+    { ...legacyBuildV2.document, gameProfile: { basic: { goldGatherTime: 0 } } },
+    { ...legacyBuildV2.document, gameProfile: { player: { startingGold: -1 } } },
+    { ...legacyBuildV2.document, gameProfile: null },
+    { ...legacyBuildV2.document, buildOrder: [{ type: "allocate-workers", goldWorkers: 4 }, { itemId: "unknown" }] },
+    { ...legacyBuildV2.document, version: 1 },
+])("invalid historical input does not qualify for conversion (%#)", doc => {
+    expect(() => parseBuildOrderImport(JSON.stringify(doc))).toThrow()
+})
 function sample(faction: FactionId = "light", timings = false) {
     const ids = faction === "light" ? ["barracks", "swordsman", "swordsman"] : ["barracks", "goon", "goon"]
     const order = ids.map(id => factions[faction].items.find(item => item.id === id)!)

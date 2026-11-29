@@ -86,7 +86,7 @@ function resourceAmount(value: unknown, path: string): number {
 }
 
 /** Shared field validation, independent of document/storage framing. */
-export function parseGameProfile(value: unknown): GameProfile {
+export function parseGameProfile(value: unknown, defaults = initialGameProfile): GameProfile {
     const profile = object(value === undefined ? {} : value, "gameProfile")
     const parsed: Record<string, Record<string, number>> = {}
     for (const block of Object.keys(initialGameProfile) as Array<keyof GameProfile>) {
@@ -94,7 +94,7 @@ export function parseGameProfile(value: unknown): GameProfile {
         parsed[block] = {}
         for (const key of Object.keys(initialGameProfile[block])) {
             const value = key in raw ? raw[key] :
-                initialGameProfile[block][key as keyof typeof initialGameProfile[typeof block]]
+                defaults[block][key as keyof typeof defaults[typeof block]]
             parsed[block][key] = number(value, `gameProfile.${block}.${key}`,
                 key === "goldGatherTime" || key === "woodGatherTime")
             if ((key === "scrollCooldownReduction" || key === "massConstructionCostReduction") && parsed[block][key] > 100) {
@@ -129,21 +129,59 @@ export function parseGameProfile(value: unknown): GameProfile {
 export function parseBuildOrder(text: string): {
     faction: FactionId; buildOrder: PlannerItem[]; opening: OpeningAction; gameProfile: GameProfile; warning: string | null
 } {
+    return parseDocument(text, FILE_VERSION)
+}
+
+export type ParsedBuildOrder = ReturnType<typeof parseBuildOrder>
+export type LegacyBuildOrder = { legacy: true; original: string; parsed: ParsedBuildOrder }
+
+/** Validate old input before offering a choice; ordinary persistence remains v3-only. */
+export function parseBuildOrderImport(text: string): ParsedBuildOrder | LegacyBuildOrder {
+    let value: unknown
+    try { value = JSON.parse(text) } catch { throw new Error("The file is not valid JSON.") }
+    if (object(value, "Build order").version !== 2) return parseBuildOrder(text)
+    return { legacy: true, original: text, parsed: parseDocument(text, 2) }
+}
+
+export function convertLegacyBuildOrder({ parsed }: LegacyBuildOrder): ParsedBuildOrder {
+    const workerId = parsed.faction === "light" ? "worker" : "slave"
+    const firstWorker = parsed.buildOrder.findIndex(item => item.id === workerId)
+    return {
+        ...parsed,
+        opening: { ...parsed.opening, goldWorkers: parsed.opening.goldWorkers < 4 ? parsed.opening.goldWorkers + 1 : parsed.opening.goldWorkers },
+        buildOrder: parsed.buildOrder.filter((_, index) => index !== firstWorker),
+        gameProfile: {
+            ...parsed.gameProfile,
+            basic: { ...parsed.gameProfile.basic, goldGatherTime: initialGameProfile.basic.goldGatherTime },
+            player: { ...parsed.gameProfile.player, startingGold: 400 + (parsed.gameProfile.player.startingGold - 150),
+                startingWood: 300 + (parsed.gameProfile.player.startingWood - 50) },
+        },
+        warning: "Converted to v3 using the new economy. Timings recalculated; some actions may need manual correction.",
+    }
+}
+
+function parseDocument(text: string, version: number): ParsedBuildOrder {
     let value: unknown
     try { value = JSON.parse(text) } catch { throw new Error("The file is not valid JSON.") }
     const doc = object(value, "Build order")
     if (doc.format !== "wl-build-order") throw new Error("Choose a WL build-order JSON file.")
-    if (doc.version !== FILE_VERSION) throw new Error(`Unsupported JSON format version: ${String(doc.version)}.`)
+    if (doc.version !== version) throw new Error(`Unsupported JSON format version: ${String(doc.version)}.`)
     if (doc.faction !== "light" && doc.faction !== "dark") throw new Error("Faction must be light or dark.")
     if (typeof doc.gameRulesVersion !== "string" || !doc.gameRulesVersion.trim()) throw new Error("Missing gameRulesVersion.")
-    const gameProfile = parseGameProfile(doc.gameProfile)
+    const defaults = version === 2 ? {
+        ...initialGameProfile,
+        basic: { ...initialGameProfile.basic, goldGatherTime: 3.1 },
+        player: { ...initialGameProfile.player, startingGold: 150, startingWood: 50 },
+    } : initialGameProfile
+    const gameProfile = parseGameProfile(doc.gameProfile, defaults)
     if (!Array.isArray(doc.buildOrder) || doc.buildOrder.length < 1) throw new Error("buildOrder must start with a worker allocation.")
     validateActionCount(doc.buildOrder.length - 1)
     const first = object(doc.buildOrder[0], "Opening action")
     if (first.type !== "allocate-workers") throw new Error("The first action must allocate starting workers.")
     validateEventConstructionModifier(first.construction)
     const goldWorkers = number(first.goldWorkers, "Opening action.goldWorkers", false, true)
-    if (goldWorkers > STARTING_WORKER_COUNT) throw new Error(`The opening allocation exceeds the starting worker count of ${STARTING_WORKER_COUNT}.`)
+    const workerCount = version === 2 ? 5 : STARTING_WORKER_COUNT
+    if (goldWorkers > workerCount) throw new Error(`The opening allocation exceeds the starting worker count of ${workerCount}.`)
     const opening: OpeningAction = { type: "allocate-workers", goldWorkers }
     const faction = doc.faction
     const catalog = new Map(factions[faction].items.map(item => [item.id, item]))

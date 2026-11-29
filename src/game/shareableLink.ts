@@ -6,17 +6,27 @@ import type { ScheduledAction } from "./buildSimulation"
 
 export const MAX_SHARE_LINK_LENGTH = 16000
 const shareVersionPrefix = "3."
+export const LEGACY_PLANNER_URL = "https://luckman.github.io/wl-build-order-planner-legacy/"
+
+/** Carry the original validated v2 document, including its unconverted profile and commands. */
+export function createLegacyBuildOrderLink(original: string) {
+    return encodeLink(LEGACY_PLANNER_URL, JSON.stringify(JSON.parse(original)), "2.")
+}
 
 export function createShareableLink(baseUrl: string, faction: FactionId, profile: GameProfile, plan: ScheduledAction[],
     opening: OpeningAction = initialOpeningAction) {
     // The JSON document is shared with files; links always omit derived timings.
     const json = JSON.stringify(JSON.parse(serializeBuildOrder(faction, profile, plan, false, opening)))
+    return encodeLink(baseUrl, json, shareVersionPrefix)
+}
+
+function encodeLink(baseUrl: string, json: string, prefix: string) {
     const bytes = deflate(json)
     let binary = ""
     for (const byte of bytes) binary += String.fromCharCode(byte)
     const encoded = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
     const url = new URL(baseUrl)
-    url.hash = `build=${shareVersionPrefix}${encoded}`
+    url.hash = `build=${prefix}${encoded}`
     if (url.href.length > MAX_SHARE_LINK_LENGTH) throw new Error("This build order is too large for a shareable link. Use Export JSON instead.")
     return url.href
 }

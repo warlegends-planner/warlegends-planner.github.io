@@ -79,7 +79,8 @@ with a clear error.
 JSON schema version 3 and link encoding version 3 are the preview compatibility baseline. Valid
 v3 drafts, files, and links retain their explicit starting resources, opening gold miner count,
 and commands. The planner calculates the timeline under the current rules. Imports of earlier
-formats show a version error and preserve the active plan.
+formats other than v2 show a version error and preserve the active plan. V2 JSON imports offer
+the explicit conversion choices below; v2 shared links still show a version error.
 
 | Change | Version and compatibility requirements |
 | --- | --- |
@@ -218,7 +219,8 @@ disables increases, and zero maximum makes new wood travel instantaneous.
 
 Every game starts with six workers. The opening action stores `goldWorkers` (0–6). Wood gatherers
 are six minus `goldWorkers`, and initial food usage is 12. Game-profile durations remain simulation
-inputs. The current JSON format version is 3. Earlier schema versions produce a version error.
+inputs. The current JSON format version is 3. V2 JSON files offer explicit conversion; other
+earlier schema versions produce a version error.
 [Opening defaults](../src/game/gameProfile.ts) · [Import validation](../src/game/buildOrderFile.ts)
 
 Example profile using the current defaults:
@@ -610,3 +612,30 @@ To wait for a target, use `"mode": "target"` and a positive whole-number `"targe
 Drafts, JSON files, and share links store the command. The planner recalculates the selected
 worker, deposit, and any interruption from the current build order and profile. An imported target
 above the current profile's maximum stays visible as a blocked event so it can be edited.
+
+## Importing a v2 JSON build
+
+A valid v2 JSON file opens **Old build order** before changing your draft or active profile.
+Choose **Convert to v3** to use the current economy, **Open in legacy planner** to inspect the
+original build in a new tab, or **Cancel** to keep working. Escape and clicking the backdrop also
+cancel. Malformed files are rejected before this choice.
+
+Conversion replaces the first Worker (Light) or Slave (Dark) recruitment with the sixth starting
+worker, even when that recruitment appears after T2. All other rows and their order are retained.
+If the old opening has fewer than four gold miners, the extra worker goes to gold; otherwise it
+goes to wood. Starting gold becomes 400 plus the difference from the old 150 default; starting wood
+becomes 300 plus the difference from the old 50 default. Missing resource fields use those old
+defaults, so they become 400/300. Basic gold gathering time resets to 8.1 seconds. Other supported
+profile values, including food limit, levels, mana, map settings and delays, remain unchanged.
+[Conversion and validation](../src/game/buildOrderFile.ts)
+
+Authored event times and construction overrides remain unchanged. Calculated timings are ignored
+and recalculated under v3. Errors remain visible for manual correction; conversion does not add
+prerequisites or repair timings. The imported faction's working draft and active profile are
+replaced only when recalculation succeeds; the other faction and personal saved profiles remain
+intact. Subsequent saving, export and sharing use v3 and do not repeat worker removal.
+
+Legacy handoff uses the original v2 data. If it cannot fit the supported share-link limit, the
+legacy homepage opens and the current planner tells you to import the original JSON file there.
+Cancellation and legacy handoff preserve the current draft and profile. Browser-storage migration
+is separate and unchanged.
