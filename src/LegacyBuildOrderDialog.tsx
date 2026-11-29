@@ -11,7 +11,12 @@ export default function LegacyBuildOrderDialog({ onConvert, onLegacy, onClose }:
         cancel.current?.focus()
         return () => { if (previous?.isConnected) previous.focus({ preventScroll: true }) }
     }, [])
-    return <div className="scroll-dialog-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
+    return <div className="scroll-dialog-backdrop" onMouseDown={event => {
+        if (event.target === event.currentTarget) {
+            event.preventDefault()
+            onClose()
+        }
+    }}>
         <div ref={dialog} className="scroll-dialog panel legacy-build-dialog" role="dialog" aria-modal="true"
             aria-labelledby="legacy-build-title" aria-describedby="legacy-build-message" onKeyDown={event => {
                 if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); onClose() }
