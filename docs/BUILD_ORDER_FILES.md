@@ -617,8 +617,8 @@ above the current profile's maximum stays visible as a blocked event so it can b
 
 ## Importing a v2 build
 
-A valid v2 JSON file or shared link opens **Old build order** before changing your draft or active profile.
-Choose **Convert to v3** to use the current economy, **Open in legacy planner** to inspect the
+A valid v2 JSON file or shared link opens **Old economy build order** before changing your draft or active profile.
+Choose **Convert to new economy** to use the current economy, **Open in old economy planner** to inspect the
 original build in a new tab, or **Cancel** to keep working. Escape and clicking the backdrop also
 cancel. Malformed files are rejected before this choice.
 

@@ -8,10 +8,10 @@ test("v2 JSON backdrop cancellation restores focus after a native click", async 
     await page.getByLabel("Import build order JSON").setInputFiles({
         name: "old-build.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(legacyBuildV2.document)),
     })
-    const dialog = page.getByRole("dialog", { name: "Old build order" })
+    const dialog = page.getByRole("dialog", { name: "Old economy build order" })
     await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toBeFocused()
     await page.keyboard.press("Tab")
-    await expect(dialog.getByRole("button", { name: "Open in legacy planner" })).toBeFocused()
+    await expect(dialog.getByRole("button", { name: "Open in old economy planner" })).toBeFocused()
     await page.mouse.click(5, 5)
     await expect(dialog).toHaveCount(0)
     await expect(page.getByText("Share / Import", { exact: true })).toBeFocused()
@@ -31,7 +31,7 @@ test("failed v2 JSON recalculation preserves the working draft and active profil
     await page.getByLabel("Import build order JSON").setInputFiles({
         name: "old-build.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(legacyBuildV2.document)),
     })
-    await page.getByRole("button", { name: "Convert to v3", exact: true }).click()
+    await page.getByRole("button", { name: "Convert to new economy", exact: true }).click()
     await expect(page.getByRole("alert")).toContainText("Could not update the build order")
     await expect(page.locator(".factions .selected")).toHaveText("Light")
     await expect(page.getByLabel("Starting gold", { exact: true })).toHaveValue("777")
@@ -42,11 +42,11 @@ test("failed v2 JSON recalculation preserves the working draft and active profil
 
 test("v2 link cancellation offers again on reload and conversion consumes only build", async ({ page }) => {
     await page.goto(`http://localhost:2987/${legacyBuildV2.hash}&view=timeline`)
-    const dialog = page.getByRole("dialog", { name: "Old build order" })
+    const dialog = page.getByRole("dialog", { name: "Old economy build order" })
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click()
     expect(new URL(page.url()).hash).toBe(`${legacyBuildV2.hash}&view=timeline`)
     await page.reload()
-    await dialog.getByRole("button", { name: "Convert to v3", exact: true }).click()
+    await dialog.getByRole("button", { name: "Convert to new economy", exact: true }).click()
     await expect(page.getByRole("status")).toContainText("Converted to v3")
     await expect(page).toHaveURL("http://localhost:2987/#view=timeline")
     await expect(page.getByLabel("Starting gold", { exact: true })).toHaveValue("400")
@@ -67,12 +67,12 @@ test("failed v2 link recalculation keeps the fragment and previous draft for ret
     await page.goto("http://localhost:2987")
     await page.getByLabel("Starting gold", { exact: true }).fill("777")
     await page.evaluate(hash => { location.hash = hash }, legacyBuildV2.hash)
-    await page.getByRole("button", { name: "Convert to v3", exact: true }).click()
+    await page.getByRole("button", { name: "Convert to new economy", exact: true }).click()
     await expect(page.getByRole("alert")).toContainText("Could not update the build order")
     expect(new URL(page.url()).hash).toBe(legacyBuildV2.hash)
     await expect(page.getByLabel("Starting gold", { exact: true })).toHaveValue("777")
     await page.reload()
-    await expect(page.getByRole("dialog", { name: "Old build order" })).toBeVisible()
+    await expect(page.getByRole("dialog", { name: "Old economy build order" })).toBeVisible()
     await expect(page.getByLabel("Starting gold", { exact: true })).toHaveValue("777")
 })
 
@@ -89,19 +89,19 @@ test("an earlier conversion does not consume a newer v2 link waiting for its own
         (window as unknown as { conversionWork: Array<() => void> }).conversionWork.shift()!()
     })
     await page.goto(`http://localhost:2987/${legacyBuildV2.hash}`)
-    await page.getByRole("button", { name: "Convert to v3", exact: true }).click()
+    await page.getByRole("button", { name: "Convert to new economy", exact: true }).click()
     await expect(page.locator(".sc2-shell")).toHaveAttribute("aria-busy", "true")
     const doc = { ...legacyBuildV2.document,
         gameProfile: { ...legacyBuildV2.document.gameProfile, player: { ...legacyBuildV2.document.gameProfile.player, startingGold: 700 } },
     }
     const newerHash = new URL(createLegacyBuildOrderLink(JSON.stringify(doc))).hash
     await page.evaluate(hash => { location.hash = hash }, newerHash)
-    await expect(page.getByRole("dialog", { name: "Old build order" })).toBeVisible()
+    await expect(page.getByRole("dialog", { name: "Old economy build order" })).toBeVisible()
     await release()
     await expect(page.locator(".sc2-shell")).toHaveAttribute("aria-busy", "false")
     expect(new URL(page.url()).hash).toBe(newerHash)
     await expect(page.getByRole("status")).toHaveCount(0)
-    await page.getByRole("button", { name: "Convert to v3", exact: true }).click()
+    await page.getByRole("button", { name: "Convert to new economy", exact: true }).click()
     await expect(page.locator(".sc2-shell")).toHaveAttribute("aria-busy", "true")
     await release()
     await expect(page.getByLabel("Starting gold", { exact: true })).toHaveValue("950")
