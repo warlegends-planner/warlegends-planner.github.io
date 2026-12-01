@@ -26,6 +26,7 @@ function encodeLink(baseUrl: string, json: string, prefix: string) {
     for (const byte of bytes) binary += String.fromCharCode(byte)
     const encoded = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
     const url = new URL(baseUrl)
+    url.searchParams.delete("page")
     url.hash = `build=${prefix}${encoded}`
     if (url.href.length > MAX_SHARE_LINK_LENGTH) throw new Error("This build order is too large for a shareable link. Use Export JSON instead.")
     return url.href

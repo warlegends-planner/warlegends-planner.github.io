@@ -13,6 +13,7 @@ import type { BuildDraft } from "./game/draftStorage"
 import { createBuildOrderFromTemplate, buildOrderTemplates } from "./game/buildOrderTemplates"
 
 type Props = {
+    hidden?: boolean
     opening: OpeningAction
     faction: FactionId
     profile: GameProfile
@@ -21,7 +22,7 @@ type Props = {
     onSelectTemplate: (draft: BuildDraft, onSuccess: () => void) => void
 }
 
-export default function BuildOrderFiles({ faction, profile, plan, opening, onImport, onSelectTemplate }: Props) {
+export default function BuildOrderFiles({ hidden, faction, profile, plan, opening, onImport, onSelectTemplate }: Props) {
     const input = useRef<HTMLInputElement>(null)
     const menu = useRef<HTMLDetailsElement>(null)
     const trackedHash = useRef<string | null>(null)
@@ -114,7 +115,7 @@ export default function BuildOrderFiles({ faction, profile, plan, opening, onImp
         } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not save the build order. Please try again.") }
         finally { setBusy(false) }
     }
-    return <><details ref={menu} className="file-menu" onKeyDown={event => {
+    return <><details hidden={hidden} ref={menu} className="file-menu" onKeyDown={event => {
         if (event.key === "Escape") {
             event.currentTarget.open = false
             event.currentTarget.querySelector("summary")?.focus()
