@@ -2,8 +2,10 @@
 
 The new-economy preview belongs at https://warlegends-planner.github.io/ in
 `warlegends-planner/warlegends-planner.github.io`, published from `feat/new-economy-preview`.
-Repository creation, Pages configuration, and a successful live deployment are required before
-that address is usable. See the local migration ticket for deployment evidence and pending setup.
+The preview is live. Pages uses GitHub Actions, and the `github-pages` environment allows only
+the preview branch (no tags). The first deployment was
+[`eec2b42`](https://github.com/warlegends-planner/warlegends-planner.github.io/actions/runs/48920232567).
+The steps below describe how to reproduce this setup; release and final promotion remain pending.
 
 The existing https://luckman.github.io/wl-build-order-planner/ continues serving its existing
 economy during this phase. Do not change that repository's Pages settings or push this workflow
