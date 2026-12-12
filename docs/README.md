@@ -12,6 +12,7 @@ the user-facing feature list, see the [project README](../README.md).
 | [Dark Whip](WHIP.md) | Scroll levels, worker eligibility, gathering progress, and movement effects. |
 | [Duration input](DURATION_INPUT.md) | Shared command-time input and event-dialog APIs, formatting, parsing, and validation responsibilities. |
 | [Useful links](USEFUL_LINKS.md) | Resource links, page navigation, bookmarks, and retained planner drafts. |
+| [Deployment](DEPLOYMENT.md) | Organization preview publication, repository and branch restrictions, verification, and remaining rollout gates. |
 
 The catalog in [data.json](../src/game/data.json), profile defaults in
 `src/game/gameProfile.ts`, progression formulas in `src/game/playerLevels.ts`, and limits in

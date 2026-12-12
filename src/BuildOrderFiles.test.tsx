@@ -420,7 +420,7 @@ test("v2 JSON legacy handoff carries the original document and leaves the draft 
         const dialog = await screen.findByRole("dialog", { name: "Old economy build order" })
         fireEvent.click(within(dialog).getByRole("button", { name: "Open in old economy planner" }))
         const url = new URL(open.mock.calls[0][0] as string)
-        expect(url.origin + url.pathname).toBe("https://luckman.github.io/wl-build-order-planner-legacy/")
+        expect(url.origin + url.pathname).toBe("https://luckman.github.io/wl-build-order-planner/")
         const payload = new URLSearchParams(url.hash.slice(1)).get("build")!
         expect(payload.startsWith("2.")).toBe(true)
         const bytes = Uint8Array.from(atob(payload.slice(2).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))
@@ -444,7 +444,7 @@ test("oversized v2 JSON opens the legacy homepage with original-file instruction
         upload(JSON.stringify({ ...legacyBuildV2.document, metadata }))
         const dialog = await screen.findByRole("dialog", { name: "Old economy build order" })
         fireEvent.click(within(dialog).getByRole("button", { name: "Open in old economy planner" }))
-        expect(open).toHaveBeenCalledWith("https://luckman.github.io/wl-build-order-planner-legacy/", "_blank", "noopener,noreferrer")
+        expect(open).toHaveBeenCalledWith("https://luckman.github.io/wl-build-order-planner/", "_blank", "noopener,noreferrer")
         expect(screen.getByRole("status")).toHaveTextContent("Import the original JSON file")
         expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
     } finally { open.mockRestore() }
@@ -507,7 +507,7 @@ test("v2 link legacy handoff preserves the exact original payload and current dr
         render(<App />)
         const before = localStorage.getItem(draftStorageKey("light"))
         fireEvent.click(screen.getByRole("button", { name: "Open in old economy planner" }))
-        expect(open).toHaveBeenCalledWith(`https://luckman.github.io/wl-build-order-planner-legacy/${legacyBuildV2.hash}`, "_blank", "noopener,noreferrer")
+        expect(open).toHaveBeenCalledWith(`https://luckman.github.io/wl-build-order-planner/${legacyBuildV2.hash}`, "_blank", "noopener,noreferrer")
         expect(window.location.hash).toBe(legacyBuildV2.hash)
         expect(localStorage.getItem(draftStorageKey("light"))).toBe(before)
         expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()

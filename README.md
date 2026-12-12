@@ -4,7 +4,10 @@ Create and share build orders for the Light and Dark factions in War Legends. Th
 your browser, calculating action timings and showing your economy and production on an interactive
 timeline.
 
-[Open the live planner](https://luckman.github.io/wl-build-order-planner/).
+[Open the new-economy preview](https://warlegends-planner.github.io/).
+The game release and final rollout are still pending. The
+[existing economy planner](https://luckman.github.io/wl-build-order-planner/) remains available at its
+current address. See the [deployment guide](docs/DEPLOYMENT.md) for preview setup and rollout gates.
 
 ## Features
 
@@ -72,6 +75,8 @@ or **Cancel**. Conversion adjusts the starting economy and may need manual timin
 Other unsupported versions produce a version error. If the preview would otherwise restore
 an older browser save, it starts with the corresponding preview defaults and shows a warning.
 Existing v2 saves are available in the old planner.
+The preview has its own browser storage: a first ordinary visit uses new-economy defaults.
+Personal profiles and drafts at the Luckman origin stay there; no browser data is copied or cleared.
 
 Plans support up to **100 actions** after the opening allocation and a **30-minute** simulation.
 Timings are estimates you can check in-game. See the [game model](docs/GAME_MODEL.md).

@@ -637,10 +637,13 @@ prerequisites or repair timings. The imported faction's working draft and active
 replaced only when recalculation succeeds; the other faction and personal saved profiles remain
 intact. Subsequent saving, export and sharing use v3 and do not repeat worker removal.
 
-Legacy handoff uses the original v2 data. If it cannot fit the supported share-link limit, the
+Legacy handoff opens [the Luckman planner](https://luckman.github.io/wl-build-order-planner/)
+using the original v2 data. If it cannot fit the supported share-link limit, the
 legacy homepage opens and the current planner tells you to import the original JSON file there.
 Cancellation and legacy handoff preserve the current draft and profile. Browser-storage migration
-is separate and unchanged.
+follows the existing per-origin rules. The [organization preview](https://warlegends-planner.github.io/)
+uses its own storage and new-economy defaults on a first ordinary visit. No Luckman drafts or
+personal profiles are copied or cleared. Profiles explicitly embedded in imported builds are retained.
 
 For shared links, successful conversion removes only the applied `build` fragment parameter,
 preserving unrelated parameters. Reload then restores the converted v3 draft. Cancellation,

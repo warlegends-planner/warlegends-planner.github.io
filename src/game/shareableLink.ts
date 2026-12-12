@@ -6,7 +6,7 @@ import type { ScheduledAction } from "./buildSimulation"
 
 export const MAX_SHARE_LINK_LENGTH = 16000
 const shareVersionPrefix = "3."
-export const LEGACY_PLANNER_URL = "https://luckman.github.io/wl-build-order-planner-legacy/"
+export const LEGACY_PLANNER_URL = "https://luckman.github.io/wl-build-order-planner/"
 
 /** Carry the original validated v2 document, including its unconverted profile and commands. */
 export function createLegacyBuildOrderLink(original: string) {
