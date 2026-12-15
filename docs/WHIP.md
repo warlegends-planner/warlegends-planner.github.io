@@ -7,12 +7,12 @@ accepts levels 1–6. Movement speed is ×1.3 at every level. See [scroll effect
 
 | Level | Gold mining reduction | Wood harvesting reduction | Duration |
 |---|---|---|---|
-| 1 | 0.7 seconds | 2.0 seconds | 30.0 seconds |
-| 2 | 0.8 seconds | 2.1 seconds | 30.3 seconds |
-| 3 | 0.8 seconds | 2.2 seconds | 30.8 seconds |
-| 4 | 0.9 seconds | 2.3 seconds | 31.5 seconds |
-| 5 | 0.9 seconds | 2.4 seconds | 32.4 seconds |
-| 6 | 1.0 seconds | 2.5 seconds | 33.5 seconds |
+| 1 | 1.0 seconds | 2.0 seconds | 30.0 seconds |
+| 2 | 1.1 seconds | 2.1 seconds | 30.3 seconds |
+| 3 | 1.1 seconds | 2.2 seconds | 30.8 seconds |
+| 4 | 1.2 seconds | 2.3 seconds | 31.5 seconds |
+| 5 | 1.2 seconds | 2.4 seconds | 32.4 seconds |
+| 6 | 1.3 seconds | 2.5 seconds | 33.5 seconds |
 
 The command is stored as `{ "type": "use-scroll", "scrollId": "whip", "commandTime": 91 }`. It
 survives JSON, links and Dark drafts. The card appears beside Dark heroes and uses the
@@ -50,9 +50,9 @@ A miner takes a gathering slot at the rate set by their current effect. A miner 
 a partial load rejoins the queue with their saved progress and gathers the remaining fraction
 at the rate in effect when they take a slot.
 
-With the 8.1-second gold default, a miner who gathers for 4.05 seconds before level 1 Whip activates
-has filled half their load. If Whip stays active, the second half takes 3.7 seconds, so gathering
-finishes in 7.75 seconds. Under the same half-load activation, level 1 Whip shortens a default
+With the provisional 7.6-second gold default, a miner who gathers for 3.8 seconds before level 1 Whip activates
+has filled half their load. If Whip stays active, the second half takes 3.3 seconds, so gathering
+finishes in 7.1 seconds. Under the same half-load activation, level 1 Whip shortens a default
 12.1-second wood gather to 11.1 seconds.
 
 Movement uses normal speed ×1.3 while active. Activation and expiry preserve distance already

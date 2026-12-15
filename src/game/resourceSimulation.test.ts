@@ -89,16 +89,16 @@ test("zero sawmill travel still advances through gathering and delivers wood", (
     expect(simulation.deliveries.map(({ time }) => time)).toEqual([16, 28])
 })
 
-test("gold mine admits two workers that arrive at the same time", () => {
+test("gold mine admits two workers with only the first opening trip shortened", () => {
     expect(createDeliveries(settings, 20).map(({ time, gold, worker }) => [time, gold, worker])).toEqual([
         [10, 50, 0],
-        [10, 50, 1],
+        [11, 50, 1],
         [13, 50, 2],
-        [13, 50, 3],
+        [14, 50, 3],
     ])
 })
 
-test("only initial gold miners receive the shorter opening trip to the mine", () => {
+test("the first opening gold miner uses normal travel on later trips", () => {
     const deliveries = createDeliveries({ ...settings, workerCount: 1, goldWorkers: 1, goldGatherTime: 3.1 }, 22)
 
     expect(deliveries.map(({ time }) => time)).toEqual([10.1, 21.2])
@@ -259,13 +259,13 @@ test("an outbound wood worker starts a full load after construction, including a
 
 test("taking a queued gold worker does not reserve or block the mine", () => {
     const simulation = new WorkerEconomy(settings)
-    simulation.advanceTo(4)
+    simulation.advanceTo(5)
     expect(simulation.selectBuilder()?.id).toBe(2)
     simulation.construct(requireBuilder(simulation), 30)
     simulation.advanceTo(20)
     expect(simulation.deliveries.map(({ time, worker }) => [time, worker])).toEqual([
         [10, 0],
-        [10, 1],
+        [11, 1],
         [13, 3],
     ])
 })

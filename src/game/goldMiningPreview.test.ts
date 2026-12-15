@@ -27,17 +27,33 @@ const makeActive = (commandTime: number, travelDuration = 0) =>
     createWorkerEvent({ type: "make-active", commandTime, count: 1, travelDuration }, "light")
 
 test("opening miners fill both slots and waiting miners break arrival ties by worker ID", () => {
-    expect(goldDeliveries([])).toEqual([[17, 0], [17, 1], [27, 2], [27, 3], [37, 0], [37, 1]])
+    const expected = [[17, 0], [18, 1], [27, 2], [28, 3], [37, 0], [38, 1]]
+    expect(goldDeliveries([])).toEqual(expected)
+    // A fresh replay must reproduce the same arrival and worker ordering.
+    expect(goldDeliveries([])).toEqual(expected)
+})
+
+test.each([
+    [0, []], [1, [[17, 0], [35, 0]]], [2, [[17, 0], [18, 1], [35, 0], [36, 1]]],
+] as const)("%s opening gold miners shorten only worker zero's first outbound trip", (count, expected) => {
+    expect(goldDeliveries([], { ...settings, workerCount: count, goldWorkers: count })).toEqual(expected)
+})
+
+test("a recruit with no opening miners uses normal travel even when its worker ID is zero", () => {
+    const worker = { ...factions.light.items.find(item => item.id === "worker")!, seconds: 1 / 0.99 }
+    const result = simulate([worker], { ...settings, workerCount: 0, goldWorkers: 0, orderDelay: 0 })
+    expect(result.plan[0]).toMatchObject({ finishTime: 1, blocked: false })
+    expect(result.deliveries[0]).toMatchObject({ worker: 0, time: 19 })
 })
 
 test("a casualty admits the waiting miner without interrupting the other slot", () => {
     const casualty = createUnitKilledAction({ type: "unit-is-killed", unitId: "worker", commandTime: 5 }, "light")
-    expect(goldDeliveries([casualty])).toEqual([[17, 1], [19, 2], [27, 3], [35, 1], [37, 2]])
+    expect(goldDeliveries([casualty])).toEqual([[18, 1], [19, 2], [28, 3], [36, 1], [38, 2]])
 })
 
 test("an earlier arrival outranks a lower worker ID in the queue", () => {
     const economy = { ...settings, workerCount: 5, goldWorkers: 5, goldTravelTime: 1 }
-    expect(goldDeliveries([], economy)).toEqual([[11, 0], [11, 1], [21, 2], [21, 3], [31, 0], [31, 4]])
+    expect(goldDeliveries([], economy)).toEqual([[11, 0], [12, 1], [21, 2], [22, 3], [31, 4], [32, 0]])
 })
 
 test("miners returning after instantaneous deposits tie with arrivals at that timestamp", () => {
@@ -59,7 +75,7 @@ test("multiple interruptions preserve work without generating income while idle 
 test("instant reactivation enters the queue with other arrivals at the same time", () => {
     const economy = { ...settings, workerCount: 3, goldWorkers: 3 }
     const deliveries = goldDeliveries([makeIdle(1), makeActive(3)], economy)
-    expect(deliveries.slice(0, 3)).toEqual([[17, 0], [17, 1], [27, 2]])
+    expect(deliveries.slice(0, 3)).toEqual([[17, 0], [18, 1], [27, 2]])
 })
 
 test("a blocked instant reactivation does not move a later deposit ahead of another command", () => {
@@ -76,7 +92,7 @@ test("a resumed partial load waits behind active miners and uses only the remain
     const result = simulate([worker, makeIdle(5), makeActive(11)], economy)
     expect(result.plan[0]).toMatchObject({ finishTime: 6 })
     expect(result.deliveries.slice(0, 3).map(({ time, worker }) => [time, worker]))
-        .toEqual([[17, 1], [24, 2], [25, 0]])
+        .toEqual([[17, 0], [24, 2], [26, 1]])
 })
 
 test("Make idle selects the miner with less progress even when they have a higher ID", () => {
@@ -119,7 +135,7 @@ test.each([false, true])("gold cargo survives reactivation unless the explicit l
         expect(first).toMatchObject({ wood: economy.woodPerTrip, gold: 0, worker: 0 })
         expect(result.deliveries.every(delivery => !delivery.gold)).toBe(true)
     } else {
-        expect(first).toMatchObject({ time: 50, gold: economy.goldPerTrip + 7, worker: 0 })
+        expect(first).toMatchObject({ time: 50, gold: economy.goldPerTrip + 14, worker: 0 })
         expect(result.deliveries[1]).toMatchObject({ time: 68, gold: economy.goldPerTrip, worker: 0 })
     }
 })

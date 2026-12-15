@@ -5,9 +5,9 @@ import { actionDuration, initialPlayerLevels, playerLevelFields, productionDurat
 import { parseBuildOrder, parseGameProfile, serializeBuildOrder } from "./buildOrderFile"
 
 test.each([
-    [1, 65, 50, 20, 0.99], [4, 65, 50, 20, 0.99], [5, 66, 51, 21, 0.98], [8, 66, 51, 21, 0.98],
-    [9, 67, 52, 22, 0.97], [12, 67, 52, 22, 0.97], [13, 68, 53, 23, 0.96], [16, 68, 53, 23, 0.96],
-    [17, 69, 54, 24, 0.95], [20, 69, 54, 24, 0.95], [21, 70, 55, 25, 0.94], [24, 70, 55, 25, 0.94],
+    [1, 70, 50, 20, 0.99], [4, 70, 50, 20, 0.99], [5, 71, 51, 21, 0.98], [8, 71, 51, 21, 0.98],
+    [9, 72, 52, 22, 0.97], [12, 72, 52, 22, 0.97], [13, 73, 53, 23, 0.96], [16, 73, 53, 23, 0.96],
+    [17, 74, 54, 24, 0.95], [20, 74, 54, 24, 0.95], [21, 75, 55, 25, 0.94], [24, 75, 55, 25, 0.94],
 ])("level %s derives yields and worker training duration", (level, gold, woodAndMana, food, multiplier) => {
     const profile = { ...initialGameProfile, player: { ...initialGameProfile.player,
         townHallLevel: level, sawmillLevel: level, farmLevel: level, manaTowerLevel: level } }
@@ -63,7 +63,7 @@ test.each(playerLevelFields)("%s round trips exactly, rejects invalid levels,", 
     const doc = JSON.parse(serializeBuildOrder("light", profile, []))
     const parsed = parseBuildOrder(JSON.stringify(doc)).gameProfile
     expect(parsed).toEqual(profile)
-    expect(economyFromProfile(parsed).goldPerTrip).toBe(field === "townHallLevel" ? 70 : 65)
+    expect(economyFromProfile(parsed).goldPerTrip).toBe(field === "townHallLevel" ? 75 : 70)
     for (const invalid of [0, -1, 1.5, 25, "5", null]) {
         doc.gameProfile.player[field] = invalid
         expect(() => parseBuildOrder(JSON.stringify(doc))).toThrow(field)

@@ -25,24 +25,24 @@ test("adding and removing the second Tower of Mana preserves the Light build", (
     expect(previous.plan).toHaveLength(37)
     expect(result.plan).toHaveLength(38)
     expect(added).toMatchObject({ item: tower, blocked: false })
-    expect(added.commandTime).toBeCloseTo(451.5, 3)
-    expect(added.finishTime).toBeCloseTo(494.5, 3)
+    expect(added.commandTime).toBeCloseTo(447.44, 3)
+    expect(added.finishTime).toBeCloseTo(490.44, 3)
     expect(previous.plan[36].finishTime).toBeGreaterThan(added.commandTime!)
     expect(added.finishTime).toBeGreaterThan(previous.plan[36].finishTime!)
     const altar = previous.plan[30]
-    expect(altar).toMatchObject({ item: { id: "altar-of-heroes-lvl-2" }, workerId: added.workerId, workerReturnEndTime: 452.5 })
+    expect(altar).toMatchObject({ item: { id: "altar-of-heroes-lvl-2" }, workerId: added.workerId, workerReturnEndTime: 448.44 })
     expect(result.plan.slice(0, 37)).toEqual(previous.plan.map(action =>
         action === altar ? { ...action, workerReturnEndTime: added.commandTime } : action))
     const beforeCommand = ({ time }: { time: number }) => time < added.commandTime!
     const beforeTower = previous.deliveries.filter(beforeCommand)
-    expect(beforeTower).toHaveLength(231)
+    expect(beforeTower).toHaveLength(230)
     expect(result.deliveries.filter(beforeCommand)).toEqual(beforeTower)
     const withTower = simulateBuildOrder(extended, ...args)
     expect(result).toEqual(withTower)
     for (const source of [withTower, result]) {
         const removed = simulateBuildOrder(buildOrder, ...args, { previous: source })
         expect(removed).toEqual(previous)
-        expect(removed.plan[30].workerReturnEndTime).toBe(452.5)
+        expect(removed.plan[30].workerReturnEndTime).toBe(448.44)
     }
 }, 30000)
 
@@ -107,7 +107,7 @@ test("the full solver can move preparation to fund an append within the search h
     const result = simulateBuildOrder(extended, ...args, { previous, until })
 
     expect(previous.plan[0]).toMatchObject({ blocked: false, departureTime: 18, commandTime: 35 })
-    expect(result.plan[0]).toMatchObject({ blocked: false, departureTime: 23, commandTime: 40 })
+    expect(result.plan[0]).toMatchObject({ blocked: false, departureTime: 22.25, commandTime: 39.25 })
     expect(result.plan[1]).toMatchObject({ blocked: false, commandTime: 74 })
     expect(result).toEqual(simulateBuildOrder(extended, ...args, until))
 
@@ -129,7 +129,7 @@ function gilbertFixture(woodGatherTime?: number) {
 
 test("the tower after Gilbert interrupts the returning Altar builder", () => {
     // The other wood gatherers have started their next loads when construction is ordered.
-    const { buildOrder, args } = gilbertFixture(11.9)
+    const { buildOrder, args } = gilbertFixture(11.2)
     const previous = simulateBuildOrder(buildOrder, ...args)
     const tower = faction.items.find(item => item.id === "tower-of-mana")!
     const towerRow = { ...tower, orderId: "tower-after-gilbert" }
@@ -139,12 +139,12 @@ test("the tower after Gilbert interrupts the returning Altar builder", () => {
     const altar = previous.plan[30]
     const added = result.plan[36]
     expect(altar).toMatchObject({ item: { id: "altar-of-heroes-lvl-2" }, workerId: 6 })
-    expect(altar.workerReturnEndTime).toBeCloseTo(438, 3)
+    expect(altar.workerReturnEndTime).toBeCloseTo(435.62, 3)
     expect(added).toMatchObject({ blocked: false, workerId: 6 })
-    expect(added.commandTime).toBeCloseTo(437, 3)
+    expect(added.commandTime).toBeCloseTo(434.62, 3)
     expect(result.plan[30].workerReturnEndTime).toBe(added.commandTime)
     expect(result).toEqual(simulateBuildOrder(extended, ...args))
-    expect(altar.workerReturnEndTime).toBeCloseTo(438, 3)
+    expect(altar.workerReturnEndTime).toBeCloseTo(435.62, 3)
 }, 30000)
 
 test("a previous result without verified simulator state does not change the solve", () => {
@@ -163,8 +163,8 @@ test("recruiting Fox Rider after Gilbert preserves all earlier actions", () => {
     const result = simulateBuildOrder(extended, ...args, { previous })
 
     expect(result.plan.slice(0, 36)).toEqual(previous.plan)
-    expect(result.plan[36].commandTime).toBeCloseTo(436, 3)
-    expect(result.plan[36].finishTime).toBeCloseTo(474.61, 3)
+    expect(result.plan[36].commandTime).toBeCloseTo(433.78, 3)
+    expect(result.plan[36].finishTime).toBeCloseTo(472.39, 3)
     expect(result).toEqual(simulateBuildOrder(extended, ...args))
 }, 30000)
 

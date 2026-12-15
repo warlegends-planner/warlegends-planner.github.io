@@ -15,7 +15,7 @@ current address. See the [deployment guide](docs/DEPLOYMENT.md) for preview setu
   The preview includes the updated Castle and Citadel upgrade times and Gold Rush and Whip effects.
   [Upgrade rules](docs/GAME_MODEL.md#catalog-scheduling-and-construction) · [Scroll effects](docs/GAME_MODEL.md#mana-scrolls-and-fixed-time-events)
 - Gold, wood, food, and mana simulation, including gathering, construction, and production queues.
-- Two workers can gather gold at once, with a shared queue and [provisional preview timings](docs/GAME_MODEL.md#resource-cycles).
+- Two workers can gather gold at once, with 70–75 gold per load and a provisional 7.6-second base gather. Only the first opening miner receives the initial travel reduction. [Resource cycles](docs/GAME_MODEL.md#resource-cycles).
 - Timed events for resources, mana, unit losses, and worker commands. Send a wood gatherer back immediately or wait for a target amount.
 - Editable account and map settings
 - Reorderable build orders, starter templates, and warnings for blocked actions.

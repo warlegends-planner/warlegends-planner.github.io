@@ -18,12 +18,12 @@ export type ScrollAction = PlannerItem & {
     targetItemId?: string
 }
 
-export const GOLD_RUSH = { manaCost: 50, startDelay: 1, duration: 30, goldBonus: 7 } as const
+export const GOLD_RUSH = { manaCost: 50, startDelay: 1, duration: 30, goldBonus: 14 } as const
 export const LUMBER_GATHERING = { manaCost: 25, startDelay: 1, duration: 30, woodBonus: 15 } as const
 const SCROLL_DURATIONS = [30, 30.3, 30.8, 31.5, 32.4, 33.5] as const
 const WHIP_MOVEMENT_PERCENT = 30
 export const WHIP = { manaCost: 50, startDelay: 1, duration: 30,
-    woodTimeReduction: 2, goldTimeReduction: 0.7, movementMultiplier: 1 + WHIP_MOVEMENT_PERCENT / 100 } as const
+    woodTimeReduction: 2, goldTimeReduction: 1, movementMultiplier: 1 + WHIP_MOVEMENT_PERCENT / 100 } as const
 export const LEGIONS_CALL = { manaCost: 25, startDelay: 1, duration: 25, recruitmentTimeReduction: 0.2 } as const
 
 export function isLegionsCallTarget(item: PlannerItem) {
@@ -40,7 +40,7 @@ export function whipEffect(settings: { darkWhipLevel?: number }) {
     const index = scrollLevel(settings.darkWhipLevel)
     const duration = SCROLL_DURATIONS[index]
     const woodTimeReduction = [2, 2.1, 2.2, 2.3, 2.4, 2.5][index]
-    const goldTimeReduction = [WHIP.goldTimeReduction, 0.8, 0.8, 0.9, 0.9, 1][index]
+    const goldTimeReduction = [WHIP.goldTimeReduction, 1.1, 1.1, 1.2, 1.2, 1.3][index]
     return { ...SCROLLS.whip, duration, woodTimeReduction, goldTimeReduction, incomeBonus: 0,
         description: `50 mana · starts after 1 second · workers: wood harvesting −${woodTimeReduction} seconds, gold mining −${goldTimeReduction.toFixed(1)} seconds, movement speed +${WHIP_MOVEMENT_PERCENT}% for ${duration} seconds.` }
 }

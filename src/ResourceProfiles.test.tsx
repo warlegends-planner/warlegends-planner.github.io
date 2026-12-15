@@ -176,6 +176,7 @@ test("reset basic restores main fields while preserving advanced settings, hidde
     const draftProfile = JSON.parse(window.localStorage.getItem(draftStorageKey("light"))!).gameProfile
     expect(draftProfile.map).toEqual({ ...editedProfile.map, woodTravelTime: initialGameProfile.map.woodTravelTime })
     expect(draftProfile.delays).toEqual(editedProfile.delays)
+    expect(draftProfile.basic.goldGatherTime).toBe(5)
     for (const field of scrollLevelFields) {
         const visible = field === "lightGoldRushLevel" || field === "lightLumberGatheringLevel"
         expect(draftProfile.player[field]).toBe(visible ? 1 : editedProfile.player[field])
@@ -188,6 +189,7 @@ test("reset basic restores main fields while preserving advanced settings, hidde
     expect(loadFactionProfiles().light.player).toEqual(draftProfile.player)
     fireEvent.click(screen.getByRole("button", { name: "Reset all" }))
     const resetProfile = JSON.parse(window.localStorage.getItem(draftStorageKey("light"))!).gameProfile
+    expect(resetProfile.basic.goldGatherTime).toBe(7.6)
     expect(resetProfile.map).toEqual(initialGameProfile.map)
     expect(resetProfile.delays).toEqual(initialGameProfile.delays)
     for (const field of scrollLevelFields) expect(resetProfile.player[field]).toBe(1)
@@ -310,7 +312,7 @@ test("a shared import persists its draft profile without overwriting either pers
     })
     const imported = {
         ...initialGameProfile,
-        basic: { ...initialGameProfile.basic, goldGatherTime: 5, initialGoldTravelReduction: 2.5 },
+        basic: { ...initialGameProfile.basic, goldGatherTime: 8.1, initialGoldTravelReduction: 2.5 },
         player: { ...initialGameProfile.player, startingGold: 999 },
     }
     window.history.replaceState(null, "", createShareableLink(window.location.href, "dark", imported, []))
@@ -325,6 +327,9 @@ test("a shared import persists its draft profile without overwriting either pers
     fireEvent.click(screen.getByRole("button", { name: "Dark" }))
     expect(value("Starting gold")).toBe("999")
     expect(loadFactionProfiles().dark.basic).toEqual(initialGameProfile.basic)
+    const restored = JSON.parse(window.localStorage.getItem(draftStorageKey("dark"))!).gameProfile
+    expect(restored.basic.goldGatherTime).toBe(8.1)
+    expect(restored.basic.initialGoldTravelReduction).toBe(2.5)
 })
 
 test("malformed or invalid stored profiles fall back independently to defaults", () => {

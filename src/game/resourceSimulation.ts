@@ -154,7 +154,7 @@ export class WorkerEconomy {
             if (!Number.isInteger(count) || count < 0 || count > MAX_WORKER_COUNT) throw new Error("Unsupported worker count.")
         }
         for (let i = 0; i < settings.goldWorkers; i++) {
-            this.addWorker("gold", true)
+            this.addWorker("gold", i === 0)
         }
         for (let i = 0; i < settings.woodWorkers; i++) {
             const worker = this.addWorker("wood")

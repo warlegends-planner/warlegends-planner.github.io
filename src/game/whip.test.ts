@@ -19,8 +19,8 @@ const simulate = (items: PlannerItem[], economy = settings, until = 150) =>
     simulateBuildOrder(items, economy, 2, 20, economy.foodPerFarm, "Citadel", until)
 
 test.each([
-    [10, 6 + 7.44 + 4 / 1.3],
-    [50, 36 + (48 - 30 * 50 / 49.3) + 4],
+    [10, 6 + 7.2 + 4 / 1.3],
+    [50, 36 + (48 - 30 * 50 / 49) + 4],
 ])("gold gathering of %ss preserves work at Whip boundaries in scheduling and replay", (goldGatherTime, expectedDeposit) => {
     const economy = { ...settings, goldWorkers: 1, woodWorkers: 0, goldGatherTime }
     const limit = createGoldMinerLimit({ type: "limit-gold-miners", commandTime: 3, limit: 0 })
@@ -37,14 +37,14 @@ test("Whip speeds up a resumed gold load only for the work still remaining", () 
     const active = createWorkerEvent({ type: "make-active", count: 1, commandTime: 10 }, "dark")
     const result = simulate([idle, active, whip(11)], economy)
     expect(result.plan.every(action => !action.blocked)).toBe(true)
-    expect(result.deliveries[0].time).toBeCloseTo(12 + 6.51 + 4 / 1.3, 8)
+    expect(result.deliveries[0].time).toBeCloseTo(12 + 6.3 + 4 / 1.3, 8)
 })
 
 test("Whip affects queued miners when they take a slot", () => {
     const economy = { ...settings, workerCount: 3, goldWorkers: 3, woodWorkers: 0, goldGatherTime: 10 }
     const { deliveries } = simulate([whip(5)], economy)
     expect(deliveries.slice(0, 3).map(delivery => delivery.worker)).toEqual([0, 1, 2])
-    expect(deliveries[2].time).toBeCloseTo(13.44 + 9.3 + 4 / 1.3, 8)
+    expect(deliveries[2].time).toBeCloseTo(13.2 + 9 + 4 / 1.3, 8)
 })
 
 test("Whip does not delay the nearest outbound miner at command time", () => {
@@ -53,7 +53,7 @@ test("Whip does not delay the nearest outbound miner at command time", () => {
     const { plan, orderedPlan, deliveries } = simulate([whip(1), limit], economy)
     expect(plan[0]).toMatchObject({ blocked: false, startTime: 2 })
     expect(deliveries.slice(0, 2).map(delivery => delivery.worker)).toEqual([0, 1])
-    expect(deliveries[0].time).toBeCloseTo(2 + 2 / 1.3 + 0.3 + 4 / 1.3, 8)
+    expect(deliveries[0].time).toBeCloseTo(2 + 2 / 1.3 + 0.001 + 4 / 1.3, 8)
     expect(deliveries[1].time).toBe(deliveries[0].time)
     expect(workerAllocationAt(economy, orderedPlan, deliveries[0].time)).toMatchObject({ gold: 2, wood: 2 })
 })
@@ -67,8 +67,8 @@ test("two slots can sustain the minimum boosted gather for a single Whip", () =>
 })
 
 test.each([
-    [1, 0.7, 2, 30], [2, 0.8, 2.1, 30.3], [3, 0.8, 2.2, 30.8],
-    [4, 0.9, 2.3, 31.5], [5, 0.9, 2.4, 32.4], [6, 1, 2.5, 33.5],
+    [1, 1, 2, 30], [2, 1.1, 2.1, 30.3], [3, 1.1, 2.2, 30.8],
+    [4, 1.2, 2.3, 31.5], [5, 1.2, 2.4, 32.4], [6, 1.3, 2.5, 33.5],
 ])("Whip level %s applies its gathering reductions and duration", (level, goldReduction, woodReduction, duration) => {
     const economy = { ...settings, darkWhipLevel: level }
     expect(scrollEffect("whip", economy)).toMatchObject({ manaCost: 50, movementMultiplier: 1.3,
@@ -77,10 +77,9 @@ test.each([
     wood.scheduleScroll("whip", 0, duration)
     wood.advanceTo(20)
     expect(wood.deliveries[0].time).toBeCloseTo(8 / 1.3 + economy.woodGatherTime - woodReduction)
-    const gold = new WorkerEconomy({ ...economy, goldWorkers: 1, woodWorkers: 0 })
-    gold.scheduleScroll("whip", 0, duration)
-    gold.advanceTo(20)
-    expect(gold.deliveries[0].time).toBeCloseTo(8 / 1.3 + economy.goldGatherTime - goldReduction)
+    const gold = simulate([whip(1)], { ...economy, goldWorkers: 1, woodWorkers: 0 })
+    // Two normal outbound seconds, then six seconds of travel at boosted speed across both legs.
+    expect(gold.deliveries[0].time).toBeCloseTo(2 + 6 / 1.3 + 7.6 - goldReduction)
     expect(simulate([whip(1)], economy).plan[0]).toMatchObject({ startTime: 2, finishTime: 2 + duration })
 })
 

@@ -69,7 +69,7 @@ test("preparation can depart while a miner is gathering and preserves the unfini
     // The fourth order makes 18s the earliest purchase. The miner departs at
     // 10s, with three seconds of gathering left after returning at 43s.
     expect(result.plan[4]).toMatchObject({ blocked: false, workerId: 0, departureTime: 10, commandTime: 18, workerReturnTime: 43 })
-    expect(result.deliveries.find(({ gold }) => gold > 0)).toEqual({ worker: 0, time: 48, gold: 65, wood: 0 })
+    expect(result.deliveries.find(({ gold }) => gold > 0)).toEqual({ worker: 0, time: 48, gold: 70, wood: 0 })
     expect(result).toMatchSnapshot()
 })
 

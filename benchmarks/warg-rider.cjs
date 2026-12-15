@@ -10,7 +10,7 @@ const link = readFileSync(join(__dirname, 'warg-rider.txt'), 'utf8').trim()
 const name = 'Append Warg Rider to Dark build with Whip and Legion’s Call'
 
 function prepare() {
-    assert.equal(createHash('sha256').update(link).digest('hex'), 'f738b70b0fb0712a0931ccc83e8d43dda253a0b1ae46daf5fa078bfd5a624445')
+    assert.equal(createHash('sha256').update(link).digest('hex'), '2090bfbfd68ee2b4b7fb1497c2707e64e84cf0949c128b89c0bf0345af43cfed')
     const { faction, buildOrder, opening, gameProfile } = parseShareableLink(link)
     assert.equal(faction, 'dark')
     assert.equal(buildOrder.length, 36)
@@ -37,8 +37,8 @@ function assertRider(result) {
     const rider = result.plan.at(-1)
     assert.equal(rider.item.id, 'warg-rider')
     assert.equal(rider.blocked, false)
-    assert(Math.abs(rider.commandTime - 448.64216216216226) < 1e-9)
-    assert(Math.abs(rider.finishTime - 490.22216216216225) < 1e-9)
+    assert(Math.abs(rider.commandTime - 410.62) < 1e-9)
+    assert(Math.abs(rider.finishTime - 452.2) < 1e-9)
 }
 
 function assertResult(result) {
@@ -52,7 +52,7 @@ function assertResult(result) {
     assert(necromancers.every(action => action.startTime < legion.finishTime && action.finishTime > legion.startTime))
     const serialized = JSON.stringify(result, (_, value) => value === undefined ? { $undefined: true } : value)
     // Complete output for the v3 preview fixture and economy rules.
-    assert.equal(createHash('sha256').update(serialized).digest('hex'), 'f806829b580aa447d5b87d098ed74c75406b13578c3aad74d9a790804e9db46b')
+    assert.equal(createHash('sha256').update(serialized).digest('hex'), '21d82e50745223db15bc728781407d64ff59771b356d269ce56d5fa8d565c2a9')
 }
 
 module.exports = { name, link, prepare, assertResult }

@@ -61,11 +61,13 @@ Two workers can gather gold at the mine at the same time. A worker travels outbo
 shared queue, gathers, and returns to deposit. Miners enter the available slots in arrival order,
 with worker ID breaking ties. Gathering completion, interruption, and worker losses free slots
 immediately.
-A full load pays 65–70 gold at deposit, depending on Castle or Citadel progression.
+A full load pays 70–75 gold at deposit, depending on Castle or Citadel progression.
 
-The preview defaults are 8.1 seconds of gathering and 4.25 seconds of travel each way. These
+The preview defaults are 7.6 seconds of gathering and 4.25 seconds of travel each way. These
 timings are provisional pending replay validation. `basic.initialGoldTravelReduction` shortens
-opening miners' first outbound trip by one second by default, with a minimum travel time of zero.
+only the first opening gold miner's first outbound trip by one second by default, with a minimum
+travel time of zero. The miner is selected by worker ID; other opening miners and later recruits
+use normal travel. This models opening pathfinding interference without simulating paths.
 See [the profile defaults](../src/game/gameProfile.ts).
 
 Wood workers gather independently, with no shared node capacity. Default gathering time is 12.1
@@ -176,7 +178,7 @@ corresponding family; there are no separate account levels per building instance
 
 | Player levels | 1–4 | 5–8 | 9–12 | 13–16 | 17–20 | 21–24 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Gold per trip (`townHallLevel`) | 65 | 66 | 67 | 68 | 69 | 70 |
+| Gold per trip (`townHallLevel`) | 70 | 71 | 72 | 73 | 74 | 75 |
 | Wood per trip (`sawmillLevel`) | 50 | 51 | 52 | 53 | 54 | 55 |
 | Food per completed Farm/Pigsty (`farmLevel`) | 20 | 21 | 22 | 23 | 24 | 25 |
 | Capacity per completed Tower of Mana (`manaTowerLevel`) | 50 | 51 | 52 | 53 | 54 | 55 |
@@ -261,7 +263,7 @@ including blocked commands.
 
 | Command | Current behavior |
 | --- | --- |
-| Gold Rush (Light) | Spends 50 mana. Starts 1 second after command and adds 7–12 gold to loads that finish gathering during its level-dependent window. |
+| Gold Rush (Light) | Spends 50 mana. Starts 1 second after command and adds 14–19 gold to loads that finish gathering during its level-dependent window. |
 | Lumber Gathering (Light) | Spends 25 mana; starts 1 second after command; adds 15–20 wood to loads finishing gathering during its level-dependent window. |
 | Resources collected (both factions) | Instantly adjusts gold and wood without mana, worker, or delay requirements. Negative amounts subtract resources, clamping each resulting balance to zero at that timestamp. |
 | Mana spent (both factions) | Immediately spends a chosen finite positive whole-number amount (default 75). Respects and starts shared scroll cooldown, with no order delay or other spell effect. |
@@ -282,7 +284,7 @@ completion through construction and inactivity, including when it is delivered a
 Overlapping windows of the same scroll do not stack. Worker loss discards cargo.
 
 Dark Whip costs 50 mana. At levels 1–6, it reduces wood harvesting by 2.0–2.5 seconds and gold
-mining by 0.7–1.0 seconds, increases movement speed by 30%, and lasts 30–33.5 seconds. After its
+mining by 1.0–1.3 seconds, increases movement speed by 30%, and lasts 30–33.5 seconds. After its
 one-second activation delay, Whip speeds up remaining gold and wood gathering, including work
 already in progress. Expiry restores normal speed while preserving progress. A fresh cast refreshes
 each affected worker's duration, and starting construction clears the effect. See [the Whip guide](WHIP.md).

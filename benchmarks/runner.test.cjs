@@ -55,7 +55,7 @@ test('smoke mode exercises every suite once', { timeout: 180000 }, () => {
     assert.equal(added.length, 1)
     const saved = JSON.parse(fs.readFileSync(path.join(results, added[0]), 'utf8'))
     assert.deepEqual(saved.suites.map(s => [s.name, s.mode, s.warmups, s.rounds, s.scenarios.length]), [['dark', 'smoke', 0, 1, 2], ['last', 'smoke', 0, 1, 5], ['middle', 'smoke', 0, 1, 5]])
-    assert.equal(saved.suites[1].fixtureHashes.at(-1), 'f738b70b0fb0712a0931ccc83e8d43dda253a0b1ae46daf5fa078bfd5a624445')
+    assert.equal(saved.suites[1].fixtureHashes.at(-1), '2090bfbfd68ee2b4b7fb1497c2707e64e84cf0949c128b89c0bf0345af43cfed')
     assert(saved.suites.every(s => s.scenarios.every(c => c.samples.length === 1)))
     const rider = saved.suites[1].scenarios.at(-1)
     assert.equal(rider.setup.samples.length, 1)

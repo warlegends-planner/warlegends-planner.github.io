@@ -24,7 +24,7 @@ export function playerLevelTier(level: number) {
 
 export function yieldsFromLevels(levels: PlayerBuildingLevels) {
     return {
-        goldPerTrip: 65 + playerLevelTier(levels.townHallLevel),
+        goldPerTrip: 70 + playerLevelTier(levels.townHallLevel),
         woodPerTrip: 50 + playerLevelTier(levels.sawmillLevel),
         foodPerFarm: 20 + playerLevelTier(levels.farmLevel),
         manaPerTower: 50 + playerLevelTier(levels.manaTowerLevel),

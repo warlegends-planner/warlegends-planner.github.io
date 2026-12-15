@@ -60,7 +60,7 @@ test("tower completions before a cast allow regeneration above the previous cap"
 test("commands beyond the usual horizon still validate and run their effects", () => {
     const { plan, deliveries } = simulate([scroll(650)])
     expect(plan[0]).toMatchObject({ blocked: false, commandTime: 650, startTime: 651, finishTime: 681 })
-    expect(deliveries.some(delivery => delivery.time > 652 && delivery.gold === settings.goldPerTrip + 7)).toBe(true)
+    expect(deliveries.some(delivery => delivery.time > 652 && delivery.gold === settings.goldPerTrip + 14)).toBe(true)
 })
 
 test("mine exit locks bonus cargo; exact start counts and exact expiry does not", () => {
@@ -84,10 +84,10 @@ test("mine exit locks bonus cargo; exact start counts and exact expiry does not"
 test("overlapping Gold Rush effects do not stack", () => {
     const overlap = simulate([scroll(0), scroll(10)])
     expect(overlap.plan.every(action => !action.blocked)).toBe(true)
-    expect(Math.max(...overlap.deliveries.map(delivery => delivery.gold))).toBe(settings.goldPerTrip + 7)
+    expect(Math.max(...overlap.deliveries.map(delivery => delivery.gold))).toBe(settings.goldPerTrip + 14)
 })
 
-test.each([[1, 30, 7], [2, 30.3, 8], [3, 30.8, 9], [4, 31.5, 10], [5, 32.4, 11], [6, 33.5, 12]])(
+test.each([[1, 30, 14], [2, 30.3, 15], [3, 30.8, 16], [4, 31.5, 17], [5, 32.4, 18], [6, 33.5, 19]])(
     "Gold Rush level %s lasts %s seconds and adds %s gold at mine exit", (level, duration, bonus) => {
         const economy = { ...settings, lightGoldRushLevel: level, lightLumberGatheringLevel: 6,
             workerCount: 1, goldWorkers: 1, woodWorkers: 0, initialGoldTravelReduction: 0,
@@ -108,7 +108,7 @@ test.each([[1, 30, 7], [2, 30.3, 8], [3, 30.8, 9], [4, 31.5, 10], [5, 32.4, 11],
 
 test("scroll position does not change income or catalog scheduling; bonus can unblock an earlier row", () => {
     const worker = factions.light.items.find(item => item.id === "worker")!
-    const economy = { ...settings, startingGold: 10, goldWorkers: 1, woodWorkers: 0, workerCount: 1,
+    const economy = { ...settings, startingGold: 70, goldWorkers: 1, woodWorkers: 0, workerCount: 1,
         goldTravelTime: 2, initialGoldTravelReduction: 0, goldGatherTime: 4 }
     const before = simulate([scroll(0), worker], economy)
     const after = simulate([worker, scroll(0)], economy)

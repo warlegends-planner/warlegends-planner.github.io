@@ -228,7 +228,7 @@ Example profile using the current defaults:
 ```json
 {
   "basic": {
-    "goldGatherTime": 8.1,
+    "goldGatherTime": 7.6,
     "woodGatherTime": 12.1,
     "initialGoldTravelReduction": 1,
     "timeBetweenScrolls": 10
@@ -345,8 +345,8 @@ including imports. Insufficient mana retains a blocked command and its requested
 warning, no mana expenditure, and no effect; it does not wait for regeneration.
 
 Gold Rush spends 50 mana at command time. Its start is command time plus 1 second. At levels 1–6 its
-duration is 30, 30.3, 30.8, 31.5, 32.4, and 33.5 seconds, and its gold cargo bonus is +7, +8, +9,
-+10, +11, and +12 respectively. Workers who finish gathering at or after start and before expiry
+duration is 30, 30.3, 30.8, 31.5, 32.4, and 33.5 seconds, and its gold cargo bonus is +14, +15, +16,
++17, +18, and +19 respectively. Workers who finish gathering at or after start and before expiry
 carry the bonus. Cargo is fixed at gathering completion, so a bonus load deposited after expiry
 keeps the bonus, including after a construction or Make idle interruption. Overlapping Gold Rush
 effects give a single level-dependent bonus while either is active. [Scroll values](../src/game/scrolls.ts)
@@ -627,7 +627,7 @@ worker, even when that recruitment appears after T2. All other rows and their or
 If the old opening has fewer than four gold miners, the extra worker goes to gold; otherwise it
 goes to wood. Starting gold becomes 400 plus the difference from the old 150 default; starting wood
 becomes 300 plus the difference from the old 50 default. Missing resource fields use those old
-defaults, so they become 400/300. Basic gold gathering time resets to 8.1 seconds. Other supported
+defaults, so they become 400/300. Basic gold gathering time resets to 7.6 seconds. Other supported
 profile values, including food limit, levels, mana, map settings and delays, remain unchanged.
 [Conversion and validation](../src/game/buildOrderFile.ts)
 

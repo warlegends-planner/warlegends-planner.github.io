@@ -115,7 +115,7 @@ test("editing a later preparation can invalidate an earlier construction candida
     const changed = [prepared, { ...sawmill, construction: { preparationDuration: 5 } }]
     const result = simulateBuildOrder(changed, ...args, { previous, until })
 
-    expect(previous.plan[0]).toMatchObject({ departureTime: 23, commandTime: 40, blocked: false })
+    expect(previous.plan[0]).toMatchObject({ departureTime: 22.25, commandTime: 39.25, blocked: false })
     expect(result.plan[0]).toMatchObject({ departureTime: 18, commandTime: 35, blocked: false })
     expect(result.plan[1].blocked).toBe(true)
     expect(result).toEqual(simulateBuildOrder(changed, ...args, until))
