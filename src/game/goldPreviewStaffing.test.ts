@@ -38,7 +38,7 @@ test.each([[1, 70], [5, 71], [9, 72], [13, 73], [17, 74], [21, 75]])(
 test.each<FactionId>(["light", "dark"])("%s recruits follow effective mining time until an explicit limit", faction => {
     const worker = factions[faction].items.find(item => item.name === factions[faction].workerName)!
     const defaultEconomy = economyFromProfile(initialGameProfile)
-    const travelProfile = { ...initialGameProfile, map: { ...initialGameProfile.map, goldTravelTime: 4.3 } }
+    const travelProfile = { ...initialGameProfile, map: { ...initialGameProfile.map, goldTravelTime: 4.7 } }
     const equippedProfile = { ...travelProfile, player: { ...travelProfile.player, goldMiningTimeReduction: 1 } }
     const limit = createGoldMinerLimit({ type: "limit-gold-miners", commandTime: 0, limit: 4 })
 
@@ -54,11 +54,11 @@ test.each<FactionId>(["light", "dark"])("%s recruits follow effective mining tim
     expect(allocation(equippedEconomy, [limit, worker])).toMatchObject({ total: 7, gold: 4, wood: 3 })
 })
 
-test.each([[8.8, [84, 84]], [9.5, [70, 84]], [11.5, [70, 70]]])("Gold Rush cast at %ss fixes the opening load at %s gold", (commandTime, gold) => {
+test.each([[8.8, [84, 84]], [9.6, [70, 84]], [11.6, [70, 70]]])("Gold Rush cast at %ss fixes the opening load at %s gold", (commandTime, gold) => {
     const economy = economyFromProfile({ ...initialGameProfile, player: { ...initialGameProfile.player, startingMana: 50 } })
     const rush = createScrollAction({ type: "use-scroll", scrollId: "gold-rush", commandTime }, "light")
     const result = simulate("light", [rush], economy)
     expect(result.plan[0]).toMatchObject({ blocked: false, startTime: commandTime + 1 })
-    // The first miners finish gathering at 10.2 and 12.2, before their deposit trips.
+    // The first miners finish gathering at 10.55 and 12.55, before their deposit trips.
     expect(result.deliveries.slice(0, 2).map(delivery => delivery.gold)).toEqual(gold)
 })

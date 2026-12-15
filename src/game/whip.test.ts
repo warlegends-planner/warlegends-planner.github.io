@@ -79,7 +79,7 @@ test.each([
     expect(wood.deliveries[0].time).toBeCloseTo(8 / 1.3 + economy.woodGatherTime - woodReduction)
     const gold = simulate([whip(1)], { ...economy, goldWorkers: 1, woodWorkers: 0 })
     // Two normal outbound seconds, then six seconds of travel at boosted speed across both legs.
-    expect(gold.deliveries[0].time).toBeCloseTo(2 + 6 / 1.3 + 7.7 - goldReduction)
+    expect(gold.deliveries[0].time).toBeCloseTo(2 + 6 / 1.3 + 8.4 - goldReduction)
     expect(simulate([whip(1)], economy).plan[0]).toMatchObject({ startTime: 2, finishTime: 2 + duration })
 })
 

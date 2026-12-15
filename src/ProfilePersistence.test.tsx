@@ -130,7 +130,7 @@ test.each([
     fireEvent.change(screen.getByLabelText("Starting gold"), { target: { value: "200" } })
     click("Save profile")
     expect(JSON.parse(window.localStorage.getItem(draftStorageKey("light"))!)).toMatchObject({
-        version: 3, gameProfile: { basic: { goldGatherTime: 7.7 }, player: { startingGold: 200 } },
+        version: 3, gameProfile: { basic: { goldGatherTime: 8.4 }, player: { startingGold: 200 } },
     })
     expect(JSON.parse(window.localStorage.getItem(profileStorageKey("light"))!)).toMatchObject({ version: 3 })
     expect(window.localStorage.getItem(legacyProfileKey)).toBe(hasProfile ? legacyProfileText : null)

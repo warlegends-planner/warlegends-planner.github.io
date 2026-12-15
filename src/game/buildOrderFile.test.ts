@@ -22,7 +22,7 @@ test("a valid v2 file waits for conversion and uses historical missing resource 
     const converted = convertLegacyBuildOrder(result)
     expect(converted.gameProfile.player.startingGold).toBe(400)
     expect(converted.gameProfile.player.startingWood).toBe(300)
-    expect(converted.gameProfile.basic.goldGatherTime).toBe(7.7)
+    expect(converted.gameProfile.basic.goldGatherTime).toBe(8.4)
     expect(converted.opening.goldWorkers).toBe(4)
     expect(converted.buildOrder).toEqual([])
 })
@@ -43,7 +43,7 @@ test.each(["light", "dark"] as const)("v2 %s conversion removes only the first w
     expect(result.buildOrder[2]).toMatchObject({ construction: { timeModifier: 50 } })
     expect(result.opening.goldWorkers).toBe(3)
     expect(result.gameProfile).toEqual({ ...profile,
-        basic: { ...profile.basic, goldGatherTime: 7.7 },
+        basic: { ...profile.basic, goldGatherTime: 8.4 },
         player: { ...profile.player, startingGold: 2250, startingWood: 2250 },
     })
     const economy = economyFromProfile(result.gameProfile, result.opening)

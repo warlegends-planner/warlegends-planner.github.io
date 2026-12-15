@@ -179,7 +179,7 @@ to 100, defaulting to 0 for new and older profiles. It round-trips through files
 drafts, and saved profiles. Reset basic preserves it; Reset all restores 0. It has no effect on
 construction costs.
 
-`goldTravelTime` and `woodTravelTime` each apply to both outbound and return trips (default 4.5
+`goldTravelTime` and `woodTravelTime` each apply to both outbound and return trips (default 4.15
 seconds each way for gold and 3.5 seconds each way for wood). Initial gold travel reduction and
 Sawmill overrides apply to these values. Unrecognized profile fields are ignored.
 
@@ -228,13 +228,13 @@ Example profile using the current defaults:
 ```json
 {
   "basic": {
-    "goldGatherTime": 7.7,
+    "goldGatherTime": 8.4,
     "woodGatherTime": 12.1,
     "initialGoldTravelReduction": 2,
     "timeBetweenScrolls": 10
   },
   "map": {
-    "goldTravelTime": 4.5,
+    "goldTravelTime": 4.15,
     "woodTravelTime": 3.5,
     "sawmillWoodTravelTime": 0.5,
     "woodTravelTimeIncreaseBase": 0.3,
@@ -627,7 +627,7 @@ worker, even when that recruitment appears after T2. All other rows and their or
 If the old opening has fewer than four gold miners, the extra worker goes to gold; otherwise it
 goes to wood. Starting gold becomes 400 plus the difference from the old 150 default; starting wood
 becomes 300 plus the difference from the old 50 default. Missing resource fields use those old
-defaults, so they become 400/300. Basic gold gathering time resets to 7.7 seconds. Other supported
+defaults, so they become 400/300. Basic gold gathering time resets to 8.4 seconds. Other supported
 profile values, including food limit, levels, mana, map settings and delays, remain unchanged.
 [Conversion and validation](../src/game/buildOrderFile.ts)
 

@@ -10,7 +10,7 @@ import { formatDuration } from "./durationTime"
 import { createManualWorkerMove, manualWorkerMoveIdentities, type ManualWorkerMoveType } from "./game/manualWorkerMoves"
 import { createWorkerEvent, workerEventIdentity, type WorkerEventCommand } from "./game/workerEvents"
 import GoldMinerLimitDialog from "./GoldMinerLimitDialog"
-import { createGoldMinerLimit, GOLD_MINER_LIMIT_NAME, OPENING_GOLD_LIMIT_WARNING, profileGoldMinerLimit } from "./game/goldMinerLimit"
+import { createGoldMinerLimit, GOLD_MINER_LIMIT_NAME, OPENING_GOLD_LIMIT_WARNING, profileGoldMinerLimit, timestampRoundoff } from "./game/goldMinerLimit"
 import ManaSpentDialog from "./ManaSpentDialog"
 import { createManaSpentAction, manaSpentCollision, type ManaSpentCommand } from "./game/manaSpent"
 import Notification, { type NotificationMessage } from "./Notification"
@@ -577,7 +577,9 @@ export default function App() {
     const latestCommand = [...scheduled.orderedPlan].reverse().find(({ commandTime }) => commandTime !== null)
     const latestCommandTime = latestCommand?.commandTime ?? null
     const inspectedTime = hoverTime ?? latestCommandTime ?? endTime
-    const inspectedResources = resourceAt(economy, deliveries, spending, inspectedTime)
+    // Decimal hover times should include deliveries separated only by arithmetic roundoff.
+    const resourceInspectionTime = hoverTime === null ? inspectedTime : inspectedTime + timestampRoundoff(inspectedTime)
+    const inspectedResources = resourceAt(economy, deliveries, spending, resourceInspectionTime)
     const manaSampleTimes = Array.from(new Set([
         ...samples.map(({ time }) => time),
         ...plan.flatMap(({ item, finishTime }) => item.id === "tower-of-mana" && finishTime !== null ? [finishTime] : []),

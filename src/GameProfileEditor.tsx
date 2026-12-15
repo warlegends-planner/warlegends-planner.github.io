@@ -24,7 +24,7 @@ export default function GameProfileEditor({ faction, profile, onChange, onSave, 
         manaAccumulation: "Mana regenerated per minute, up to the current mana capacity.",
         manaFromManaWells: "Extra mana regenerated per minute for each owned mana well, up to mana capacity. Mana well is captured adds one well; Mana well is lost removes one at the selected timestamp, with no delays.",
         scrollCooldownReduction: `Reduces the ${profile.basic.timeBetweenScrolls}-second scroll cooldown by this percentage. Order delay applies afterward.`,
-        goldTravelTime: "Travel time each way to mine gold. Use 4.5 seconds without movement speed improvements, or 4.0 seconds with the movement-speed item set.",
+        goldTravelTime: "Travel time each way to mine gold. Use 4.15 seconds without movement speed improvements, or 3.65 seconds with the movement-speed item set.",
         woodTravelTime: "Initial travel time each way to gather wood before a Sawmill completes.",
         sawmillWoodTravelTime: "Initial travel time each way to gather wood after each Sawmill completes.",
         woodTravelTimeIncreaseBase: "Travel time each way grows by this many seconds as the forest is logged, with or without a Sawmill.",
@@ -148,7 +148,7 @@ export default function GameProfileEditor({ faction, profile, onChange, onSave, 
             onClick={() => setAdvanced(current => !current)}>{advanced ? "Hide advanced" : "Advanced"}</button>
         {advanced && <div id="advanced-profile">
         <div className="economy-grid resource-profile-grid">
-            {field("map", "goldTravelTime", "Gold travel time (seconds each way)", 0, 0.1)}
+            {field("map", "goldTravelTime", "Gold travel time (seconds each way)", 0, 0.01)}
             {field("map", "sawmillWoodTravelTime", "Sawmill wood travel time (seconds)", 0, 0.1)}
             {field("map", "woodTravelTimeIncreaseBase", "Wood travel increase (seconds)", 0, 0.01, undefined, 2)}
             {field("map", "maxWoodTravelTime", "Maximum wood travel time (seconds each way)", 0, 0.1)}
