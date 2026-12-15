@@ -9,13 +9,13 @@ const profile = { ...initialGameProfile, player: { ...initialGameProfile.player,
 
 test("reductions advance opening and queued mine deliveries, and successive wood deliveries", () => {
     const economy = economyFromProfile(profile)
-    expect(economy.goldGatherTime).toBeCloseTo(6.6)
+    expect(economy.goldGatherTime).toBeCloseTo(6.7)
     expect(economy.woodGatherTime).toBeCloseTo(7.1)
     const deliveries = createDeliveries(economy, 31)
     const gold = deliveries.filter(delivery => delivery.gold)
-    expect(gold[0].time).toBeCloseTo(14.1)
-    expect(gold[1].time).toBeCloseTo(15.1)
-    expect(gold[2].time).toBeCloseTo(20.7)
+    expect(gold[0].time).toBeCloseTo(13.2)
+    expect(gold[1].time).toBeCloseTo(15.2)
+    expect(gold[2].time).toBeCloseTo(19.9)
     const wood = deliveries.filter(delivery => delivery.wood)
     expect(wood[0].time).toBeCloseTo(14.1)
     expect(wood[1].time).toBeCloseTo(15.1)
@@ -40,8 +40,8 @@ test.each<FactionId>(["light", "dark"])("%s build-order resource readiness uses 
     const reduced = simulate(economyFromProfile(profile))
     const base = simulate(economyFromProfile({ ...profile, player: { ...profile.player,
         goldMiningTimeReduction: 0, woodMiningTimeReduction: 0 } }))
-    expect(reduced.commandTime).toBeCloseTo(21.7)
-    expect(base.commandTime).toBeCloseTo(23.7)
+    expect(reduced.commandTime).toBeCloseTo(20.9)
+    expect(base.commandTime).toBeCloseTo(22.9)
     expect(reduced.blocked).toBe(false)
 })
 
@@ -53,7 +53,7 @@ test("reductions round-trip and missing reductions default to zero for older pro
     const imported = parseBuildOrder(JSON.stringify(doc)).gameProfile
     expect(imported.player.goldMiningTimeReduction).toBe(0)
     expect(imported.player.woodMiningTimeReduction).toBe(0)
-    expect(economyFromProfile(imported).goldGatherTime).toBe(7.6)
+    expect(economyFromProfile(imported).goldGatherTime).toBe(7.7)
     expect(economyFromProfile(imported).woodGatherTime).toBe(12.1)
 })
 

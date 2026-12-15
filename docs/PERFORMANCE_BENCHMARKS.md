@@ -20,7 +20,7 @@ Run `node --test benchmarks/runner.test.cjs` to verify the benchmark command and
 
 ## New economy preview
 
-The active fixtures use v3 plans with an provisional 7.6-second gold gather and 4.25 seconds of travel per leg. In the Warg Rider fixture, Legion's Call is at 4:29 so its effect overlaps both Necromancer recruitments. The third Bomber casualty is at 5:50 to follow recruitment and free food for the append. Under the current rules, the appended Warg Rider starts at 410.620 seconds and finishes at 452.200 seconds.
+The active fixtures use v3 plans with a pinned 7.6-second gold gather and 4.25 seconds of travel per leg, with the prior one-second opening reduction. These explicit fixture settings stay fixed when provisional profile defaults change; see [current defaults](../src/game/gameProfile.ts). In the Warg Rider fixture, Legion's Call is at 4:29 so its effect overlaps both Necromancer recruitments. The third Bomber casualty is at 5:50 to follow recruitment and free food for the append. Under the current rules, the appended Warg Rider starts at 410.620 seconds and finishes at 452.200 seconds.
 
 The November 22, 2026 preview baseline used five warm-ups and 21 measured runs per scenario on Windows with an Intel Core Ultra 9 275HX and Node 24.21.0. It was recorded at `c1ef710` with the v3 serializers and fixtures applied in the working tree. [Raw preview baseline](../benchmarks/evidence/new-economy-preview/full-timings.json)
 

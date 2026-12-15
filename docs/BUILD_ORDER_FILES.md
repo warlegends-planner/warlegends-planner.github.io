@@ -228,9 +228,9 @@ Example profile using the current defaults:
 ```json
 {
   "basic": {
-    "goldGatherTime": 7.6,
+    "goldGatherTime": 7.7,
     "woodGatherTime": 12.1,
-    "initialGoldTravelReduction": 1,
+    "initialGoldTravelReduction": 2,
     "timeBetweenScrolls": 10
   },
   "map": {
@@ -627,7 +627,7 @@ worker, even when that recruitment appears after T2. All other rows and their or
 If the old opening has fewer than four gold miners, the extra worker goes to gold; otherwise it
 goes to wood. Starting gold becomes 400 plus the difference from the old 150 default; starting wood
 becomes 300 plus the difference from the old 50 default. Missing resource fields use those old
-defaults, so they become 400/300. Basic gold gathering time resets to 7.6 seconds. Other supported
+defaults, so they become 400/300. Basic gold gathering time resets to 7.7 seconds. Other supported
 profile values, including food limit, levels, mana, map settings and delays, remain unchanged.
 [Conversion and validation](../src/game/buildOrderFile.ts)
 

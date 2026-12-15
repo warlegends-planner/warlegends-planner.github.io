@@ -50,9 +50,9 @@ A miner takes a gathering slot at the rate set by their current effect. A miner 
 a partial load rejoins the queue with their saved progress and gathers the remaining fraction
 at the rate in effect when they take a slot.
 
-With the provisional 7.6-second gold default, a miner who gathers for 3.8 seconds before level 1 Whip activates
-has filled half their load. If Whip stays active, the second half takes 3.3 seconds, so gathering
-finishes in 7.1 seconds. Under the same half-load activation, level 1 Whip shortens a default
+With the provisional 7.7-second gold default, a miner who gathers for 3.85 seconds before level 1 Whip activates
+has filled half their load. If Whip stays active, the second half takes 3.35 seconds, so gathering
+finishes in 7.2 seconds. Under the same half-load activation, level 1 Whip shortens a default
 12.1-second wood gather to 11.1 seconds.
 
 Movement uses normal speed ×1.3 while active. Activation and expiry preserve distance already

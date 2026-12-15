@@ -14,6 +14,7 @@ const settings = {
     goldWorkers: 4,
     woodWorkers: 0,
     goldGatherTime: 10,
+    initialGoldTravelReduction: 1,
     goldTravelTime: 4,
 }
 const simulate = (items: PlannerItem[], economy = settings) =>
