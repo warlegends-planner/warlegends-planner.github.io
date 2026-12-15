@@ -179,7 +179,7 @@ to 100, defaulting to 0 for new and older profiles. It round-trips through files
 drafts, and saved profiles. Reset basic preserves it; Reset all restores 0. It has no effect on
 construction costs.
 
-`goldTravelTime` and `woodTravelTime` each apply to both outbound and return trips (default 4.25
+`goldTravelTime` and `woodTravelTime` each apply to both outbound and return trips (default 4.5
 seconds each way for gold and 3.5 seconds each way for wood). Initial gold travel reduction and
 Sawmill overrides apply to these values. Unrecognized profile fields are ignored.
 
@@ -234,7 +234,7 @@ Example profile using the current defaults:
     "timeBetweenScrolls": 10
   },
   "map": {
-    "goldTravelTime": 4.25,
+    "goldTravelTime": 4.5,
     "woodTravelTime": 3.5,
     "sawmillWoodTravelTime": 0.5,
     "woodTravelTimeIncreaseBase": 0.3,

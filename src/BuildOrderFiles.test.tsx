@@ -594,7 +594,7 @@ test("Reset all restores every imported profile group while retaining faction, o
         expect(screen.getAllByRole("button", { name: "Remove Goon" })).toHaveLength(2)
         fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
         for (const [label, value] of [
-            ["Gold travel time (seconds each way)", "4.25"], ["Map: Wood travel time (seconds each way)", "3.5"],
+            ["Gold travel time (seconds each way)", "4.5"], ["Map: Wood travel time (seconds each way)", "3.5"],
             ["Sawmill wood travel time (seconds)", "0.5"], ["Construction start delay (seconds)", "3"],
             ["Order delay (seconds)", "1"],
         ]) expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe(value)

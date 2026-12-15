@@ -13,9 +13,9 @@ test("reductions advance opening and queued mine deliveries, and successive wood
     expect(economy.woodGatherTime).toBeCloseTo(7.1)
     const deliveries = createDeliveries(economy, 31)
     const gold = deliveries.filter(delivery => delivery.gold)
-    expect(gold[0].time).toBeCloseTo(13.2)
-    expect(gold[1].time).toBeCloseTo(15.2)
-    expect(gold[2].time).toBeCloseTo(19.9)
+    expect(gold[0].time).toBeCloseTo(13.7)
+    expect(gold[1].time).toBeCloseTo(15.7)
+    expect(gold[2].time).toBeCloseTo(20.4)
     const wood = deliveries.filter(delivery => delivery.wood)
     expect(wood[0].time).toBeCloseTo(14.1)
     expect(wood[1].time).toBeCloseTo(15.1)
@@ -40,8 +40,8 @@ test.each<FactionId>(["light", "dark"])("%s build-order resource readiness uses 
     const reduced = simulate(economyFromProfile(profile))
     const base = simulate(economyFromProfile({ ...profile, player: { ...profile.player,
         goldMiningTimeReduction: 0, woodMiningTimeReduction: 0 } }))
-    expect(reduced.commandTime).toBeCloseTo(20.9)
-    expect(base.commandTime).toBeCloseTo(22.9)
+    expect(reduced.commandTime).toBeCloseTo(21.4)
+    expect(base.commandTime).toBeCloseTo(23.4)
     expect(reduced.blocked).toBe(false)
 })
 

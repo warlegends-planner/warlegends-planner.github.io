@@ -15,8 +15,8 @@ test.each<FactionId>(["light", "dark"])("%s preview deposits 70 gold after the o
     expect(workerAllocationAt(economy, result.orderedPlan, 0)).toMatchObject({ gold: 4, wood: 1 })
     const firstGold = result.deliveries.find(delivery => delivery.gold > 0)!
     expect(firstGold).toMatchObject({ gold: 70, worker: 0 })
-    expect(firstGold.time).toBeCloseTo(14.2, 8)
-    expect(result.deliveries.filter(delivery => delivery.gold > 0)[1].time).toBeCloseTo(16.2, 8)
+    expect(firstGold.time).toBeCloseTo(14.7, 8)
+    expect(result.deliveries.filter(delivery => delivery.gold > 0)[1].time).toBeCloseTo(16.7, 8)
     expect(result.deliveries.find(delivery => delivery.wood > 0)).toMatchObject({ time: 19.1, wood: 50 })
 
     const progression = { ...initialGameProfile.player, townHallLevel: 24 }
@@ -54,11 +54,11 @@ test.each<FactionId>(["light", "dark"])("%s recruits follow effective mining tim
     expect(allocation(equippedEconomy, [limit, worker])).toMatchObject({ total: 7, gold: 4, wood: 3 })
 })
 
-test.each([[8.8, [84, 84]], [9, [70, 84]], [11, [70, 70]]])("Gold Rush cast at %ss fixes the opening load at %s gold", (commandTime, gold) => {
+test.each([[8.8, [84, 84]], [9.5, [70, 84]], [11.5, [70, 70]]])("Gold Rush cast at %ss fixes the opening load at %s gold", (commandTime, gold) => {
     const economy = economyFromProfile({ ...initialGameProfile, player: { ...initialGameProfile.player, startingMana: 50 } })
     const rush = createScrollAction({ type: "use-scroll", scrollId: "gold-rush", commandTime }, "light")
     const result = simulate("light", [rush], economy)
     expect(result.plan[0]).toMatchObject({ blocked: false, startTime: commandTime + 1 })
-    // The first miners finish gathering at 9.95 and 11.95, before their deposit trips.
+    // The first miners finish gathering at 10.2 and 12.2, before their deposit trips.
     expect(result.deliveries.slice(0, 2).map(delivery => delivery.gold)).toEqual(gold)
 })

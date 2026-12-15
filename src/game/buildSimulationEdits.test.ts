@@ -107,7 +107,7 @@ test("editing a later preparation can invalidate an earlier construction candida
     const sawmill = faction.items.find(item => item.id === "sawmill")!
     const prepared = { ...barracks, construction: { preparationDuration: 17 } }
     const economy = { ...economyFromProfile(initialGameProfile), startingGold: 245, startingWood: 75,
-        goldWorkers: 3, woodWorkers: 2, goldPerTrip: 36, woodPerTrip: 18, goldGatherTime: 8, woodGatherTime: 2, initialGoldTravelReduction: 1,
+        goldWorkers: 3, woodWorkers: 2, goldPerTrip: 36, woodPerTrip: 18, goldGatherTime: 8, woodGatherTime: 2, goldTravelTime: 4.25, initialGoldTravelReduction: 1,
         constructionStartDelay: 4, orderDelay: 2 }
     const args = [economy, 10, 20, economy.foodPerFarm, faction.startingTownHall] as const
     const until = 74

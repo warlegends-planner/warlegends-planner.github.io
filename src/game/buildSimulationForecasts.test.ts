@@ -13,7 +13,7 @@ const legion = (commandTime: number, targetItemId = "barracks") =>
 const supplies = (commandTime: number) => createResourcesCollectedAction({ type: "resources-collected", commandTime, gold: 500, wood: 500 })
 const economy = { ...economyFromProfile(initialGameProfile), startingGold: 10000, startingWood: 10000,
     // Keep the replay's explicit timings stable while provisional profile defaults change.
-    goldGatherTime: 7.6, initialGoldTravelReduction: 1,
+    goldGatherTime: 7.6, goldTravelTime: 4.25, initialGoldTravelReduction: 1,
     startingMana: 500, baseManaLimit: 500, orderDelay: 0, constructionStartDelay: 0, goldWorkers: 1, woodWorkers: 2, workerCount: 3 }
 const solve = (rows: PlannerItem[], previous?: ReturnType<typeof simulateBuildOrder>) =>
     simulateBuildOrder(rows, economy, 6, 200, 20, dark.startingTownHall, { until: 85, previous })

@@ -191,6 +191,7 @@ test("reset basic restores main fields while preserving advanced settings, hidde
     const resetProfile = JSON.parse(window.localStorage.getItem(draftStorageKey("light"))!).gameProfile
     expect(resetProfile.basic.goldGatherTime).toBe(7.7)
     expect(resetProfile.basic.initialGoldTravelReduction).toBe(2)
+    expect(resetProfile.map.goldTravelTime).toBe(4.5)
     expect(resetProfile.map).toEqual(initialGameProfile.map)
     expect(resetProfile.delays).toEqual(initialGameProfile.delays)
     for (const field of scrollLevelFields) expect(resetProfile.player[field]).toBe(1)

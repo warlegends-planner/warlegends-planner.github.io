@@ -118,6 +118,7 @@ test("different game rules warn but import uses current catalog", () => {
 
 test("an earlier v3 plan retains explicit gathering settings and recalculates corrected gold loads", () => {
     const savedProfile = { ...initialGameProfile, basic: { ...initialGameProfile.basic, goldGatherTime: 8.1, initialGoldTravelReduction: 1 } }
+    savedProfile.map = { ...savedProfile.map, goldTravelTime: 4.25 }
     const doc = JSON.parse(serializeBuildOrder("light", savedProfile, []))
     doc.gameRulesVersion = "2026-11-23.1"
     const imported = parseBuildOrder(JSON.stringify(doc))

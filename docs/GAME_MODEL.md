@@ -63,12 +63,14 @@ with worker ID breaking ties. Gathering completion, interruption, and worker los
 immediately.
 A full load pays 70–75 gold at deposit, depending on Castle or Citadel progression.
 
-The preview defaults are 7.7 seconds of gathering and 4.25 seconds of travel each way. These
+The preview defaults are 7.7 seconds of gathering and 4.5 seconds of travel each way. These
 timings are provisional pending replay validation. `basic.initialGoldTravelReduction` shortens
 only the first opening gold miner's first outbound trip by two seconds by default, with a minimum
 travel time of zero. The miner is selected by worker ID; other opening miners and later recruits
 use normal travel. This models opening pathfinding interference without simulating paths.
 See [the profile defaults](../src/game/gameProfile.ts).
+
+Set **Gold travel time (seconds each way)** to 4.0 seconds when using the movement-speed item set.
 
 Wood workers gather independently, with no shared node capacity. Default gathering time is 12.1
 seconds and initial travel is 3.5 seconds each way. Initial gold miners and the first wood gatherer
