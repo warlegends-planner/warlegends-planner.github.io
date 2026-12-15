@@ -1185,7 +1185,7 @@ export default function App() {
             </main>}
             <footer className="site-footer">
                 Please report any bugs or issues on{" "}
-                <a href="https://github.com/luckman/wl-build-order-planner/issues" target="_blank" rel="noopener noreferrer">
+                <a href="https://github.com/warlegends-planner/warlegends-planner.github.io/issues" target="_blank" rel="noopener noreferrer">
                     GitHub Issues
                 </a>.
             </footer>

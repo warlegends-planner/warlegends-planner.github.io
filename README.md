@@ -128,7 +128,8 @@ Benchmark results are saved in `benchmark-results/`. See the
 
 ## Contributing
 
-Bug reports and confirmed War Legends data are welcome through the repository's GitHub Issues. For a
+Bug reports and confirmed War Legends data are welcome through the
+[organization repository's GitHub Issues](https://github.com/warlegends-planner/warlegends-planner.github.io/issues). For a
 timing problem, include the faction, a shared build link or exported JSON, the expected result, and
 what happened in-game. Include your browser and reproduction steps for interface issues.
 
