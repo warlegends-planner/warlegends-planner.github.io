@@ -1,8 +1,8 @@
-name: Deploy GitHub Pages
+name: Deploy legacy GitHub Pages
 
 on:
   push:
-    branches: [master]
+    branches: [legacy-economy]
   workflow_dispatch:
 
 permissions:
@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   deploy:
+    # Luckman serves legacy; master must never publish over that site.
+    if: github.repository == 'luckman/wl-build-order-planner' && github.ref == 'refs/heads/legacy-economy'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
