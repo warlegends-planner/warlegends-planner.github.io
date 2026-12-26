@@ -1,0 +1,2 @@
+# Keep the evidence audit and hashed verification inputs byte-stable on checkout.
+* text eol=lf

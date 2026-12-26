@@ -149,3 +149,13 @@ basic baseline and all four-gold/two-wood openings. The owner may instead revise
 the completion requirement or request different openings. A recommendation is
 not authorization. Queue ticket `new-economy-templates/03` records this choice
 and blocks template replacement (`new-economy-templates/02`).
+
+## Implementation checks
+
+`npm run build` and `npm run typecheck` passed. The complete non-watch command
+`npm run testAll -- --runInBand --silent` passed all 57 suites, 956 tests and
+4 snapshots. The targeted Biome check for `run.cjs` passed. Standards and spec
+reviews reported zero findings; the spec reviewer independently reran all
+1,880 candidates and reproduced scenario results, catalog comparisons and
+Light replays exactly. These checks verify this implementation and its scoped
+evidence; template replacement remains blocked on the recorded owner decision.
