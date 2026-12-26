@@ -14,6 +14,7 @@ import { profileStorageKey, saveProfile } from "./game/profileStorage"
 import "@testing-library/jest-dom"
 import { inflate } from "pako"
 import legacyBuildV2 from "./game/__fixtures__/legacyBuildV2.json"
+import militaryInput from "../verification/new-economy-templates/military-input.json"
 
 jest.mock("./analytics", () => ({ trackEvent: jest.fn() }))
 beforeEach(() => jest.clearAllMocks())
@@ -56,7 +57,7 @@ test("success notices stay for five seconds after the latest operation and suppo
         render(<App />)
         const loadTemplate = () => {
             fireEvent.click(screen.getByText("Share / Import"))
-            fireEvent.click(screen.getByRole("button", { name: "10 workers T2 on basic account", exact: true }))
+            fireEvent.click(screen.getByRole("button", { name: "9 workers T2 on basic account", exact: true }))
         }
         loadTemplate()
         expect(screen.getByRole("status").classList.contains("file-notice-success")).toBe(true)
@@ -89,11 +90,12 @@ test("shared-link error popups also disappear after five seconds", () => {
 })
 
 test.each([
-    ["light", "10 workers T2 on basic account", 10, ["worker", "worker", "worker", "barracks", "farm", "worker", "castle-lvl-2"]],
-    ["light", "10 workers T2 with swordsman", 10, ["worker", "worker", "barracks", "worker", "farm", "worker", "swordsman", "castle-lvl-2"]],
-    ["dark", "10 slaves T2 on basic account", 10, ["slave", "slave", "slave", "barracks", "pigsty", "slave", "citadel-lvl-2"]],
-    ["dark", "10 slaves T2 with goon", 10, ["slave", "slave", "barracks", "slave", "pigsty", "slave", "goon", "citadel-lvl-2"]],
-    ["dark", "11 slaves T2 on basic account", 11, ["slave", "sawmill", "slave", "slave", "pigsty", "slave", "barracks", "slave", "citadel-lvl-2"]],
+    ["light", "9 workers T2 on basic account", 9, ["worker", "barracks", "worker", "farm", "worker", "castle-lvl-2"]],
+    ["light", "9 workers T2 with swordsman", 9, ["worker", "barracks", "worker", "farm", "worker", "swordsman", "castle-lvl-2"]],
+    ["light", "10 workers T2 with sawmill on basic account", 10, ["worker", "worker", "barracks", "worker", "farm", "worker", "sawmill", "castle-lvl-2"]],
+    ["dark", "9 slaves T2 on basic account", 9, ["slave", "barracks", "slave", "pigsty", "slave", "citadel-lvl-2"]],
+    ["dark", "9 slaves T2 with goon", 9, ["slave", "barracks", "slave", "pigsty", "slave", "goon", "citadel-lvl-2"]],
+    ["dark", "10 slaves T2 with sawmill on basic account", 10, ["slave", "slave", "barracks", "slave", "pigsty", "slave", "sawmill", "citadel-lvl-2"]],
 ] as const)("%s template %s opens with four gold and two wood and reaches the advertised total", (faction, name, workerTotal, ids) => {
     const confirm = jest.spyOn(window, "confirm").mockReturnValue(true)
     const profile = {
@@ -104,33 +106,52 @@ test.each([
         delays: { ...initialGameProfile.delays, orderDelay: 2 },
     }
     saveProfile(faction, profile)
+    const activeProfile = { ...profile, player: { ...profile.player, startingGold: 888 } }
     try {
         const { unmount } = render(<App />)
         fireEvent.click(screen.getByRole("button", { name: faction === "light" ? "Light" : "Dark", exact: true }))
+        fireEvent.change(screen.getByLabelText("Starting gold"), { target: { value: "888" } })
         fireEvent.click(screen.getByText("Share / Import"))
         fireEvent.click(screen.getByRole("button", { name, exact: true }))
         expect(confirm).not.toHaveBeenCalled()
         const expected = [{ type: "allocate-workers", goldWorkers: 4 }, ...ids.map(itemId => ({ itemId }))]
         const storedDraft = window.localStorage.getItem(draftStorageKey(faction))!
         expect(JSON.parse(storedDraft).buildOrder).toEqual(expected)
+        expect(JSON.parse(storedDraft).gameProfile).toEqual(activeProfile)
         expect(JSON.parse(window.localStorage.getItem(profileStorageKey(faction))!).gameProfile).toEqual(profile)
+        expect(screen.getByText("0:02.0 - 0:19.8")).toBeVisible()
         expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 2")).toBeVisible()
         expect((screen.getByText("Share / Import").parentElement as HTMLDetailsElement).open).toBe(false)
 
         const { buildOrder, opening } = parseBuildOrder(storedDraft)
-        const economy = economyFromProfile(initialGameProfile, opening)
-        const result = simulateBuildOrder(buildOrder, economy, economy.workerCount * 2, initialGameProfile.player.baseFoodLimit,
+        const military = ids.some(id => id === "goon" || id === "swordsman")
+        const proofProfile = military ? militaryInput.gameProfile : initialGameProfile
+        const economy = economyFromProfile(proofProfile, opening)
+        const result = simulateBuildOrder(buildOrder, economy, economy.workerCount * 2, proofProfile.player.baseFoodLimit,
             economy.foodPerFarm, factions[faction].startingTownHall)
         const tierTwo = result.plan.at(-1)!
         expect(tierTwo).toMatchObject({ blocked: false, startTime: expect.any(Number) })
         expect(workerAllocationAt(economy, result.orderedPlan, tierTwo.startTime!).total).toBe(workerTotal)
+        const expectedT2 = military ? faction === "light" ? 58.26 : 60.70 : workerTotal === 10 ? 75.42 : 61.02
+        expect(tierTwo.startTime).toBeCloseTo(expectedT2, 8)
+        result.plan.slice(0, -1).forEach(action => {
+            expect(action.blocked).toBe(false)
+            if (["goon", "swordsman", "sawmill"].includes(action.item.id)) {
+                expect(action.finishTime!).toBeGreaterThan(tierTwo.startTime!)
+            } else {
+                expect(action.finishTime!).toBeLessThanOrEqual(tierTwo.startTime!)
+            }
+        })
 
         unmount()
         render(<App />)
+        expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("888")
         expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 2")).toBeVisible()
         expect(screen.getAllByRole("button", { name: faction === "light" ? "Remove Worker" : "Remove Slave", exact: true })).toHaveLength(ids.filter(id => id === "worker" || id === "slave").length)
         expect(screen.getByRole("button", { name: faction === "light" ? "Remove Castle lvl 2" : "Remove Citadel lvl 2" })).toBeTruthy()
         expect(JSON.parse(window.localStorage.getItem(draftStorageKey(faction))!).buildOrder).toEqual(expected)
+        expect(JSON.parse(window.localStorage.getItem(draftStorageKey(faction))!).gameProfile).toEqual(activeProfile)
+        expect(JSON.parse(window.localStorage.getItem(profileStorageKey(faction))!).gameProfile).toEqual(profile)
     } finally { confirm.mockRestore() }
 })
 
@@ -141,7 +162,7 @@ test("template orders warn before replacement and cancellation retains the draft
         fireEvent.click(screen.getByRole("button", { name: /^Sawmill \d+ gold/ }))
         const original = window.localStorage.getItem(draftStorageKey("light"))
         fireEvent.click(screen.getByText("Share / Import"))
-        const template = screen.getByRole("button", { name: "10 workers T2 with swordsman", exact: true })
+        const template = screen.getByRole("button", { name: "9 workers T2 with swordsman", exact: true })
         fireEvent.click(template)
         expect(confirm).toHaveBeenCalledWith(expect.stringContaining("will replace your current build order"))
         expect(window.localStorage.getItem(draftStorageKey("light"))).toBe(original)
@@ -160,18 +181,18 @@ test("template suggestions follow the selected faction and leave the other facti
     const darkDraft = window.localStorage.getItem(draftStorageKey("dark"))
     fireEvent.click(screen.getByText("Share / Import"))
     const templates = screen.getByRole("region", { name: "Start from template" })
-    expect(within(templates).getByRole("button", { name: "10 slaves T2 on basic account", exact: true })).toBeTruthy()
-    expect(within(templates).getByRole("button", { name: "10 slaves T2 with goon", exact: true })).toBeTruthy()
-    expect(within(templates).queryByRole("button", { name: /10 workers/ })).toBeNull()
+    expect(within(templates).getByRole("button", { name: "9 slaves T2 on basic account", exact: true })).toBeTruthy()
+    expect(within(templates).getByRole("button", { name: "9 slaves T2 with goon", exact: true })).toBeTruthy()
+    expect(within(templates).queryByRole("button", { name: /workers/ })).toBeNull()
     expect(within(templates).getAllByRole("button").map(button => button.textContent)).toEqual([
-        "10 slaves T2 with goon", "10 slaves T2 on basic account", "11 slaves T2 on basic account",
+        "9 slaves T2 with goon", "9 slaves T2 on basic account", "10 slaves T2 with sawmill on basic account",
     ])
     fireEvent.click(screen.getByRole("button", { name: "Light", exact: true }))
     fireEvent.click(screen.getByText("Share / Import"))
     expect(within(screen.getByRole("region", { name: "Start from template" })).getAllByRole("button").map(button => button.textContent)).toEqual([
-        "10 workers T2 with swordsman", "10 workers T2 on basic account",
+        "9 workers T2 with swordsman", "9 workers T2 on basic account", "10 workers T2 with sawmill on basic account",
     ])
-    fireEvent.click(screen.getByRole("button", { name: "10 workers T2 on basic account", exact: true }))
+    fireEvent.click(screen.getByRole("button", { name: "9 workers T2 on basic account", exact: true }))
     expect(window.localStorage.getItem(draftStorageKey("dark"))).toBe(darkDraft)
     fireEvent.click(screen.getByRole("button", { name: "Dark", exact: true }))
     expect(screen.getByRole("button", { name: "Remove Slave" })).toBeTruthy()

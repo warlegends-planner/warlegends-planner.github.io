@@ -62,9 +62,13 @@ number of gold miners. Miners can go idle or build during a gather and resume th
 
 ### Share / Import
 
-- Load a starter template to try a tier-2 opening with 10 or 11 workers and your current
-  **Resource collection** settings. Every template opens with four gold miners and two wood
-  gatherers.
+- Load one of three starter templates per faction: 9 Workers/Slaves with a Swordsman/Goon,
+  9 on a basic account, or 10 with a Sawmill on a basic account. Totals include the six starting
+  workers. Templates retain your current **Resource collection** settings and recalculate;
+  every opening assigns four gold miners and two wood gatherers. The military opening was
+  verified with a supplied upgraded account; the other two use basic defaults. T2 starts before
+  the military unit or Sawmill finishes under those verification settings. See the
+  [template guide](docs/BUILD_ORDER_FILES.md#templates) for timing scope and verification evidence.
 - Use **Copy link** to share your build and its settings.
 - Expand **JSON files** to import a build or export a backup. See the
   [file-format guide](docs/BUILD_ORDER_FILES.md) for details.

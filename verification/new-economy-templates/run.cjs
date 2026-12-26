@@ -16,7 +16,7 @@ require.extensions[".ts"] = (module, filename) => {
 const { factions } = require("../../src/game/gameData.ts")
 const { simulateBuildOrder } = require("../../src/game/buildSimulation.ts")
 const { initialGameProfile, economyFromProfile } = require("../../src/game/gameProfile.ts")
-const { workerAllocationAt } = require("../../src/game/resourceSimulation.ts")
+const { workerAllocationAt, resourceAt } = require("../../src/game/resourceSimulation.ts")
 const { actionDuration } = require("../../src/game/playerLevels.ts")
 const { parseBuildOrder, GAME_RULES_VERSION } = require("../../src/game/buildOrderFile.ts")
 const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, "military-input.json"), "utf8"))
@@ -44,6 +44,7 @@ const scenarios = [
         order: militaryOrder,
         workers: 9,
         count: 480,
+        mayFinishAfterT2: ["goon"],
     },
     { name: "dark-basic", faction: "dark", profile: initialGameProfile, order: basicOrder, workers: 9, count: 80 },
     {
@@ -53,6 +54,7 @@ const scenarios = [
         order: sawmillOrder,
         workers: 10,
         count: 840,
+        mayFinishAfterT2: ["sawmill"],
     },
     {
         name: "light-military",
@@ -61,6 +63,7 @@ const scenarios = [
         order: lightOrder(militaryOrder),
         workers: 9,
         count: 480,
+        mayFinishAfterT2: ["swordsman"],
     },
 ]
 
@@ -89,7 +92,7 @@ function replay(scenario, order, goldWorkers) {
         assert.ok(item, `Unknown ${scenario.faction} item ${id}`)
         return { ...item }
     })
-    const { plan } = simulateBuildOrder(
+    const { plan, deliveries } = simulateBuildOrder(
         items,
         economy,
         12,
@@ -117,7 +120,9 @@ function replay(scenario, order, goldWorkers) {
     const unfinished = plan
         .slice(0, -1)
         .flatMap((row, index) =>
-            !Number.isFinite(row.finishTime) || !finiteT2 || row.finishTime > t2.startTime
+            !Number.isFinite(row.finishTime) ||
+            !finiteT2 ||
+            (row.finishTime > t2.startTime && !(scenario.mayFinishAfterT2 ?? []).includes(row.item.id))
                 ? [{ index, id: row.item.id, finishTime: row.finishTime }]
                 : [],
         )
@@ -125,6 +130,22 @@ function replay(scenario, order, goldWorkers) {
         reasons.push("pre-t2-action-unfinished")
     }
     const workers = finiteT2 ? workerAllocationAt(economy, plan, t2.startTime).total : null
+    const spending = plan
+        .filter((row) => !row.blocked && row.commandTime !== null)
+        .map((row) => ({
+            time: row.commandTime,
+            gold: -row.cost.gold,
+            wood: -row.cost.wood,
+        }))
+    const resources = finiteT2
+        ? {
+              atT2Start: resourceAt(economy, deliveries, spending, t2.startTime),
+              at90Seconds: resourceAt(economy, deliveries, spending, 90),
+              atT2Finish: Number.isFinite(t2.finishTime)
+                  ? resourceAt(economy, deliveries, spending, t2.finishTime)
+                  : null,
+          }
+        : null
     if (workers !== scenario.workers) {
         reasons.push("worker-total")
     }
@@ -133,10 +154,18 @@ function replay(scenario, order, goldWorkers) {
         goldWorkers,
         t2Start: t2.startTime,
         workers,
+        resources,
         eligible: reasons.length === 0,
         reasons,
         blocked,
         unfinished,
+        finishesAfterT2: plan
+            .slice(0, -1)
+            .flatMap((row, index) =>
+                finiteT2 && Number.isFinite(row.finishTime) && row.finishTime > t2.startTime
+                    ? [{ index, id: row.item.id, finishTime: row.finishTime }]
+                    : [],
+            ),
         plan: plan.map((row) => ({
             id: row.item.id,
             blocked: row.blocked,
@@ -171,7 +200,7 @@ function search(scenario) {
             for (const reason of result.reasons) {
                 rejectionCounts[reason] = (rejectionCounts[reason] ?? 0) + 1
             }
-            const { plan, ...audit } = result
+            const { plan, resources, ...audit } = result
             candidates.push(audit)
         }
         console.error(`${scenario.name}: completed allocation ${goldWorkers}`)
@@ -181,14 +210,34 @@ function search(scenario) {
     assert.deepEqual(replay(scenario, best.order, best.goldWorkers), best, "Best replay must reproduce exactly")
     assert.deepEqual(replay(scenario, baseline.order, 4), baseline, "Baseline replay must reproduce exactly")
     const eligible = candidates.filter((result) => result.eligible).length
+    const fastestMilitaryTies = scenario.name.endsWith("military")
+        ? candidates
+              .filter((candidate) => candidate.eligible && candidate.t2Start === best.t2Start)
+              .map((candidate) => {
+                  const result = replay(scenario, candidate.order, candidate.goldWorkers)
+                  return {
+                      order: result.order,
+                      goldWorkers: result.goldWorkers,
+                      t2Start: result.t2Start,
+                      militaryFinish: result.plan.find((row) => row.id === "goon" || row.id === "swordsman").finishTime,
+                      barracksFinish: result.plan.find((row) => row.id === "barracks").finishTime,
+                      workerFinishes: result.plan
+                          .filter((row) => row.id === "worker" || row.id === "slave")
+                          .map((row) => row.finishTime),
+                      resources: result.resources,
+                  }
+              })
+        : []
     return {
         name: scenario.name,
         faction: scenario.faction,
         profile: scenario.profile,
+        mayFinishAfterT2: scenario.mayFinishAfterT2 ?? [],
         total: candidates.length,
         eligible,
         rejected: candidates.length - eligible,
         rejectionCounts,
+        fastestMilitaryTies,
         baseline,
         best,
         savedSeconds: baseline.eligible ? baseline.t2Start - best.t2Start : null,

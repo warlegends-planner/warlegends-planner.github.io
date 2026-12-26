@@ -15,14 +15,33 @@ After validation, the planner keeps the current plan visible while it recalculat
 build. A successful import selects the imported faction and applies its order and profile together.
 If recalculation fails, the planner keeps the current draft and displays an error.
 
+## Templates
+
 Start from template replaces the selected faction's build and opening allocation while retaining its
 active Resource collection settings. It asks before replacing a build with subsequent actions.
 Once confirmed, the template uses the same recalculation and saves the resulting working draft
 when it succeeds. Every template starts with four gold miners and two wood gatherers.
-The Light templates reach 10 Workers before Castle tier 2. The Dark templates reach 10 or 11
-Slaves before Citadel tier 2. These totals include the six starting workers.
+Each faction offers three templates: 9 Workers/Slaves with Swordsman/Goon, 9 on a basic account,
+and 10 with a Sawmill on a basic account. These totals include the six starting workers.
 [Template commands](../src/game/buildOrderTemplates.ts) ·
 [Opening defaults](../src/game/gameProfile.ts)
+
+Template selection keeps your active settings and your separately saved personal profile.
+The military reference timing uses the complete supplied upgraded account in the
+[verification input](../verification/new-economy-templates/military-input.json); the basic and
+Sawmill references use [default settings](../src/game/gameProfile.ts). Selecting a template
+does not load either verification profile, so its timing can differ on your account or map.
+
+The selected orders prioritize T2 start time. Under the verification profiles, T2 starts at
+60.70 seconds for Dark military, 58.26 for Light military, 61.02 for basic in both factions,
+and 75.42 for Sawmill in both factions. The advertised worker total is present at T2 start,
+while Goon/Swordsman or Sawmill finishes later. The original Sawmill sequence was deliberately
+retained for ease of execution despite a 0.14-second earlier alternative under the recorded
+defaults. None of these timing comparisons establishes the best opening for arbitrary settings.
+The [verification evidence](../verification/new-economy-templates/README.md) describes the
+1,880-candidate search, exact profiles and limited scope of its conclusions.
+
+## Personal profiles and working drafts
 
 Personal profiles and working drafts are stored separately per faction in browser local storage
 (`wl-resource-profile-v3-*` and `wl-build-draft-v3-*`). Save profile and Load saved profile appear
