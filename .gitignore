@@ -43,3 +43,6 @@ __pycache__/
 *.pyc
 
 /benchmark-results/
+
+# Local publication helper
+/push-organization.sh
