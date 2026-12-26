@@ -170,3 +170,9 @@ Template-selection integration coverage exercises all six choices through the
 planner: commands, opening, advertised totals, proof-profile T2 timing, retained
 active settings, unchanged saved personal profiles, draft restoration,
 replacement cancellation, faction isolation and recalculation.
+The completed replacement passed `npm run build`, `npm run typecheck`, the
+focused template integration file (35 tests), and the full non-watch Jest suite:
+57 suites, 957 tests and 4 snapshots. Targeted Biome checks and `git diff --check`
+passed. The revised command completed all 1,880 candidates and exact replays.
+Final Standards review: zero findings. Final Spec review: zero findings.
+The implementation is committed locally; pushing and deployment are excluded.
