@@ -57,7 +57,7 @@ entry. Neither personal saved profile nor a valid draft for the other faction is
 
 When v2 browser data would otherwise be used, the preview shows a dismissible warning for the
 affected faction. A v2 draft falls back to an empty build and the default opening split. A v2
-personal profile falls back to the preview settings when no valid v3 profile or draft applies. The
+personal profile falls back to the new-economy settings when no valid v3 profile or draft applies. The
 v2 entries remain available in the old planner. A clean browser starts with defaults.
 
 Reset basic to defaults restores only the main resource and level fields, preserving advanced and
@@ -76,7 +76,7 @@ with a clear error.
 
 ## Compatibility policy
 
-JSON schema version 3 and link encoding version 3 are the preview compatibility baseline. Valid
+JSON schema version 3 and link encoding version 3 are the new-economy compatibility baseline. Valid
 v3 drafts, files, and links retain their explicit starting resources, opening gold miner count,
 and commands. The planner calculates the timeline under the current rules. Imports of earlier
 formats other than v2 show a version error and preserve the active plan. V2 JSON imports and
@@ -641,7 +641,7 @@ Legacy handoff opens [the Luckman planner](https://luckman.github.io/wl-build-or
 using the original v2 data. If it cannot fit the supported share-link limit, the
 legacy homepage opens and the current planner tells you to import the original JSON file there.
 Cancellation and legacy handoff preserve the current draft and profile. Browser-storage migration
-follows the existing per-origin rules. The [organization preview](https://warlegends-planner.github.io/)
+follows the existing per-origin rules. The [organization planner](https://warlegends-planner.github.io/)
 uses its own storage and new-economy defaults on a first ordinary visit. No Luckman drafts or
 personal profiles are copied or cleared. Profiles explicitly embedded in imported builds are retained.
 

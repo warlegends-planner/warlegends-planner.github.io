@@ -2,7 +2,7 @@ name: Deploy GitHub Pages
 
 on:
   push:
-    branches: [feat/new-economy-preview]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.repository == 'warlegends-planner/warlegends-planner.github.io' && github.ref == 'refs/heads/feat/new-economy-preview'
+    if: github.repository == 'warlegends-planner/warlegends-planner.github.io' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

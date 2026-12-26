@@ -4,15 +4,16 @@ Create and share build orders for the Light and Dark factions in War Legends. Th
 your browser, calculating action timings and showing your economy and production on an interactive
 timeline.
 
-[Open the new-economy preview](https://warlegends-planner.github.io/).
-The game release and final rollout are still pending. The
-[existing economy planner](https://luckman.github.io/wl-build-order-planner/) remains available at its
-current address. See the [deployment guide](docs/DEPLOYMENT.md) for preview setup and rollout gates.
+[Open the new-economy planner](https://warlegends-planner.github.io/).
+The organization site publishes from `master` at the same address used during preview.
+The [legacy economy planner](https://luckman.github.io/wl-build-order-planner/) remains available
+at the existing Luckman address. See the [deployment guide](docs/DEPLOYMENT.md) for publication
+restrictions and verification.
 
 ## Features
 
 - Buildings, units, heroes, upgrades, and faction scrolls, with automatic prerequisite insertion.
-  The preview includes the updated Castle and Citadel upgrade times and Gold Rush and Whip effects.
+  Includes the updated Castle and Citadel upgrade times and Gold Rush and Whip effects.
   [Upgrade rules](docs/GAME_MODEL.md#catalog-scheduling-and-construction) · [Scroll effects](docs/GAME_MODEL.md#mana-scrolls-and-fixed-time-events)
 - Gold, wood, food, and mana simulation, including gathering, construction, and production queues.
 - Two workers can gather gold at once, with 70–75 gold per load and a provisional 8.4-second base gather. Only the first opening miner receives the two-second initial travel reduction. [Resource cycles](docs/GAME_MODEL.md#resource-cycles).
