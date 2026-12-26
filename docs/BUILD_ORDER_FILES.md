@@ -21,8 +21,9 @@ Start from template replaces the selected faction's build and opening allocation
 active Resource collection settings. It asks before replacing a build with subsequent actions.
 Once confirmed, the template uses the same recalculation and saves the resulting working draft
 when it succeeds. Every template starts with four gold miners and two wood gatherers.
-Each faction offers three templates: 9 Workers/Slaves with Swordsman/Goon, 9 on a basic account,
-and 10 with a Sawmill on a basic account. These totals include the six starting workers.
+Light offers two templates: 9 Workers with Swordsman and 10 with a Sawmill on a basic account.
+Dark offers three: 9 Slaves with Goon, 9 on a basic account, and 10 with a Sawmill on a basic
+account. These totals include the six starting workers.
 [Template commands](../src/game/buildOrderTemplates.ts) ·
 [Opening defaults](../src/game/gameProfile.ts)
 
@@ -33,7 +34,7 @@ Sawmill references use [default settings](../src/game/gameProfile.ts). Selecting
 does not load either verification profile, so its timing can differ on your account or map.
 
 The selected orders prioritize T2 start time. Under the verification profiles, T2 starts at
-60.70 seconds for Dark military, 58.26 for Light military, 61.02 for basic in both factions,
+60.70 seconds for Dark military, 58.26 for Light military, 61.02 for Dark basic,
 and 75.42 for Sawmill in both factions. The advertised worker total is present at T2 start,
 while Goon/Swordsman or Sawmill finishes later. The original Sawmill sequence was deliberately
 retained for ease of execution despite a 0.14-second earlier alternative under the recorded

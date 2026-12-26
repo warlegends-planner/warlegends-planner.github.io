@@ -14,10 +14,6 @@ export const buildOrderTemplates: Record<FactionId, BuildOrderTemplate[]> = {
             itemIds: ["worker", "barracks", "worker", "farm", "worker", "swordsman", "castle-lvl-2"],
         },
         {
-            name: "9 workers T2 on basic account",
-            itemIds: ["worker", "barracks", "worker", "farm", "worker", "castle-lvl-2"],
-        },
-        {
             name: "10 workers T2 with sawmill on basic account",
             itemIds: ["worker", "worker", "barracks", "worker", "farm", "worker", "sawmill", "castle-lvl-2"],
         },

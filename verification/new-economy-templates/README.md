@@ -1,7 +1,9 @@
 # New economy T2 opening verification
 
-The templates retain all six original baseline sequences and four-gold/two-wood
-openings, following the owner's recorded decisions. T2 start is the primary
+The verification records all six original baseline sequences and four-gold/two-wood
+openings, following the owner's recorded decisions. The Light nine-worker basic-account
+template was subsequently removed at the owner's request; its historical comparison
+remains here. The five remaining templates retain their original sequences. T2 start is the primary
 comparison variable. Goon/Swordsman and Sawmill may finish after T2 starts;
 the advertised 9/9/10 worker total must already be present.
 
@@ -164,9 +166,10 @@ In local queue decision `new-economy-templates/03`, the owner prioritized T2 sta
 and allowed those named actions to finish later. The search was rerun under that
 rule. In decision `new-economy-templates/04`, the owner retained the original
 Sawmill baseline despite the newly found 0.14-second earlier alternative.
-All six templates therefore use the originally supplied orders and opening.
+At that point, all six templates used the originally supplied orders and opening.
+The owner subsequently removed only the Light nine-worker basic-account template.
 
-Template-selection integration coverage exercises all six choices through the
+Template-selection integration coverage now exercises the five remaining choices through the
 planner: commands, opening, advertised totals, proof-profile T2 timing, retained
 active settings, unchanged saved personal profiles, draft restoration,
 replacement cancellation, faction isolation and recalculation.

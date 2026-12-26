@@ -57,7 +57,7 @@ test("success notices stay for five seconds after the latest operation and suppo
         render(<App />)
         const loadTemplate = () => {
             fireEvent.click(screen.getByText("Share / Import"))
-            fireEvent.click(screen.getByRole("button", { name: "9 workers T2 on basic account", exact: true }))
+            fireEvent.click(screen.getByRole("button", { name: "9 workers T2 with swordsman", exact: true }))
         }
         loadTemplate()
         expect(screen.getByRole("status").classList.contains("file-notice-success")).toBe(true)
@@ -90,7 +90,6 @@ test("shared-link error popups also disappear after five seconds", () => {
 })
 
 test.each([
-    ["light", "9 workers T2 on basic account", 9, ["worker", "barracks", "worker", "farm", "worker", "castle-lvl-2"]],
     ["light", "9 workers T2 with swordsman", 9, ["worker", "barracks", "worker", "farm", "worker", "swordsman", "castle-lvl-2"]],
     ["light", "10 workers T2 with sawmill on basic account", 10, ["worker", "worker", "barracks", "worker", "farm", "worker", "sawmill", "castle-lvl-2"]],
     ["dark", "9 slaves T2 on basic account", 9, ["slave", "barracks", "slave", "pigsty", "slave", "citadel-lvl-2"]],
@@ -190,9 +189,9 @@ test("template suggestions follow the selected faction and leave the other facti
     fireEvent.click(screen.getByRole("button", { name: "Light", exact: true }))
     fireEvent.click(screen.getByText("Share / Import"))
     expect(within(screen.getByRole("region", { name: "Start from template" })).getAllByRole("button").map(button => button.textContent)).toEqual([
-        "9 workers T2 with swordsman", "9 workers T2 on basic account", "10 workers T2 with sawmill on basic account",
+        "9 workers T2 with swordsman", "10 workers T2 with sawmill on basic account",
     ])
-    fireEvent.click(screen.getByRole("button", { name: "9 workers T2 on basic account", exact: true }))
+    fireEvent.click(screen.getByRole("button", { name: "9 workers T2 with swordsman", exact: true }))
     expect(window.localStorage.getItem(draftStorageKey("dark"))).toBe(darkDraft)
     fireEvent.click(screen.getByRole("button", { name: "Dark", exact: true }))
     expect(screen.getByRole("button", { name: "Remove Slave" })).toBeTruthy()
