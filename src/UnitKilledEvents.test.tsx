@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import App from "./App"
+import { draftStorageKey } from "./game/draftStorage"
 
 beforeEach(() => window.localStorage.clear())
 afterEach(() => window.localStorage.clear())
@@ -14,7 +15,7 @@ test("Unit is killed saves an unrecruited unit as blocked and can edit it to a v
 
     const row = screen.getByRole("button", { name: "Remove Unit is killed" }).closest("li")!
     expect(row.textContent).toContain("requires a living Swordsman")
-    expect(container.querySelector(".resource-summary")?.textContent).toContain("Food 10 / 20")
+    expect(container.querySelector(".resource-summary")?.textContent).toContain("Food 12 / 20")
 
     fireEvent.click(within(row).getByRole("button", { name: /Change Unit is killed timestamp/ }))
     dialog = within(screen.getByRole("dialog"))
@@ -24,7 +25,7 @@ test("Unit is killed saves an unrecruited unit as blocked and can edit it to a v
     const savedRow = screen.getByRole("button", { name: "Remove Unit is killed" }).closest("li")!
     expect(savedRow.textContent).toContain("Command 0:01")
     expect(savedRow.textContent).not.toContain("requires a living Swordsman")
-    expect(container.querySelector(".resource-summary")?.textContent).toContain("Food 8 / 20")
+    expect(container.querySelector(".resource-summary")?.textContent).toContain("Food 10 / 20")
 })
 
 test("Unit is killed offers faction choices, validates command time, releases food and persists", () => {
@@ -44,8 +45,8 @@ test("Unit is killed offers faction choices, validates command time, releases fo
     expect(screen.queryByRole("button", { name: "Remove Unit is killed" })).toBeNull()
     fireEvent.change(dialog.getByLabelText("Command time (mm:ss)"), { target: { value: "0000" } })
     fireEvent.click(dialog.getByRole("button", { name: "Add event" }))
-    expect(view.container.querySelector(".resource-summary")?.textContent).toContain("Food 8 / 20")
-    expect(view.container.querySelector(".resource-summary")?.textContent).toContain("Total workers 4")
+    expect(view.container.querySelector(".resource-summary")?.textContent).toContain("Food 10 / 20")
+    expect(view.container.querySelector(".resource-summary")?.textContent).toContain("Total workers 5")
     expect(view.container.querySelector(".resource-summary")?.textContent).toContain("Gathering wood 0")
     expect(view.container.querySelector(".order li")?.textContent).toContain("Worker")
     fireEvent.click(screen.getByRole("button", { name: "Change Unit is killed timestamp, action 1" }))
@@ -53,7 +54,7 @@ test("Unit is killed offers faction choices, validates command time, releases fo
     fireEvent.change(dialog.getByLabelText("Command time (mm:ss)"), { target: { value: "0020.5" } })
     expect((dialog.getByLabelText("Command time (mm:ss)") as HTMLInputElement).value).toBe("00:20")
     fireEvent.click(dialog.getByRole("button", { name: "Save event" }))
-    expect(JSON.parse(window.localStorage.getItem("wl-build-draft-v2-light")!).buildOrder[1]).toEqual({ type: "unit-is-killed", unitId: "worker", commandTime: 20, workerGroup: "gathering" })
+    expect(JSON.parse(window.localStorage.getItem(draftStorageKey("light"))!).buildOrder[1]).toEqual({ type: "unit-is-killed", unitId: "worker", commandTime: 20, workerGroup: "gathering" })
     view.unmount()
     render(<App />)
     expect(screen.getByRole("button", { name: "Remove Unit is killed" })).toBeTruthy()

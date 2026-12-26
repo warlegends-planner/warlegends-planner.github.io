@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 
 import App from "./App"
+import { draftStorageKey } from "./game/draftStorage"
 
 
 
@@ -30,9 +31,9 @@ test("resource dialog defaults reset, allows any valid timestamp, edits amounts 
 
     fireEvent.click(dialog.getByRole("button", { name: "Resources collected" }))
 
-    expect(view.container.querySelector(".resource-summary")?.textContent).toContain("Gold 450")
+    expect(view.container.querySelector(".resource-summary")?.textContent).toContain("Gold 700")
 
-    expect(view.container.querySelector(".resource-summary")?.textContent).toContain("Wood 350")
+    expect(view.container.querySelector(".resource-summary")?.textContent).toContain("Wood 600")
 
     fireEvent.click(screen.getByRole("button", { name: "Change Resources collected timestamp, action 1" }))
 
@@ -54,7 +55,7 @@ test("resource dialog defaults reset, allows any valid timestamp, edits amounts 
 
     fireEvent.click(dialog.getByRole("button", { name: "Cancel" }))
 
-    expect(JSON.parse(window.localStorage.getItem("wl-build-draft-v2-light")!).buildOrder[1]).toMatchObject({
+    expect(JSON.parse(window.localStorage.getItem(draftStorageKey("light"))!).buildOrder[1]).toMatchObject({
 
         type: "resources-collected", commandTime: 20, gold: 700, wood: 300 })
 

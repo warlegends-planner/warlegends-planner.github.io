@@ -59,11 +59,11 @@ test("excess miners deliver before switching, including miners still outbound or
     const result = simulateBuildOrder([event], economy, 2, 200, economy.foodPerFarm, "Castle", 40)
     const allocation = (time: number) => workerAllocationAt(economy, result.plan, time)
     expect(allocation(6)).toMatchObject({ gold: 3, wood: 0 })
-    expect(allocation(7)).toMatchObject({ gold: 2, wood: 1 })
+    expect(allocation(7)).toMatchObject({ gold: 1, wood: 2 })
     expect(allocation(10)).toMatchObject({ gold: 1, wood: 2 })
-    expect(result.deliveries.slice(0, 3)).toEqual([7, 10, 13].map((time, worker) => ({ time, worker, gold: economy.goldPerTrip, wood: 0 })))
-    for (const [worker, time] of [[0, 18], [1, 21]]) {
-        expect(result.deliveries.find(delivery => delivery.worker === worker && delivery.wood > 0)?.time).toBe(time)
+    expect(result.deliveries.slice(0, 3)).toEqual([7, 7, 10].map((time, worker) => ({ time, worker, gold: economy.goldPerTrip, wood: 0 })))
+    for (const worker of [0, 1]) {
+        expect(result.deliveries.find(delivery => delivery.worker === worker && delivery.wood > 0)?.time).toBe(18)
         expect(result.deliveries.filter(delivery => delivery.worker === worker && delivery.gold > 0)).toHaveLength(1)
     }
     expect(result.deliveries.filter(delivery => delivery.worker === 2 && delivery.gold > 0).length).toBeGreaterThan(1)
@@ -71,7 +71,7 @@ test("excess miners deliver before switching, including miners still outbound or
 
 test("an explicit limit reconciles the opening assignment even when the profile limit was the same", () => {
     const economy = { ...settings, workerCount: 4, goldWorkers: 4, woodWorkers: 0,
-        goldTravelTime: 2, goldGatherTime: 3, initialGoldTravelReduction: 0 }
+        goldTravelTime: 2, goldGatherTime: 6, initialGoldTravelReduction: 0 }
     const event = createGoldMinerLimit({ type: "limit-gold-miners", commandTime: 0, limit: 3 })
     const result = simulateBuildOrder([event], economy, 2, 200, economy.foodPerFarm, "Castle", 40)
     expect(workerAllocationAt(economy, result.plan, 0)).toMatchObject({ gold: 4, wood: 0 })
@@ -79,13 +79,13 @@ test("an explicit limit reconciles the opening assignment even when the profile 
 })
 
 test("a replacement limit takes effect before deciding whether a miner who deposits at that time must switch", () => {
-    const economy = { ...settings, workerCount: 3, goldWorkers: 3, woodWorkers: 0,
+    const economy = { ...settings, workerCount: 4, goldWorkers: 4, woodWorkers: 0,
         goldTravelTime: 2.5, goldGatherTime: 3.11, initialGoldTravelReduction: 0, orderDelay: 1 }
     const limit = (time: number, count: number) => createGoldMinerLimit({ type: "limit-gold-miners", commandTime: time, limit: count, reassign: false })
     const result = simulateBuildOrder([limit(1, 1), limit(11.22, 3)], economy, 2, 200, economy.foodPerFarm, "Castle", 40)
-    expect(result.deliveries.find(({ worker, gold }) => worker === 1 && gold > 0)?.time).toBeCloseTo(11.22)
-    expect(workerAllocationAt(economy, result.plan, 11.22)).toMatchObject({ gold: 2, wood: 1 })
-    expect(result.deliveries.some(({ worker, wood }) => worker === 1 && wood > 0)).toBe(false)
+    expect(result.deliveries.find(({ worker, gold }) => worker === 2 && gold > 0)?.time).toBeCloseTo(11.22)
+    expect(workerAllocationAt(economy, result.plan, 11.22)).toMatchObject({ gold: 2, wood: 2 })
+    expect(result.deliveries.some(({ worker, wood }) => worker === 2 && wood > 0)).toBe(false)
 })
 
 test("a resource-only command leaves both projections on the same side of a fractional deposit", () => {
@@ -150,7 +150,7 @@ test("reactivation resumes retained wood without an extra journey and Whip prese
     const cast = createScrollAction({ type: "use-scroll", scrollId: "whip", commandTime: 11 }, "dark")
     const result = run([idle(0), active(10, 10), cast])
     // The cast starts at 12, after two normal-speed seconds of the reactivation journey.
-    expect(result.deliveries[0].time).toBeCloseTo(12 + 8 / 1.15 + 10 + 4 / 1.15)
+    expect(result.deliveries[0].time).toBeCloseTo(12 + 8 / 1.3 + 10 + 4 / 1.3)
 })
 
 test("delayed initial gatherers are counted once and can be made idle before activation", () => {
@@ -171,14 +171,6 @@ test("a future hero death can release the level-one Altar tier for a different h
     const killed = createUnitKilledAction({ type: "unit-is-killed", unitId: miriel.id, commandTime: deathTime }, "light")
     const result = run([...prefix, gilbert, killed])
     expect(result.plan.find(action => action.item === gilbert)).toMatchObject({ blocked: false, commandTime: deathTime })
-})
-
-test("idle selection excludes in-mine workers and gold reactivation discards interrupted cargo", () => {
-    const economy = { ...settings, goldWorkers: 1, woodWorkers: 0, goldTravelTime: 4, goldGatherTime: 3, initialGoldTravelReduction: 0 }
-    const run = (items: PlannerItem[]) => simulateBuildOrder(items, economy, 2, 200, economy.foodPerFarm, "Castle", 40)
-    expect(run([idle(5)]).plan[0]).toMatchObject({ blocked: true, commandTime: 5 })
-    const result = run([idle(8), active(10)])
-    expect(result.deliveries[0]).toMatchObject({ time: 17, gold: economy.goldPerTrip })
 })
 
 test("reactivation retains a completed wood load instead of gathering another", () => {

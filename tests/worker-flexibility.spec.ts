@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import { selectFaction } from "./selectFaction"
 import { FILE_VERSION, GAME_RULES_VERSION } from "../src/game/buildOrderFile"
+import { draftStorageKey } from "../src/game/draftStorage"
 import { factions } from "../src/game/gameData"
 import { initialGameProfile } from "../src/game/gameProfile"
 
@@ -238,7 +239,7 @@ test("chained returns stop at reassignment and idle builders omit return phases"
             { itemId: "barracks", construction: { outwardDuration: 0, returnDuration: 3 } },
             { type: "resources-collected", commandTime: 35, gold: 10000, wood: 10000 }],
     }
-    await page.addInitScript(document => window.localStorage.setItem("wl-build-draft-v2-light", JSON.stringify(document)), document)
+    await page.addInitScript(({ key, draft }) => window.localStorage.setItem(key, JSON.stringify(draft)), { key: draftStorageKey("light"), draft: document })
     await page.goto("http://localhost:2987")
     const events = page.locator(".construction-event")
     await expect(events).toHaveCount(2)

@@ -29,7 +29,10 @@ test("Useful links has the agreed content and external destinations on direct en
     }
     expect(screen.queryByRole("group")).toBeNull()
     expect(screen.getByText("Share / Import").closest("details")?.hidden).toBe(true)
-    expect(screen.getByRole("link", { name: "GitHub Issues" })).toBeTruthy()
+    const issues = screen.getByRole("link", { name: "GitHub Issues" })
+    expect(issues.getAttribute("href")).toBe("https://github.com/warlegends-planner/warlegends-planner.github.io/issues")
+    expect(issues.getAttribute("target")).toBe("_blank")
+    expect(issues.getAttribute("rel")).toBe("noopener noreferrer")
 })
 
 test("navigation retains both factions' builds, opening allocations and profiles", () => {

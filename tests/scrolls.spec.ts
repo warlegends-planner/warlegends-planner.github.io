@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 import { parseBuildOrder } from "../src/game/buildOrderFile"
+import { draftStorageKey } from "../src/game/draftStorage"
 
 test("Gold Rush dialog supports automatic and fixed timing on desktop and mobile", async ({ page }) => {
     for (const width of [1280, 390]) {
@@ -47,7 +48,7 @@ test("Gold Rush dialog supports automatic and fixed timing on desktop and mobile
         await editor.getByRole("button", { name: "Save timestamp" }).click()
         await expect(editor).toHaveCount(0)
         await expect(page.locator(".order li")).toHaveCount(2)
-        const saved = await page.evaluate(() => localStorage.getItem("wl-build-draft-v2-light")!)
+        const saved = await page.evaluate(key => localStorage.getItem(key)!, draftStorageKey("light"))
         const draft = parseBuildOrder(saved)
         expect(draft.faction).toBe("light")
         expect(draft.opening).toEqual({ type: "allocate-workers", goldWorkers: 4 })

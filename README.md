@@ -4,12 +4,19 @@ Create and share build orders for the Light and Dark factions in War Legends. Th
 your browser, calculating action timings and showing your economy and production on an interactive
 timeline.
 
-[Open the live planner](https://luckman.github.io/wl-build-order-planner/).
+[Open the new-economy planner](https://warlegends-planner.github.io/).
+The organization site publishes from `master` at the same address used during preview.
+The [legacy economy planner](https://luckman.github.io/wl-build-order-planner/) remains available
+at the existing Luckman address. See the [deployment guide](docs/DEPLOYMENT.md) for publication
+restrictions and verification.
 
 ## Features
 
 - Buildings, units, heroes, upgrades, and faction scrolls, with automatic prerequisite insertion.
+  Includes the updated Castle and Citadel upgrade times and Gold Rush and Whip effects.
+  [Upgrade rules](docs/GAME_MODEL.md#catalog-scheduling-and-construction) · [Scroll effects](docs/GAME_MODEL.md#mana-scrolls-and-fixed-time-events)
 - Gold, wood, food, and mana simulation, including gathering, construction, and production queues.
+- Two workers can gather gold at once, with 70–75 gold per load and a provisional 8.4-second base gather. Only the first opening miner receives the two-second initial travel reduction. [Resource cycles](docs/GAME_MODEL.md#resource-cycles).
 - Timed events for resources, mana, unit losses, and worker commands. Send a wood gatherer back immediately or wait for a target amount.
 - Editable account and map settings
 - Reorderable build orders, starter templates, and warnings for blocked actions.
@@ -22,8 +29,9 @@ If the switch takes more than 100 ms, the planner shows a spinner while loading 
 
 ### Build order
 
-- Use **Initial worker allocation** (Light) or **Initial slave allocation** (Dark) to split your starting
-  workers between gold and wood.
+- Fresh builds start with 400 gold, 300 wood, and six workers. Use **Initial worker allocation**
+  (Light) or **Initial slave allocation** (Dark) to assign 1–5 workers to gold. The default is four
+  on gold and two on wood. [Opening rules](docs/GAME_MODEL.md#factions-and-initial-state)
 - From **Worker events** (Light) or **Slave events** (Dark), choose **Limit gold miners** to control gold
   assignments from a chosen time. Gatherers can switch after delivering a load, and empty-handed
   builders can switch when construction finishes.
@@ -45,7 +53,7 @@ prerequisites automatically. Right-click a building or upgrade level to configur
 See the [construction guide](docs/CONSTRUCTION.md) for timing and worker options.
 Open **Control point events** to record gaining or losing a mana well. Open **Worker events** (Light) or
 **Slave events** (Dark) to move workers between gold and wood, idle or activate them, or limit the
-number of gold miners.
+number of gold miners. Miners can go idle or build during a gather and resume their load afterward.
 
 ### Timeline
 
@@ -54,10 +62,22 @@ number of gold miners.
 
 ### Share / Import
 
-- Load a starter template to try an opening with your current **Resource collection** settings.
+- Load a starter template to try a tier-2 opening with 10 or 11 workers and your current
+  **Resource collection** settings. Every template opens with four gold miners and two wood
+  gatherers.
 - Use **Copy link** to share your build and its settings.
 - Expand **JSON files** to import a build or export a backup. See the
   [file-format guide](docs/BUILD_ORDER_FILES.md) for details.
+
+The new economy preview uses v3 JSON files, share links, and browser saves. Existing v3 plans
+keep their saved resource values, gold miner count, and commands and recalculate with the current
+rules. Valid v2 JSON imports and shared links offer **Convert to new economy**, **Open in old economy planner**,
+or **Cancel**. Conversion adjusts the starting economy and may need manual timing corrections.
+Other unsupported versions produce a version error. If the preview would otherwise restore
+an older browser save, it starts with the corresponding preview defaults and shows a warning.
+Existing v2 saves are available in the old planner.
+The preview has its own browser storage: a first ordinary visit uses new-economy defaults.
+Personal profiles and drafts at the Luckman origin stay there; no browser data is copied or cleared.
 
 Plans support up to **100 actions** after the opening allocation and a **30-minute** simulation.
 Timings are estimates you can check in-game. See the [game model](docs/GAME_MODEL.md).
@@ -109,7 +129,8 @@ Benchmark results are saved in `benchmark-results/`. See the
 
 ## Contributing
 
-Bug reports and confirmed War Legends data are welcome through the repository's GitHub Issues. For a
+Bug reports and confirmed War Legends data are welcome through the
+[organization repository's GitHub Issues](https://github.com/warlegends-planner/warlegends-planner.github.io/issues). For a
 timing problem, include the faction, a shared build link or exported JSON, the expected result, and
 what happened in-game. Include your browser and reproduction steps for interface issues.
 

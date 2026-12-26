@@ -1,5 +1,6 @@
 import { formatDuration } from "../durationTime"
 import type { PlannerItem } from "./gameData"
+import { GOLD_MINE_CAPACITY } from "./gatheringRules"
 import { validateCommandTime } from "./plannerLimits"
 
 export const GOLD_MINER_LIMIT_NAME = "Limit gold miners"
@@ -58,7 +59,9 @@ export function goldMinerLimitCollision(items: PlannerItem[]): string | null {
 }
 
 export function profileGoldMinerLimit({ goldTravelTime, goldGatherTime }: { goldTravelTime: number; goldGatherTime: number }) {
-    return Math.max(1, Math.ceil((2 * goldTravelTime + goldGatherTime) / Math.max(0.001, goldGatherTime)))
+    const effectiveGatherTime = Math.max(0.001, goldGatherTime)
+    const roundTripTime = 2 * goldTravelTime + effectiveGatherTime
+    return Math.round(GOLD_MINE_CAPACITY * roundTripTime / effectiveGatherTime)
 }
 
 export function goldMinerLimitBefore(events: GoldMinerLimitAction[], profileLimit: number, time: number) {

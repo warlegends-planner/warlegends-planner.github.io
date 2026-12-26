@@ -186,7 +186,7 @@ test("shared imports replace their faction draft and preserve the other draft", 
 })
 
 test("resource-blocked orders are highlighted in both panels and clear when resources are available", () => {
-    window.localStorage.setItem(draftStorageKey("light"), serializeBuildOrder("light", initialGameProfile, [], false, { type: "allocate-workers", goldWorkers: 5 }))
+    window.localStorage.setItem(draftStorageKey("light"), serializeBuildOrder("light", initialGameProfile, [], false, { type: "allocate-workers", goldWorkers: 6 }))
     const { container } = render(<App />)
     fireEvent.change(screen.getByLabelText("Starting wood"), { target: { value: "0" } })
     fireEvent.click(within(container.querySelector(".action-panel") as HTMLElement).getByRole("button", { name: /^Barracks \d/ }))
@@ -208,8 +208,8 @@ test("resource-blocked orders are highlighted in both panels and clear when reso
 test("a newly blocked Worker shows its food shortage in the notification and both panels", () => {
     const { container } = render(<App />)
     const actions = within(container.querySelector(".action-panel") as HTMLElement)
-    for (let i = 0; i < 6; i++) fireEvent.click(actions.getByRole("button", { name: /^Worker \d/ }))
-    const row = screen.getAllByRole("button", { name: "Remove Worker" })[5].closest("li")!
+    for (let i = 0; i < 5; i++) fireEvent.click(actions.getByRole("button", { name: /^Worker \d/ }))
+    const row = screen.getAllByRole("button", { name: "Remove Worker" })[4].closest("li")!
     const reason = "Insufficient supply: requires 2, available 0 (20/20 used)"
     expect(within(row).getByText(reason)).toBeTruthy()
     expect(within(screen.getByRole("region", { name: "Blocked actions" })).getByText(reason)).toBeTruthy()
@@ -219,19 +219,19 @@ test("a newly blocked Worker shows its food shortage in the notification and bot
     expect(screen.queryByRole("region", { name: "Blocked actions" })).toBeNull()
 })
 
-test("main worker slider selects one to four gold miners and retains it within its faction and advanced changes", () => {
+test("main worker slider selects one to five gold miners and retains it within its faction and advanced changes", () => {
     const { container } = render(<App />)
     const slider = screen.getByRole("slider", { name: "Initial gold miners" }) as HTMLInputElement
     expect(slider.min).toBe("1")
-    expect(slider.max).toBe("4")
+    expect(slider.max).toBe("5")
     expect(slider.step).toBe("1")
     expect(slider.closest("#advanced-profile")).toBeNull()
-    for (let gold = 1; gold <= 4; gold++) {
+    for (let gold = 1; gold <= 5; gold++) {
         fireEvent.change(slider, { target: { value: String(gold) } })
         expect(slider.value).toBe(String(gold))
-        expect(slider.getAttribute("aria-valuetext")).toBe(`${gold} gold miners, ${5 - gold} wood gatherers`)
-        expect(screen.getByText(`Initial gold miners: ${gold} · Initial wood gatherers: ${5 - gold}`)).toBeTruthy()
-        expect(container.querySelector(".resource-legend")!.textContent).toContain("10 / 20")
+        expect(slider.getAttribute("aria-valuetext")).toBe(`${gold} gold miners, ${6 - gold} wood gatherers`)
+        expect(screen.getByText(`Initial gold miners: ${gold} · Initial wood gatherers: ${6 - gold}`)).toBeTruthy()
+        expect(container.querySelector(".resource-legend")!.textContent).toContain("12 / 20")
     }
     fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
     expect(screen.queryByRole("spinbutton", { name: "Initial gold miners" })).toBeNull()
@@ -240,8 +240,8 @@ test("main worker slider selects one to four gold miners and retains it within i
     fireEvent.click(screen.getByRole("button", { name: "Dark" }))
     expect(slider.value).toBe("4")
     fireEvent.click(screen.getByRole("button", { name: "Light" }))
-    expect(slider.value).toBe("4")
-    expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 1")).toBeTruthy()
+    expect(slider.value).toBe("5")
+    expect(screen.getByText("Initial gold miners: 5 · Initial wood gatherers: 1")).toBeTruthy()
 })
 
 test("action cards expose hover costs and group upgrades in dropdown cards", () => {
@@ -267,7 +267,7 @@ test("action cards expose hover costs and group upgrades in dropdown cards", () 
     expect(within(worker).getByText("150/0/2")).toBeTruthy()
     expect(within(castle).queryByText("60s")).toBeNull()
     expect(within(worker).queryByText("17.82s")).toBeNull()
-    expect(within(upgrade).queryByText("45s")).toBeNull()
+    expect(within(upgrade).queryByText("65s")).toBeNull()
     expect(castle.title).toBe("Castle\nGold: 500\nWood: 500\nTime: 60s")
     expect(worker.title).toContain("Food: 2")
     expect(worker.title).toContain("Time: 17.82s")
@@ -315,7 +315,7 @@ test("timeline shows a 120-second window and extends 30 seconds past the last re
     fireEvent.change(screen.getByLabelText("Starting gold"), { target: { value: "100000" } })
     fireEvent.change(screen.getByLabelText("Starting wood"), { target: { value: "100000" } })
     chooseUpgrade("Castle lvl 2")
-    expect(canvas.style.width).toBe("100%")
+    expect(parseFloat(canvas.style.width)).toBeCloseTo(136 / 120 * 100)
     chooseUpgrade("Castle lvl 3")
     const finishes = Array.from(container.querySelectorAll(".queue-track .construction-phase"))
         .map(phase => phase.getAttribute("aria-label")!.match(/ to (\d+):(\d+(?:\.\d+)?)$/)!)
@@ -342,11 +342,11 @@ test("player levels default to one and edits stay within integer levels 1–24",
     for (const label of ["Gold per trip", "Wood per trip", "Food per Farm"]) {
         expect(screen.queryByLabelText(label)).toBeNull()
     }
-    expect(screen.getByText(/Gold per trip: 50 · Wood per trip: 50 · Food per Farm: 20/)).toBeTruthy()
+    expect(screen.getByText(/Gold per trip: 70 · Wood per trip: 50 · Food per Farm: 20/)).toBeTruthy()
     fireEvent.change(screen.getByLabelText("Castle level"), { target: { value: "21" } })
     fireEvent.change(screen.getByLabelText("Sawmill level"), { target: { value: "9" } })
     fireEvent.change(screen.getByLabelText("Farm level"), { target: { value: "5" } })
-    expect(screen.getByText(/Gold per trip: 55 · Wood per trip: 52 · Food per Farm: 21/)).toBeTruthy()
+    expect(screen.getByText(/Gold per trip: 75 · Wood per trip: 52 · Food per Farm: 21/)).toBeTruthy()
     expect(screen.getByRole("button", { name: /Worker.*16.92s/ })).toBeTruthy()
     fireEvent.change(screen.getByLabelText("Worker level"), { target: { value: "21" } })
     expect(screen.getByRole("button", { name: /Barracks.*28.5s/ })).toBeTruthy()
@@ -356,7 +356,7 @@ test("player levels default to one and edits stay within integer levels 1–24",
     expect(screen.getByLabelText("Workshop level")).toBeTruthy()
     expect(screen.getByLabelText("Dark Gate level")).toBeTruthy()
     expect((screen.getByLabelText("Slave level") as HTMLInputElement).value).toBe("1")
-    expect(screen.getByText(/Gold per trip: 50 · Wood per trip: 50 · Food per Pigsty: 20/)).toBeTruthy()
+    expect(screen.getByText(/Gold per trip: 70 · Wood per trip: 50 · Food per Pigsty: 20/)).toBeTruthy()
     expect(screen.queryByLabelText("Castle level")).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Light" }))
     expect((screen.getByLabelText("Castle level") as HTMLInputElement).value).toBe("21")
@@ -369,9 +369,9 @@ test("resource collection follows the timeline and advanced settings retain edit
     expect(panels[1].classList.contains("timeline")).toBe(true)
     expect(panels[2].classList.contains("economy")).toBe(true)
     expect(container.querySelector(".workspace > .action-panel")).toBeNull()
-    expect((screen.getByLabelText("Starting wood") as HTMLInputElement).value).toBe("50")
+    expect((screen.getByLabelText("Starting wood") as HTMLInputElement).value).toBe("300")
     expect(screen.getByRole("slider", { name: "Initial gold miners" })).toBeTruthy()
-    expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 1")).toBeTruthy()
+    expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 2")).toBeTruthy()
     fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
     fireEvent.change(screen.getByLabelText("Initial gold miners"), { target: { value: "3" } })
     expect(screen.getByLabelText("Order delay (seconds)")).toBeTruthy()
@@ -379,7 +379,7 @@ test("resource collection follows the timeline and advanced settings retain edit
     expect(screen.queryByLabelText("Initial gold travel reduction (seconds)")).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Hide advanced" }))
     expect(screen.getByRole("slider", { name: "Initial gold miners" })).toBeTruthy()
-    expect(screen.getByText("Initial gold miners: 3 · Initial wood gatherers: 2")).toBeTruthy()
+    expect(screen.getByText("Initial gold miners: 3 · Initial wood gatherers: 3")).toBeTruthy()
     expect(screen.getByLabelText("Starting gold")).toBeTruthy()
     fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
     expect((screen.getByLabelText("Initial gold miners") as HTMLInputElement).value).toBe("3")
@@ -392,11 +392,11 @@ test("Miriel appears in the heroes row, consumes food, and removing her releases
     const hero = within(screen.getByRole("region", { name: "heroes" })).getByRole("button", { name: /Miriel/ })
     fireEvent.click(hero)
     const summary = container.querySelector(".resource-summary") as HTMLElement
-    expect(within(summary).getByText("20 / 40")).toBeTruthy()
+    expect(within(summary).getByText("22 / 40")).toBeTruthy()
     expect(Array.from(container.querySelectorAll(".queue-label")).some(label => label.textContent === "Altar of Heroes")).toBe(true)
     expect(container.querySelector(".event.hero")).toBeTruthy()
     const heroRow = screen.getByRole("button", { name: "Remove Miriel" }).closest("li")!
-    expect(within(heroRow).getByText("2:19.0 - 3:03.6")).toBeTruthy()
+    expect(within(heroRow).getByText("2:39.0 - 3:23.6")).toBeTruthy()
     fireEvent.click(hero)
     expect(screen.getByRole("alert").textContent).toContain("Miriel limit reached")
     fireEvent.click(screen.getByRole("button", { name: "Remove Miriel" }))
@@ -481,6 +481,7 @@ test.each([
     if (faction === "Dark") {
         fireEvent.click(screen.getByRole("button", { name: "Dark" }))
     }
+    fireEvent.change(screen.getByLabelText("Starting gold"), { target: { value: "300" } })
     const action = container.querySelector(".action-panel") as HTMLElement
     const addWorker = within(action).getByRole("button", { name: new RegExp(`^${worker} \\d`) })
     fireEvent.click(addWorker)
@@ -524,25 +525,25 @@ test("initial allocations derive food, and hovering reads exact delivery boundar
     const { container } = render(<App />)
     fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
     expect((screen.getByLabelText("Initial gold miners") as HTMLInputElement).value).toBe("4")
-    expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 1")).toBeTruthy()
+    expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 2")).toBeTruthy()
     expect(screen.queryByLabelText("Workers available")).toBeNull()
     expect(screen.queryByLabelText("Initial food used")).toBeNull()
     const chart = container.querySelector(".resource-chart") as HTMLElement
     jest.spyOn(chart, "getBoundingClientRect").mockReturnValue({ left: 0, width: 1200 } as DOMRect)
-    fireEvent.mouseMove(chart, { clientX: 105 })
-    expect(within(screen.getByRole("tooltip")).getByText("0:10.5")).toBeTruthy()
-    expect(within(screen.getByRole("tooltip")).getByText("Gold: 150")).toBeTruthy()
-    expect(within(screen.getByRole("tooltip")).getByText("Wood: 50")).toBeTruthy()
-    expect(within(screen.getByRole("tooltip")).getByText("Food: 10/20")).toBeTruthy()
-    fireEvent.mouseMove(chart, { clientX: 106 })
-    expect(within(screen.getByRole("tooltip")).getByText("0:10.6")).toBeTruthy()
-    expect(within(screen.getByRole("tooltip")).getByText("Gold: 200")).toBeTruthy()
+    fireEvent.mouseMove(chart, { clientX: 146 })
+    expect(within(screen.getByRole("tooltip")).getByText("0:14.6")).toBeTruthy()
+    expect(within(screen.getByRole("tooltip")).getByText("Gold: 400")).toBeTruthy()
+    expect(within(screen.getByRole("tooltip")).getByText("Wood: 300")).toBeTruthy()
+    expect(within(screen.getByRole("tooltip")).getByText("Food: 12/20")).toBeTruthy()
+    fireEvent.mouseMove(chart, { clientX: 147 })
+    expect(within(screen.getByRole("tooltip")).getByText("0:14.7")).toBeTruthy()
+    expect(within(screen.getByRole("tooltip")).getByText("Gold: 470")).toBeTruthy()
     expect(container.querySelectorAll(".hover-line").length).toBe(2)
     fireEvent.mouseLeave(chart)
     expect(screen.queryByRole("tooltip")).toBeNull()
     fireEvent.change(screen.getByLabelText("Initial gold miners"), { target: { value: "3" } })
     fireEvent.mouseMove(chart, { clientX: 0 })
-    expect(within(screen.getByRole("tooltip")).getByText("Food: 10/20")).toBeTruthy()
+    expect(within(screen.getByRole("tooltip")).getByText("Food: 12/20")).toBeTruthy()
 })
 
 test("latest-command markers stay inside graphs during hover while amounts follow the cursor", () => {
@@ -617,9 +618,9 @@ test("standard town hall upgrades show the same compact timing in both panels", 
     chooseUpgrade("Castle lvl 2")
 
     expect(container.querySelector(".event.upgrade")?.getAttribute("title")).toBe(
-        "Command 0:35 · Start 0:38 · Finish 1:23",
+        "Command 0:35 · Start 0:38 · Finish 1:43",
     )
     const upgradeRow = screen.getByRole("button", { name: "Remove Castle lvl 2" }).closest("li")!
-    expect(within(upgradeRow).getByText("0:35.0 - 1:23.0")).toBeTruthy()
+    expect(within(upgradeRow).getByText("0:35.0 - 1:43.0")).toBeTruthy()
     expect(upgradeRow.title).toBe(container.querySelector(".event.upgrade")?.getAttribute("title"))
 })

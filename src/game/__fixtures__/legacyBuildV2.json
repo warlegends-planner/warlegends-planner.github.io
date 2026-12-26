@@ -1,0 +1,65 @@
+{
+    "revision": "6c68233",
+    "document": {
+        "format": "wl-build-order",
+        "version": 2,
+        "gameRulesVersion": "2026-11-21.4",
+        "faction": "dark",
+        "gameProfile": {
+            "basic": {
+                "goldGatherTime": 3.1,
+                "woodGatherTime": 12.1,
+                "initialGoldTravelReduction": 1,
+                "timeBetweenScrolls": 10
+            },
+            "map": {
+                "goldTravelTime": 4.25,
+                "woodTravelTime": 3.5,
+                "sawmillWoodTravelTime": 0.5,
+                "woodTravelTimeIncreaseBase": 0.3,
+                "maxWoodTravelTime": 5
+            },
+            "player": {
+                "startingGold": 150,
+                "startingWood": 50,
+                "baseFoodLimit": 20,
+                "startingMana": 35,
+                "baseManaLimit": 50,
+                "lightGoldRushLevel": 1,
+                "lightLumberGatheringLevel": 1,
+                "darkWhipLevel": 1,
+                "darkLegionsCallLevel": 1,
+                "manaAccumulation": 10,
+                "manaFromManaWells": 60,
+                "scrollCooldownReduction": 0,
+                "massConstructionCostReduction": 0,
+                "goldMiningTimeReduction": 0,
+                "woodMiningTimeReduction": 0,
+                "townHallLevel": 1,
+                "sawmillLevel": 1,
+                "farmLevel": 1,
+                "barracksLevel": 1,
+                "industrialBuildingLevel": 1,
+                "arcaneBuildingLevel": 1,
+                "workerLevel": 1,
+                "manaTowerLevel": 1,
+                "shipyardLevel": 1,
+                "altarOfHeroesLevel": 1
+            },
+            "delays": {
+                "constructionStartDelay": 3,
+                "orderDelay": 1
+            }
+        },
+        "buildOrder": [
+            {
+                "type": "allocate-workers",
+                "goldWorkers": 4
+            },
+            {
+                "itemId": "slave"
+            }
+        ]
+    },
+    "hash": "#build=2.eJx1U01v4jAQ_S8-JxEJ0AO3haofElVXFC2H1R6GZBIs7BiNnWYR4r_vOE5L0moPSMybr5f3xhdRGtLgxEK0Kt43UhWxoQJJROIdyUpTi0UWiQo0bhqF9tcHKLJJdhenaZylyYyrS8hdSBRARxFafpIppUKxuIg9WJn7P5VRxSO4A9JWak5NkzQSrTEjMM08KmvpJKhH7tgSvKPaYNH0azjtuHSJrkWs33IySlmGJ9dIaDh9bAp9YegsyeZh1RCdJgxaaLVUavclN0m-NTzXOSFYXPLPF0z9ur9fG-fM4qTgzEIyEeuAnKwr_yFMcT6JPiHfyOWMsED4wNFaasl-ZIOiF6iBic5DkY_6It-nZHVwfvKmsYc1MoVOnA5eN3qPFITlObes92h3kKcxssaKtbUrUOqW0LzuR543ulHQSz8J6AMZ7cnssJP-zjPufFgZpmPaemBX12Ltisc7CuDKWDeu8Ia9sOl15VUc57wL_8s53vU0It37eQNKIH2L9kAE-dHeEFkXDTPja1v6RzASCyiHGr_jraEj0liprWmHkGWNz0DFYJhiU1_LJySDn_v5Wgrkc7H-WvKBRm_-Au59iv2PRPc0-zC9clf3Yl-7B7v4fRHufOLj4x3K5OAwDgytCNLu-mgxu0YXIR3qZ749YRXfrbj-uf4DsFtmXA"
+}

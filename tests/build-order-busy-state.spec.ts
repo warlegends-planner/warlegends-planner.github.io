@@ -172,7 +172,7 @@ for (const from of ["Light", "Dark"] as const) {
 }
 
 test("recalculates a real build order with repeated preparation", async ({ page }) => {
-    await page.addInitScript(file => localStorage.setItem("wl-build-draft-v2-light", JSON.stringify(file)), {
+    const file = {
         format: "wl-build-order",
         version: FILE_VERSION,
         gameRulesVersion: GAME_RULES_VERSION,
@@ -185,7 +185,8 @@ test("recalculates a real build order with repeated preparation", async ({ page 
             { type: "allocate-workers", goldWorkers: 4 },
             ...["farm", "sawmill"].map(itemId => ({ itemId, construction: { preparationDuration: 15 } })),
         ],
-    })
+    }
+    await page.addInitScript(({ key, draft }) => localStorage.setItem(key, JSON.stringify(draft)), { key: draftStorageKey("light"), draft: file })
     await page.goto(plannerUrl)
     const rows = page.locator(".sortable-order li")
     await expect(rows).toHaveCount(2)
@@ -322,6 +323,7 @@ test("locks for template application, opening allocation and Clear", async ({ pa
     await expect(rows).toHaveCount(1)
     await page.getByText("Share / Import", { exact: true }).click()
     const template = page.getByRole("button", { name: "10 workers T2 with swordsman" })
+    const templateRowCount = 8
     page.once("dialog", dialog => dialog.dismiss())
     await template.click()
     await expect(planner(page)).toHaveAttribute("aria-busy", "false")
@@ -333,25 +335,25 @@ test("locks for template application, opening allocation and Clear", async ({ pa
     await expect(page.getByText("Build order template loaded.", { exact: false })).toHaveCount(0)
     await releaseWorker(page)
     await expect(planner(page)).toHaveAttribute("aria-busy", "false")
-    await expect(rows).toHaveCount(9)
+    await expect(rows).toHaveCount(templateRowCount)
     await expect(profile).toHaveValue("900")
     await expect(page.getByRole("status")).toContainText("Build order template loaded.")
 
     const slider = page.getByRole("slider", { name: "Initial gold miners" })
-    await expect(slider).toHaveValue("3")
+    await expect(slider).toHaveValue("4")
     const track = (await slider.boundingBox())!
     const trackY = track.y + track.height / 2
     await page.mouse.move(track.x + track.width * 2 / 3, trackY)
     await page.mouse.down()
     await page.mouse.move(track.x + track.width - 3, trackY)
-    await expect(slider).toHaveValue("4")
+    await expect(slider).toHaveValue("5")
     await expect(planner(page)).toHaveAttribute("aria-busy", "false")
     await page.mouse.move(track.x + 3, trackY)
     await expect(slider).toHaveValue("1")
     await expect(planner(page)).toHaveAttribute("aria-busy", "false")
     await page.mouse.up()
     await expect(planner(page)).toHaveAttribute("aria-busy", "true")
-    await expect(page.getByText("Initial gold miners: 3 · Initial wood gatherers: 2")).toBeVisible()
+    await expect(page.getByText("Initial gold miners: 4 · Initial wood gatherers: 2")).toBeVisible()
     await releaseWorker(page)
     await expect(planner(page)).toHaveAttribute("aria-busy", "false")
     await expect(slider).toHaveValue("1")
@@ -367,7 +369,7 @@ test("locks for template application, opening allocation and Clear", async ({ pa
     await expect(confirmation).toHaveAccessibleDescription(/remove all actions and reset the initial worker allocation to its default/i)
     await confirmation.getByRole("button", { name: "Cancel" }).click()
     await expect(confirmation).toBeHidden()
-    await expect(rows).toHaveCount(9)
+    await expect(rows).toHaveCount(templateRowCount)
     await expect(slider).toHaveValue("2")
     await expect(planner(page)).toHaveAttribute("aria-busy", "false")
 
@@ -376,14 +378,14 @@ test("locks for template application, opening allocation and Clear", async ({ pa
     await releaseWorker(page, true)
     await expect(planner(page)).toHaveAttribute("aria-busy", "false")
     await expect(clear).toBeFocused()
-    await expect(rows).toHaveCount(9)
+    await expect(rows).toHaveCount(templateRowCount)
     await expect(slider).toHaveValue("2")
 
     await clear.click()
     await confirmation.getByRole("button", { name: "Clear", exact: true }).click()
     await expect(planner(page)).toHaveAttribute("aria-busy", "true")
-    await expect(rows).toHaveCount(9)
-    await expect(page.getByText("Initial gold miners: 2 · Initial wood gatherers: 3")).toBeVisible()
+    await expect(rows).toHaveCount(templateRowCount)
+    await expect(page.getByText("Initial gold miners: 2 · Initial wood gatherers: 4")).toBeVisible()
     await releaseWorker(page)
     await expect(planner(page)).toHaveAttribute("aria-busy", "false")
     await expect(rows).toHaveCount(0)

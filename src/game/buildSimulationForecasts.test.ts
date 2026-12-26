@@ -12,11 +12,13 @@ const legion = (commandTime: number, targetItemId = "barracks") =>
     createScrollAction({ type: "use-scroll", scrollId: "legions-call", commandTime, targetItemId }, "dark")
 const supplies = (commandTime: number) => createResourcesCollectedAction({ type: "resources-collected", commandTime, gold: 500, wood: 500 })
 const economy = { ...economyFromProfile(initialGameProfile), startingGold: 10000, startingWood: 10000,
+    // Keep the replay's explicit timings stable while provisional profile defaults change.
+    goldGatherTime: 7.6, goldTravelTime: 4.25, initialGoldTravelReduction: 1,
     startingMana: 500, baseManaLimit: 500, orderDelay: 0, constructionStartDelay: 0, goldWorkers: 1, woodWorkers: 2, workerCount: 3 }
 const solve = (rows: PlannerItem[], previous?: ReturnType<typeof simulateBuildOrder>) =>
     simulateBuildOrder(rows, economy, 6, 200, 20, dark.startingTownHall, { until: 85, previous })
 
-// These snapshots were captured before checkpoint reuse was enabled for scroll forecasts.
+// Snapshots record complete preview forecast results alongside fresh-solve comparisons.
 test("prepared construction and fixed events preserve same-time ordering and blocked actions", () => {
     // Run each recruit in seven seconds after the initial Citadel's 1% bonus.
     const recruit = { ...item("slave"), seconds: 7 / 0.99 }
@@ -57,7 +59,7 @@ test("changed scroll windows and producer targets preserve complete results acro
     for (const [index, action] of previous.plan.entries()) expect(action.item).toBe(first[index])
 })
 
-test("preparation can depart when a miner leaves the mine before the next delivery", () => {
+test("preparation can depart while a miner is gathering and preserves the unfinished load", () => {
     const singleMiner = { ...economy, goldWorkers: 1, woodWorkers: 0, workerCount: 1,
         goldTravelTime: 2, goldGatherTime: 11, initialGoldTravelReduction: 0 }
     // Keep the initial worker count fixed while the catalog advances through four orders.
@@ -66,8 +68,10 @@ test("preparation can depart when a miner leaves the mine before the next delive
     const rows = [recruit, recruit, recruit, recruit, pigsty, whip(40)]
     const result = simulateBuildOrder(rows, singleMiner, 2, 200, 20, dark.startingTownHall, { until: 85 })
 
-    // The candidate pass must retain the mine exit at 13, before the delivery at 15.
-    expect(result.plan[4]).toMatchObject({ blocked: false, departureTime: 13, commandTime: 21 })
+    // The fourth order makes 18s the earliest purchase. The miner departs at
+    // 10s, with three seconds of gathering left after returning at 43s.
+    expect(result.plan[4]).toMatchObject({ blocked: false, workerId: 0, departureTime: 10, commandTime: 18, workerReturnTime: 43 })
+    expect(result.deliveries.find(({ gold }) => gold > 0)).toEqual({ worker: 0, time: 48, gold: 70, wood: 0 })
     expect(result).toMatchSnapshot()
 })
 

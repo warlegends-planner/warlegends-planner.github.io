@@ -1,3 +1,5 @@
+export const GOLD_MINE_CAPACITY = 2
+
 /** Each travel value lasts its rounded-up value times 30 seconds, with a 30-second minimum. */
 export function growingWoodTravelTime(initialTravel: number, elapsed: number, increase: number, maximum: number) {
     let travel = Math.min(maximum, initialTravel)

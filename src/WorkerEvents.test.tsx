@@ -182,8 +182,8 @@ test.each(["Light", "Dark"])("%s idle casualty persists while blocked and become
     const casualtyRow = () => screen.getByRole("button", { name: "Remove Unit is killed" }).closest("li")!
     const summary = () => view.container.querySelector(".resource-summary")?.textContent
     expect(casualtyRow().textContent).toContain(`no available idle ${worker}`)
-    expect(summary()).toContain(`Total ${worker.toLowerCase()}s 5`)
-    expect(summary()).toContain("Food 10 / 20")
+    expect(summary()).toContain(`Total ${worker.toLowerCase()}s 6`)
+    expect(summary()).toContain("Food 12 / 20")
 
     view.unmount()
     view = render(<App />)
@@ -201,16 +201,16 @@ test.each(["Light", "Dark"])("%s idle casualty persists while blocked and become
     fireEvent.change(dialog.getByLabelText("Command time (mm:ss)"), { target: { value: "0000" } })
     fireEvent.click(dialog.getByRole("button", { name: "Add event" }))
     expect(casualtyRow().textContent).toContain("Command 0:01")
-    expect(summary()).toContain(`Total ${worker.toLowerCase()}s 4`)
-    expect(summary()).toContain("Food 8 / 20")
+    expect(summary()).toContain(`Total ${worker.toLowerCase()}s 5`)
+    expect(summary()).toContain("Food 10 / 20")
 
     fireEvent.click(screen.getByRole("button", { name: /Change Unit is killed timestamp/ }))
     dialog = within(screen.getByRole("dialog"))
     fireEvent.change(dialog.getByLabelText("Command time (mm:ss)"), { target: { value: "0000" } })
     fireEvent.click(dialog.getByRole("button", { name: "Save event" }))
     expect(casualtyRow().textContent).toContain(`no available idle ${worker}`)
-    expect(summary()).toContain(`Total ${worker.toLowerCase()}s 5`)
-    expect(summary()).toContain("Food 10 / 20")
+    expect(summary()).toContain(`Total ${worker.toLowerCase()}s 6`)
+    expect(summary()).toContain("Food 12 / 20")
 })
 
 test("a blocked fixed-time worker event still extends the timeline to its command", () => {

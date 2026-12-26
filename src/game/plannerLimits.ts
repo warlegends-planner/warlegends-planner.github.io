@@ -1,10 +1,16 @@
+import { GOLD_MINE_CAPACITY } from "./gatheringRules"
+import { STARTING_WORKER_COUNT } from "./gameProfile"
+
 /** Shared supported-plan policy. The opening allocation is not a subsequent action. */
 export const MAX_PLAN_SECONDS = 30 * 60
 export const MAX_COMMAND_SECONDS = MAX_PLAN_SECONDS - 1
 export const MAX_PLAN_ACTIONS = 100
+export const MAX_WORKER_COUNT = MAX_PLAN_ACTIONS + STARTING_WORKER_COUNT
 export const ACTION_LIMIT_MESSAGE = `Build orders support at most ${MAX_PLAN_ACTIONS} actions after the opening allocation.`
 export const MAX_SIMULATION_STEPS = 200000
 export const MAX_TIMELINE_SAMPLES = Math.ceil(MAX_PLAN_SECONDS / 5) + 1
+// Keep the profile validation budget used by existing v3 saves.
+const V3_PROFILE_WORKER_BUDGET = 105
 
 export function validateActionCount(count: number) {
     if (count > MAX_PLAN_ACTIONS) throw new Error(ACTION_LIMIT_MESSAGE)
@@ -24,7 +30,7 @@ export function validateEconomyDurations(settings: {
     sawmillWoodTravelTime: number; woodTravelTimeIncreaseBase: number; maxWoodTravelTime: number;
     initialGoldTravelReduction: number; constructionStartDelay: number; orderDelay: number;
     timeBetweenScrolls?: number;
-}, maximumWorkers = MAX_PLAN_ACTIONS + 5) {
+}, maximumWorkers = V3_PROFILE_WORKER_BUDGET) {
     for (const [key, value] of Object.entries(settings)) {
         if (["goldGatherTime", "woodGatherTime", "goldTravelTime", "woodTravelTime", "sawmillWoodTravelTime",
             "woodTravelTimeIncreaseBase", "maxWoodTravelTime", "initialGoldTravelReduction", "constructionStartDelay", "orderDelay", "timeBetweenScrolls"].includes(key))
@@ -36,7 +42,7 @@ export function validateEconomyDurations(settings: {
     const workers = maximumWorkers
     const goldGatherTime = Math.max(0.001, settings.goldGatherTime)
     const goldCycle = goldGatherTime + 2 * settings.goldTravelTime
-    const goldTripsPerSecond = Math.min(1 / goldGatherTime, workers / goldCycle)
+    const goldTripsPerSecond = Math.min(GOLD_MINE_CAPACITY / goldGatherTime, workers / goldCycle)
     const woodCycle = Math.max(0.001, settings.woodGatherTime) + 2 * Math.min(settings.woodTravelTime, settings.sawmillWoodTravelTime, settings.maxWoodTravelTime)
     const steps = 6 * MAX_PLAN_SECONDS * (goldTripsPerSecond + workers / woodCycle)
     if (steps > MAX_SIMULATION_STEPS * 0.9)

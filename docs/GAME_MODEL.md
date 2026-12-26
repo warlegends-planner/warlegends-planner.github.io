@@ -36,18 +36,19 @@ catalogs, with Castle/Citadel levels 1–4 available in the action picker. Light
 and Lumber Gathering; Dark scrolls are Whip and Legion's Call. See the catalog guide for each
 faction's units, producers, prerequisites, and building limits.
 
-Each game starts with one completed Castle/Citadel and five Workers/Slaves. The initial town hall
+Each game starts with one completed Castle/Citadel and six Workers/Slaves. The initial town hall
 costs nothing and can produce workers after the configured order delay. Worker count is a game-rule
 constant, not a profile field.
 
-The required opening allocation defaults to four gold miners and one wood gatherer. The UI slider
-permits 1–4 gold miners; JSON/API allocation accepts integers 0–5. All remaining starting workers
-gather wood. Initial food usage is 10, regardless of the split. During the build, Make idle pauses
+The required opening allocation defaults to four gold miners and two wood gatherers. The UI slider
+permits 1–5 gold miners. JSON and API allocations accept integers 0–6. All remaining starting workers
+gather wood. Initial food usage is 12, regardless of the split. During the build, Make idle pauses
 workers and Make active restores their saved assignments.
 
-Default resources are 150 gold, 50 wood, 20 base food capacity, and 35 mana with 50 base mana
+Default resources are 400 gold, 300 wood, 20 base food capacity, and 35 mana with 50 base mana
 capacity. Initial mana-well ownership is zero. Profile fields are editable or, for hidden settings,
 configurable through JSON. Personal profiles and working drafts are independent per faction.
+[Starting values](../src/game/gameProfile.ts) · [Planner slider](../src/App.tsx) · [Import validation](../src/game/buildOrderFile.ts)
 
 ## Resource cycles
 
@@ -56,24 +57,33 @@ resources equal starting resources plus deliveries and Resources collected adjus
 accepted catalog commands' costs. Each negative Resources collected adjustment is limited to the
 available balance at its timestamp, so discarded deficits do not reduce later income.
 
-Gold uses one shared mine slot. A worker travels outbound, waits for the slot, gathers, and returns
-to deposit. Default gathering time is 3.1 seconds, with 4.25 seconds of travel each way. Initial
-gold miners' first outbound trip is shortened by `basic.initialGoldTravelReduction` (default 1
-second), clamped at zero. Queue waits emerge from arrivals and mine availability.
+Two workers can gather gold at the mine at the same time. A worker travels outbound, joins the
+shared queue, gathers, and returns to deposit. Miners enter the available slots in arrival order,
+with worker ID breaking ties. Gathering completion, interruption, and worker losses free slots
+immediately.
+A full load pays 70–75 gold at deposit, depending on Castle or Citadel progression.
+
+The preview defaults are 8.4 seconds of gathering and 4.15 seconds of travel each way. These
+timings are provisional pending replay validation. `basic.initialGoldTravelReduction` shortens
+only the first opening gold miner's first outbound trip by two seconds by default, with a minimum
+travel time of zero. The miner is selected by worker ID; other opening miners and later recruits
+use normal travel. This models opening pathfinding interference without simulating paths.
+See [the profile defaults](../src/game/gameProfile.ts).
+
+Set **Gold travel time (seconds each way)** to 3.65 seconds when using the movement-speed item set.
 
 Wood workers gather independently, with no shared node capacity. Default gathering time is 12.1
 seconds and initial travel is 3.5 seconds each way. Initial gold miners and the first wood gatherer
-start at time zero; additional initial wood gatherers start at `delays.orderDelay` (default 1
-second).
+start at time zero. Additional initial wood gatherers start at `delays.orderDelay` (default 1
+second). See [the profile defaults](../src/game/gameProfile.ts).
 
 `map.goldTravelTime` and `map.woodTravelTime` each apply to both travel directions. Equipment
 modifiers `player.goldMiningTimeReduction` (0–1 seconds) and `player.woodMiningTimeReduction` (0–5
 seconds) subtract from gathering durations. Effective gathering time is at least 0.001 seconds.
 Neither modifier changes travel or base cargo yield.
 
-The `growingWoodTravelTime` function models forest logging: as nearby trees are cut down, workers
-must travel farther to reach the remaining trees. Increasing travel time gradually represents this
-effect without tracking individual trees or forest positions.
+Workers travel farther as nearby trees are cut down. The planner represents this effect through
+increasing travel time. See [the travel growth calculation](../src/game/gatheringRules.ts).
 
 Wood travel increases in steps both before and after a Sawmill. Before the first completion, the
 initial value is `map.woodTravelTime` (default 3.5 seconds each way), and growth is measured from
@@ -129,8 +139,12 @@ unchanged. The rule applies to both factions.
 
 ### Gold miner limits
 
-Until the first **Limit gold miners** event, newly recruited workers join gold until assigned gold workers reach
-`ceil((2 * goldTravelTime + effectiveGoldGatherTime) / effectiveGoldGatherTime)`, then join wood.
+Until the first **Limit gold miners** event, recruits join gold until the gold assignment reaches
+`round(2 * (2 * goldTravelTime + effectiveGoldGatherTime) / effectiveGoldGatherTime)`, then join wood.
+This calculation sizes the crew for two gathering slots and two normal travel legs. It gives four
+miners with the preview defaults and uses the equipment-adjusted gathering time. See [the gold
+assignment calculation](../src/game/goldMinerLimit.ts).
+
 The timed event sets an explicit limit of 0–5 for completed recruits and workers returning to gold
 through **Make active**. The next event replaces the limit. The opening allocation takes effect as
 entered. Gold-assigned builders and reactivating gold miners count when checking for an open slot.
@@ -151,8 +165,8 @@ At construction completion, an empty-handed wood builder can go directly to gold
 is active and a slot is open. An empty-handed gold builder can go directly to wood while gold is
 above the limit. In either direction, the worker takes one trip using the longer of the normal
 construction return leg and the destination travel. The first forest trip follows the Sawmill rule
-above. A wood builder with saved progress or cargo returns as usual and finishes delivering the
-load before switching. Builders drawn from idle workers become idle at the site.
+above. A builder with saved progress or cargo returns to their existing assignment and finishes
+delivering the load before switching. Builders drawn from idle workers become idle at the site.
 
 Decreases require reassignment, as does applying the same threshold when too many workers are
 assigned to gold. If the first action at 00:00 sets a limit below the opening allocation, the planner
@@ -166,7 +180,7 @@ corresponding family; there are no separate account levels per building instance
 
 | Player levels | 1–4 | 5–8 | 9–12 | 13–16 | 17–20 | 21–24 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Gold per trip (`townHallLevel`) | 50 | 51 | 52 | 53 | 54 | 55 |
+| Gold per trip (`townHallLevel`) | 70 | 71 | 72 | 73 | 74 | 75 |
 | Wood per trip (`sawmillLevel`) | 50 | 51 | 52 | 53 | 54 | 55 |
 | Food per completed Farm/Pigsty (`farmLevel`) | 20 | 21 | 22 | 23 | 24 | 25 |
 | Capacity per completed Tower of Mana (`manaTowerLevel`) | 50 | 51 | 52 | 53 | 54 | 55 |
@@ -176,7 +190,8 @@ corresponding family; there are no separate account levels per building instance
 Recruitment bonuses use `townHallLevel` for Workers/Slaves, `barracksLevel` for Barracks,
 `industrialBuildingLevel` for Factory/Workshop, `arcaneBuildingLevel` for Sanctuary/Dark Gate,
 `shipyardLevel` for Shipyard, and `altarOfHeroesLevel` for Altar of Heroes. All mappings apply to
-both factions. Duration is `baseSeconds * (1 - reduction)`.
+both factions. Duration is `baseSeconds * (1 - reduction)`. See [the progression tables and
+formulas](../src/game/playerLevels.ts).
 
 In-match upgrades unlock catalog prerequisites, producer capabilities, and building limits. They do
 not change the profile's resource yields or account bonuses.
@@ -200,15 +215,20 @@ Each order can override the default outward and return travel durations. Eligibl
 can also adjust their construction duration. See [Construction and gathering](CONSTRUCTION.md).
 
 Ordinary orders select wood gatherers with the least gathered or carried cargo, then gold workers
-with the least cargo outside the mine. Worker ID breaks ties. An order can also explicitly request
-an idle worker. A returning gatherer can take another construction job immediately. The unfinished
-return distance sets a minimum for the next return trip.
+with the least gathered or carried gold. Actively gathering miners are eligible and free their slot
+when selected. Worker ID breaks ties. An order can also explicitly request an idle worker. A
+returning gatherer can take another construction job immediately. The unfinished return distance
+sets a minimum for the next return trip.
 
-Construction and upgrades preserve wood progress and cargo, including progress earned under Whip.
-They discard interrupted gold cargo. Workers resume their saved assignments after returning.
+Construction and upgrades preserve gathering progress and cargo across repeated interruptions.
+Workers resume their saved assignments after returning. Gold miners with a partial load rejoin the
+queue, and miners with a full load travel directly to deposit. See [Interrupted gathering](CONSTRUCTION.md#interrupted-gathering).
 
 Upgrades reserve an exact preceding-level building instance and its queue. Its completed lower level
 still satisfies prerequisites and limits during the upgrade; the higher level unlocks at completion.
+Castle and Citadel upgrades to tiers 2, 3, and 4 take 65, 70, and 75 seconds of upgrade time,
+respectively. Builder travel, preparation, and return follow the usual scheduling rules. [Catalog values](../src/game/data.json)
+
 Each producer has one recruitment slot, and additional physical producers have independent queues.
 Upgrading and training cannot use the same building simultaneously.
 
@@ -245,7 +265,7 @@ including blocked commands.
 
 | Command | Current behavior |
 | --- | --- |
-| Gold Rush (Light) | Spends 50 mana; starts 1 second after command; adds 10–15 gold to loads exiting the mine during its level-dependent window. |
+| Gold Rush (Light) | Spends 50 mana. Starts 1 second after command and adds 14–19 gold to loads that finish gathering during its level-dependent window. |
 | Lumber Gathering (Light) | Spends 25 mana; starts 1 second after command; adds 15–20 wood to loads finishing gathering during its level-dependent window. |
 | Resources collected (both factions) | Instantly adjusts gold and wood without mana, worker, or delay requirements. Negative amounts subtract resources, clamping each resulting balance to zero at that timestamp. |
 | Mana spent (both factions) | Immediately spends a chosen finite positive whole-number amount (default 75). Respects and starts shared scroll cooldown, with no order delay or other spell effect. |
@@ -259,17 +279,17 @@ including blocked commands.
 
 For both Light scrolls, levels 1–6 last 30, 30.3, 30.8, 31.5, 32.4, and 33.5 seconds respectively.
 Levels are independent profile settings, editable for Light in Resources collection, and default to
-1.
+1. [Scroll effect values](../src/game/scrolls.ts)
 
-Scroll windows include their start and exclude expiry. Cargo is fixed at mine exit or wood-gathering
-completion, so a bonus load retains its bonus when delivered after expiry, including wood loads held
-through construction. Overlapping windows of the same scroll do not stack. Worker loss discards
-cargo; construction discards only gold cargo.
+Scroll windows include their start and exclude expiry. A load keeps the bonus earned at gathering
+completion through construction and inactivity, including when it is delivered after expiry.
+Overlapping windows of the same scroll do not stack. Worker loss discards cargo.
 
 Dark Whip costs 50 mana. At levels 1–6, it reduces wood harvesting by 2.0–2.5 seconds and gold
-mining by 0.5–0.8 seconds, increases movement speed by 15%, and lasts 30–33.5 seconds. Its
-per-worker duration refreshes without stacking; starting construction clears it. See
-[WHIP.md](WHIP.md) for level values, eligibility, progress, and mine-entry rules.
+mining by 1.0–1.3 seconds, increases movement speed by 30%, and lasts 30–33.5 seconds. After its
+one-second activation delay, Whip speeds up remaining gold and wood gathering, including work
+already in progress. Expiry restores normal speed while preserving progress. A fresh cast refreshes
+each affected worker's duration, and starting construction clears the effect. See [the Whip guide](WHIP.md).
 
 Dark Legion's Call costs 25 mana and accelerates recruitment in one selected completed Production
 building or Citadel at an exact level. It starts one second after command time. Levels 1–6 reduce
@@ -292,12 +312,15 @@ changes retain invalid saved expenditures with a blocked reason.
 
 ## Worker activity and losses
 
-Make idle pauses the requested number of available gatherers, using the same wood-first ranking as
-builder selection. Make active restores their saved resource assignments immediately. With an explicit
-gold miner limit in effect, former miners resume on wood if all gold slots are occupied. Workers resume
-gathering after the specified reactivation travel. The planner blocks the event if fewer workers
-are available than requested. Workers retain wood progress and cargo. Interrupted gold cargo is
-discarded. Whip affects reactivation travel, and construction can interrupt that trip.
+Make idle pauses the requested number of available gatherers using the same ranking as builder
+selection, including actively gathering miners. A paused miner frees their gathering slot. Workers
+retain partial progress and full loads while idle.
+
+Make active restores the saved assignment immediately. If an explicit gold limit is already full,
+a former miner starts on wood with an empty bag and their saved gold is discarded. After reactivation
+travel, a miner with unfinished gathering work rejoins the queue. A miner with a full load travels
+directly to deposit and is credited once. Whip affects reactivation travel, and construction can
+interrupt that trip. The planner blocks an activity event if fewer workers are available than requested.
 
 Manual moves select from the source assignments present at command time, including builders.
 Miners finish and deposit a load before moving to wood. Empty outbound wood gatherers can move
@@ -317,7 +340,8 @@ pending moves have priority, then new move, activity and casualty commands follo
 Automatic reassignment follows those commands.
 A worker can fulfill one manual move per timestamp and can switch automatically again at a later transition.
 
-Gathering casualties include workers travelling to or from resources and workers inside the mine.
+Gathering casualties include workers travelling to or from resources and workers gathering or
+waiting at the mine.
 Idle casualties require an available, deliberately idle worker. Builders are ineligible throughout
 construction and its travel phases. If the selected group is empty, the event is blocked. Worker
 activity and casualty events at the same timestamp run in Build order sequence before construction.
@@ -357,11 +381,13 @@ or builder return exceeds that horizon are blocked. Profile durations are bounde
 and gathering-work estimates reject configurations that could exceed the simulation budget. Graph
 duration follows the plan within the same maximum; regular sampling is bounded to 361 points.
 
-Version-2 JSON files and compressed shareable links store the faction, profile, opening allocation,
+Version-3 JSON files and compressed shareable links store the faction, profile, opening allocation,
 and exact commands. Optional exported timings are ignored on import and recalculated. Rules-revision
 mismatches warn without loading historical rules. Browser drafts and explicitly saved personal
-profiles persist per faction. Version-1 files, links, and browser profiles are unsupported and are
-not migrated.
+profiles persist per faction using separate v3 keys. Valid v2 JSON files and shared links offer
+explicit conversion or legacy handoff; other unsupported formats produce version errors.
+The preview warns when it uses defaults in place of a legacy browser save. See the
+[file and storage guide](BUILD_ORDER_FILES.md).
 
 The timeline shows construction, recruitment, scrolls/events, and resource graphs, with hover
 inspection of resources and worker allocation. Individual mine queues and full per-worker activity

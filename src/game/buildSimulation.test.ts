@@ -75,10 +75,24 @@ test("Castle level 2 completing at 01:10 unlocks the Altar command at 01:11 and 
     const upgrade = required(factions.light.items.find(item => item.id === "castle-lvl-2"))
     const altar = required(factions.light.items.find(item => item.id === "altar-of-heroes"))
     // Isolate the requested completion time from the opening dependency sequence.
-    const { plan } = simulateBuildOrder([{ ...upgrade, seconds: 65, prerequisites: [], requirements: [] }, altar],
+    const { plan } = simulateBuildOrder([{ ...upgrade, prerequisites: [], requirements: [] }, altar],
         abundantEconomy, 0, 100, 20, "Castle")
     expect(plan[0].finishTime).toBe(70)
     expect(plan[1]).toMatchObject({ commandTime: 71, startTime: 75 })
+})
+
+test.each(["light", "dark"] as const)("%s town hall upgrades complete with the updated base durations", factionId => {
+    const faction = factions[factionId]
+    const base = factionId === "light" ? "castle" : "citadel"
+    const level4 = required(faction.items.find(item => item.id === `${base}-lvl-4`))
+    const order = buildOrderWithDependencies(faction, [], level4)
+    const { plan } = simulateBuildOrder(order, abundantEconomy, 0, 100, 20, faction.startingTownHall)
+
+    for (const [level, seconds] of [[2, 65], [3, 70], [4, 75]]) {
+        const action = required(plan.find(entry => entry.item.id === `${base}-lvl-${level}`))
+        expect(action.blocked).toBe(false)
+        expect(action.finishTime! - action.startTime!).toBe(seconds)
+    }
 })
 
 test("an old Barracks waits once for the Elven Tree unlock, without repeating or stacking the delay", () => {
@@ -574,8 +588,8 @@ test.each(["light", "dark"] as const)("%s building upgrades release the builder 
         faction.startingTownHall,
     )
 
-    expect(plan[0]).toMatchObject({ commandTime: 1, startTime: 5, finishTime: 50, workerReturnTime: 54 })
-    expect(plan[1]).toMatchObject({ commandTime: 50, startTime: 54, finishTime: 84, workerReturnTime: 88 })
+    expect(plan[0]).toMatchObject({ commandTime: 1, startTime: 5, finishTime: 70, workerReturnTime: 74 })
+    expect(plan[1]).toMatchObject({ commandTime: 70, startTime: 74, finishTime: 104, workerReturnTime: 108 })
     expect(plan[0].workerId).toBe(plan[1].workerId)
 })
 

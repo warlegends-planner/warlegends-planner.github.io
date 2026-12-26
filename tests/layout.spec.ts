@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import { selectFaction } from "./selectFaction"
 import { serializeBuildOrder } from "../src/game/buildOrderFile"
+import { draftStorageKey } from "../src/game/draftStorage"
 import { initialGameProfile } from "../src/game/gameProfile"
 
 test("Reset all restores main and hidden advanced settings without clearing orders", async ({ page }) => {
@@ -12,8 +13,8 @@ test("Reset all restores main and hidden advanced settings without clearing orde
     await page.getByRole("spinbutton", { name: "Order delay (seconds)", exact: true }).fill("3")
     await page.getByRole("button", { name: "Hide advanced" }).click()
     await page.getByRole("button", { name: "Reset all" }).click()
-    await expect(page.getByLabel("Starting gold", { exact: true })).toHaveValue("150")
-    await expect(page.getByLabel("Starting wood", { exact: true })).toHaveValue("50")
+    await expect(page.getByLabel("Starting gold", { exact: true })).toHaveValue("400")
+    await expect(page.getByLabel("Starting wood", { exact: true })).toHaveValue("300")
     await expect(page.getByRole("slider", { name: "Initial gold miners" })).toHaveValue("4")
     await expect(page.getByRole("button", { name: "Remove Worker" })).toHaveCount(1)
     await page.getByRole("button", { name: /^Advanced/ }).click()
@@ -22,14 +23,14 @@ test("Reset all restores main and hidden advanced settings without clearing orde
 })
 
 test("blocked actions use red order rows and a prominent timeline warning, clearing when resolved", async ({ page }) => {
-    // Imported allocations allow five gold miners, leaving no wood income.
+    // Imported allocations allow six gold miners, leaving no wood income.
     const draft = serializeBuildOrder("light", {
         ...initialGameProfile,
         player: { ...initialGameProfile.player, startingGold: 2000, startingWood: 0 },
-    }, [], false, { type: "allocate-workers", goldWorkers: 5 })
-    await page.addInitScript(draft => window.localStorage.setItem("wl-build-draft-v2-light", draft), draft)
+    }, [], false, { type: "allocate-workers", goldWorkers: 6 })
+    await page.addInitScript(({ key, text }) => window.localStorage.setItem(key, text), { key: draftStorageKey("light"), text: draft })
     await page.goto("http://localhost:2987")
-    await expect(page.getByText("Initial gold miners: 5 · Initial wood gatherers: 0")).toBeVisible()
+    await expect(page.getByText("Initial gold miners: 6 · Initial wood gatherers: 0")).toBeVisible()
     await page.locator(".action-panel").getByRole("button", { name: /^Barracks \d/ }).click()
     const row = page.locator(".order li").first()
     await expect(row).toHaveClass("order-blocked")
@@ -154,15 +155,12 @@ test("120-second graph scale, hover boundaries, and fixed columns survive horizo
     const bounds = (await chart.boundingBox())!
     await page.mouse.move(bounds.x + bounds.width / 12, bounds.y + 20)
     await expect(page.getByRole("tooltip")).toContainText("0:10.0")
-    await expect(page.getByRole("tooltip")).toContainText("Gold: 150")
-    // Browser mouse coordinates round to pixels; use the next pixel past 10 seconds.
-    await page.mouse.move(Math.ceil(bounds.x + bounds.width * (10.1 / 120)), bounds.y + 20)
-    await expect(page.getByRole("tooltip")).toContainText("0:10.1")
-    await expect(page.getByRole("tooltip")).toContainText("Gold: 150")
-    // The first delivery is at 10.6s: 4.25s each way + 3.1s gathering - 1s opening reduction.
-    await page.mouse.move(Math.ceil(bounds.x + bounds.width * (10.7 / 120)), bounds.y + 20)
-    await expect(page.getByRole("tooltip")).toContainText("0:10.7")
-    await expect(page.getByRole("tooltip")).toContainText("Gold: 200")
+    await expect(page.getByRole("tooltip")).toContainText("Gold: 400")
+    // Browser mouse coordinates round to pixels. Check before and after both opening deliveries at 15.6s.
+    await page.mouse.move(Math.floor(bounds.x + bounds.width * (15.5 / 120)), bounds.y + 20)
+    await expect(page.getByRole("tooltip")).toContainText("Gold: 400")
+    await page.mouse.move(Math.ceil(bounds.x + bounds.width * (15.7 / 120)), bounds.y + 20)
+    await expect(page.getByRole("tooltip")).toContainText("Gold: 530")
     await page.getByLabel("Starting gold", { exact: true }).fill("100000")
     await page.getByLabel("Starting wood", { exact: true }).fill("100000")
     await page.getByRole("button", { name: "Castle upgrade", exact: true }).click()
@@ -188,22 +186,22 @@ test("resource collection has three columns and the fixed opening action support
     const slider = page.getByRole("slider", { name: "Initial gold miners" })
     await expect(page.locator(".economy").getByRole("slider")).toHaveCount(0)
     await expect(page.getByLabel("Starting workers", { exact: true })).toHaveCount(0)
-    await expect(slider).toHaveAttribute("max", "4")
+    await expect(slider).toHaveAttribute("max", "5")
     await expect(page.locator(".order").getByRole("slider")).toHaveCount(1)
     await expect(page.getByRole("region", { name: "Opening worker allocation" }).getByRole("button", { name: /Remove|Reorder/ })).toHaveCount(0)
     await slider.scrollIntoViewIfNeeded()
     await expect(slider).toHaveValue("4")
-    await expect(page.getByText("Initial gold miners: 4 · Initial wood gatherers: 1")).toBeVisible()
+    await expect(page.getByText("Initial gold miners: 4 · Initial wood gatherers: 2")).toBeVisible()
     await slider.focus()
     await slider.press("ArrowLeft")
     await expect(slider).toHaveValue("3")
-    await expect(page.getByText("Initial gold miners: 3 · Initial wood gatherers: 2")).toBeVisible()
+    await expect(page.getByText("Initial gold miners: 3 · Initial wood gatherers: 3")).toBeVisible()
     await slider.press("Home")
     await expect(slider).toHaveValue("1")
-    await expect(page.getByText("Initial gold miners: 1 · Initial wood gatherers: 4")).toBeVisible()
+    await expect(page.getByText("Initial gold miners: 1 · Initial wood gatherers: 5")).toBeVisible()
     await slider.press("End")
-    await expect(slider).toHaveValue("4")
-    await expect(page.getByText("Initial gold miners: 4 · Initial wood gatherers: 1")).toBeVisible()
+    await expect(slider).toHaveValue("5")
+    await expect(page.getByText("Initial gold miners: 5 · Initial wood gatherers: 1")).toBeVisible()
     await page.getByRole("button", { name: /^Advanced/ }).click()
     const advancedGrids = page.locator("#advanced-profile .resource-profile-grid")
     await expect(advancedGrids).toHaveCount(2)
@@ -214,12 +212,12 @@ test("resource collection has three columns and the fixed opening action support
     await expect(page.getByRole("spinbutton", { name: "Order delay (seconds)", exact: true })).toBeVisible()
     await page.getByRole("button", { name: "Hide advanced" }).click()
     await expect(slider).toBeVisible()
-    await expect(slider).toHaveValue("4")
+    await expect(slider).toHaveValue("5")
     await page.locator(".action-panel").getByRole("button", { name: /^Worker \d/ }).click()
     await page.getByRole("button", { name: "Reset all" }).click()
-    await expect(slider).toHaveValue("4")
+    await expect(slider).toHaveValue("5")
     await page.reload()
-    await expect(slider).toHaveValue("4")
+    await expect(slider).toHaveValue("5")
     await expect(page.getByRole("button", { name: "Remove Worker" })).toBeVisible()
     await page.screenshot({ path: "test-results/opening-worker-allocation.png", fullPage: true })
 })
@@ -233,12 +231,12 @@ test("Build order action hover details match timeline timing and update with con
     const row = page.locator(".order li").filter({ has: page.getByRole("button", { name: "Remove Castle lvl 2" }) })
     const timeline = page.locator(".event.upgrade")
     await row.hover()
-    await expect(row).toHaveAttribute("title", "Command 0:35 · Start 0:38 · Finish 1:23")
+    await expect(row).toHaveAttribute("title", "Command 0:35 · Start 0:38 · Finish 1:43")
     expect(await row.getAttribute("title")).toBe(await timeline.getAttribute("title"))
     await page.getByRole("button", { name: /^Advanced/ }).click()
     await page.getByRole("spinbutton", { name: "Construction start delay (seconds)", exact: true }).fill("2.5")
     await row.hover()
     expect(await row.getAttribute("title")).toBe(await timeline.getAttribute("title"))
     // The inserted Barracks prerequisite also completes 0.5 seconds earlier.
-    await expect(row).toHaveAttribute("title", "Command 0:34.5 · Start 0:37 · Finish 1:22")
+    await expect(row).toHaveAttribute("title", "Command 0:34.5 · Start 0:37 · Finish 1:42")
 })

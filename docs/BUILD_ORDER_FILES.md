@@ -18,23 +18,25 @@ If recalculation fails, the planner keeps the current draft and displays an erro
 Start from template replaces the selected faction's build and opening allocation while retaining its
 active Resource collection settings. It asks before replacing a build with subsequent actions.
 Once confirmed, the template uses the same recalculation and saves the resulting working draft
-when it succeeds. Templates are declared in `src/game/buildOrderTemplates.ts`.
+when it succeeds. Every template starts with four gold miners and two wood gatherers.
+The Light templates reach 10 Workers before Castle tier 2. The Dark templates reach 10 or 11
+Slaves before Citadel tier 2. These totals include the six starting workers.
+[Template commands](../src/game/buildOrderTemplates.ts) ·
+[Opening defaults](../src/game/gameProfile.ts)
 
 Personal profiles and working drafts are stored separately per faction in browser local storage
-(`wl-resource-profile-v2-*` and `wl-build-draft-v2-*` ). Save profile and Load saved profile appear
+(`wl-resource-profile-v3-*` and `wl-build-draft-v3-*`). Save profile and Load saved profile appear
 above the reset buttons, with hover tips explaining that they affect only the current faction. Only
 Save profile replaces the personal settings, including advanced and hidden settings. Load saved
 profile is disabled when no valid personal profile exists; loading preserves the build order and
 opening allocation and recalculates timings. Save failures show an error instead of a success
 notice. Personal profiles use an envelope
-`{ "format": "wl-personal-profile", "version": 2, "faction": "light", "gameProfile": { ... } }`.
+`{ "format": "wl-personal-profile", "version": 3, "faction": "light", "gameProfile": { ... } }`.
 Its version reuses `FILE_VERSION` because the payload shares the public profile schema; future
 schema migrations must explicitly handle both public documents and personal profiles. No rules
 revision is needed: settings are evaluated with current rules. Reads validate the envelope identity,
-version, faction, and profile settings. Unsupported or malformed envelopes are rejected without
-overwriting them or interpreting them as raw profiles. Existing valid raw profiles in the v2 storage
-keys are validated and migrated to the envelope for that faction; if migration writes fail, the
-profile remains usable.
+version, faction, and profile settings. An unsupported or malformed envelope is ignored, leaving
+the stored entry available.
 
 Direct visits restore the faction's draft profile and build first, then its saved personal profile
 if no valid draft exists, then defaults. JSON imports and `build=` links apply their own profile
@@ -47,21 +49,25 @@ merely opening the planner does not create a draft. The selected faction is reta
 `wl-active-faction`, so refresh restores the same faction, build, and active profile. Array-only
 drafts are unsupported. They follow the invalid-draft fallback: an empty build with default opening
 allocation and the saved personal profile or defaults. A stored draft that fails validation
-(including malformed JSON, an unsupported format, or a faction mismatch) shows a brief notice: "Your
-previous draft could not be restored. Starting a new build." The invalid entry is removed so the
-notice does not repeat on reload when storage works. Missing drafts do not show this notice. Cleanup
+(including malformed JSON, an unsupported format, or a faction mismatch) shows a brief reset
+notice. If there is older browser data, the notice explains that fallback. The invalid v3 entry is
+removed so the draft reset notice does not repeat on reload when storage works. Cleanup
 failures still leave the fallback build usable in memory; a later working change can replace the
 entry. Neither personal saved profile nor a valid draft for the other faction is changed.
+
+When v2 browser data would otherwise be used, the preview shows a dismissible warning for the
+affected faction. A v2 draft falls back to an empty build and the default opening split. A v2
+personal profile falls back to the new-economy settings when no valid v3 profile or draft applies. The
+v2 entries remain available in the old planner. A clean browser starts with defaults.
 
 Reset basic to defaults restores only the main resource and level fields, preserving advanced and
 hidden settings. Reset all restores the full active profile. Both preserve the opening allocation
 and subsequent actions and update only the working draft. After confirmation, **Clear** removes
 subsequent actions and restores the default opening split while preserving the faction's profiles.
 Empty builds still retain their draft profile. Invalid drafts fall back to
-the personal profile or defaults; unavailable storage leaves editing usable in memory. Version 1
-browser profiles are not read or migrated. Version 1 files and links are not supported.
+the personal profile or defaults. Unavailable storage leaves editing usable in memory.
 
-`format` is `wl-build-order`; `version` is the JSON schema version, currently 2. `gameRulesVersion`
+`format` is `wl-build-order`. The JSON schema `version` is 3. `gameRulesVersion`
 identifies the catalog/simulation revision. Bump `GAME_RULES_VERSION` in
 `src/game/buildOrderFile.ts` whenever catalog values or simulation rules change. Import accepts any
 non-empty rules revision, warns on a mismatch, and always uses current catalog entries and
@@ -70,9 +76,11 @@ with a clear error.
 
 ## Compatibility policy
 
-JSON schema version 2 and link encoding version 2 are the compatibility baseline. Updated apps must
-read builds produced by this baseline and subsequent supported releases. Version 1 files and links
-and unsupported development formats are outside this compatibility guarantee.
+JSON schema version 3 and link encoding version 3 are the new-economy compatibility baseline. Valid
+v3 drafts, files, and links retain their explicit starting resources, opening gold miner count,
+and commands. The planner calculates the timeline under the current rules. Imports of earlier
+formats other than v2 show a version error and preserve the active plan. V2 JSON imports and
+shared links offer the explicit conversion choices below.
 
 | Change | Version and compatibility requirements |
 | --- | --- |
@@ -171,7 +179,7 @@ to 100, defaulting to 0 for new and older profiles. It round-trips through files
 drafts, and saved profiles. Reset basic preserves it; Reset all restores 0. It has no effect on
 construction costs.
 
-`goldTravelTime` and `woodTravelTime` each apply to both outbound and return trips (default 4.25
+`goldTravelTime` and `woodTravelTime` each apply to both outbound and return trips (default 4.15
 seconds each way for gold and 3.5 seconds each way for wood). Initial gold travel reduction and
 Sawmill overrides apply to these values. Unrecognized profile fields are ignored.
 
@@ -209,31 +217,32 @@ for the detailed rule. Missing growth/cap fields in existing files and saved pro
 defaults; all three settings accept finite non-negative values up to 1800 seconds. Zero growth
 disables increases, and zero maximum makes new wood travel instantaneous.
 
-Every game starts with five workers, defined by a game-rule constant rather than a profile field.
-The opening action stores goldWorkers (0–5); wood gatherers are 5 minus goldWorkers and initial food
-usage is always 10. Game-profile durations remain simulation inputs. The current JSON format version
-is 2; unsupported schema versions are rejected.
+Every game starts with six workers. The opening action stores `goldWorkers` (0–6). Wood gatherers
+are six minus `goldWorkers`, and initial food usage is 12. Game-profile durations remain simulation
+inputs. The current JSON format version is 3. V2 JSON files and links offer explicit conversion; other
+earlier schema versions produce a version error.
+[Opening defaults](../src/game/gameProfile.ts) · [Import validation](../src/game/buildOrderFile.ts)
 
 Example profile using the current defaults:
 
 ```json
 {
   "basic": {
-    "goldGatherTime": 3.1,
+    "goldGatherTime": 8.4,
     "woodGatherTime": 12.1,
-    "initialGoldTravelReduction": 1,
+    "initialGoldTravelReduction": 2,
     "timeBetweenScrolls": 10
   },
   "map": {
-    "goldTravelTime": 4.25,
+    "goldTravelTime": 4.15,
     "woodTravelTime": 3.5,
     "sawmillWoodTravelTime": 0.5,
     "woodTravelTimeIncreaseBase": 0.3,
     "maxWoodTravelTime": 5
   },
   "player": {
-    "startingGold": 150,
-    "startingWood": 50,
+    "startingGold": 400,
+    "startingWood": 300,
     "baseFoodLimit": 20,
     "startingMana": 35,
     "baseManaLimit": 50,
@@ -284,9 +293,9 @@ participate in profile save/load and basic/all resets.
 Resource collection appears below the timeline, with starting resources, gathering reductions,
 food/mana settings, and player levels in the main grid. Advanced reveals travel and delay inputs;
 hidden Basic fields are preserved by imports and exports. The allocation slider lives in a fixed
-opening action at the top of Build order, ranges from 1 to 4 gold miners in whole workers, and
-cannot be removed or dragged. JSON/API allocations accept 0–5 gold miners. Moving the slider changes
-the build without changing the resource profile.
+opening action at the top of Build order, ranges from 1 to 5 gold miners in whole workers, and
+cannot be removed or dragged. JSON and API allocations accept 0–6 gold miners. Moving the slider changes
+the build without changing the resource profile. [Planner slider](../src/App.tsx)
 
 `buildOrder` begins with exactly one `{ "type": "allocate-workers", "goldWorkers": 4 }` entry,
 followed by `{ "itemId": "worker" }` catalog entries. The opening is required even when there are no
@@ -303,12 +312,12 @@ recalculates the schedule.
 
 Validation requires finite non-negative profile numbers, integer worker assignments, and strictly
 positive gathering durations. Files are limited to 1 MB, 100 subsequent actions plus the opening
-allocation, and five initial workers. Unknown additional fields are ignored. Errors leave the
+allocation, and six initial workers. Unknown additional fields are ignored. Errors leave the
 current planner state intact.
 
 ## Timed scroll commands
 
-Version 2 also accepts timed scroll commands after the opening allocation:
+Timed scroll commands go after the opening allocation:
 
 ```json
 { "type": "use-scroll", "scrollId": "gold-rush", "commandTime": 90 }
@@ -324,7 +333,7 @@ Legion's Call scroll level. Simulation uses the selected levels for each scroll'
 basic restores the selected faction's scroll levels to 1 and preserves the other faction's hidden
 scroll settings; Reset all restores all scroll levels to 1. Gold Rush and Lumber Gathering are
 Light-only; Whip and Legion's Call are Dark-only. Invalid fields, unknown scroll IDs, and scrolls
-belonging to the other faction reject the whole import. Catalog-only version 2 files are also
+belonging to the other faction reject the whole import. Catalog-only version 3 files are also
 supported. The current rules revision is defined by `GAME_RULES_VERSION` in
 `src/game/buildOrderFile.ts`.
 
@@ -336,13 +345,11 @@ including imports. Insufficient mana retains a blocked command and its requested
 warning, no mana expenditure, and no effect; it does not wait for regeneration.
 
 Gold Rush spends 50 mana at command time. Its start is command time plus 1 second. At levels 1–6 its
-duration is 30, 30.3, 30.8, 31.5, 32.4, and 33.5 seconds, and its gold cargo bonus is +10, +11, +12,
-+13, +14, and +15 respectively. Workers exiting the mine at or after start and strictly before
-finish carry the bonus, including a worker already gathering when the effect starts. A worker still
-inside at finish receives no bonus. Cargo is fixed at mine exit, so a bonus load deposited after
-expiry keeps the bonus, and a load already outside before activation receives none. Overlapping Gold
-Rush effects give a single level-dependent bonus while either is active. Construction interruption
-discards the load normally.
+duration is 30, 30.3, 30.8, 31.5, 32.4, and 33.5 seconds, and its gold cargo bonus is +14, +15, +16,
++17, +18, and +19 respectively. Workers who finish gathering at or after start and before expiry
+carry the bonus. Cargo is fixed at gathering completion, so a bonus load deposited after expiry
+keeps the bonus, including after a construction or Make idle interruption. Overlapping Gold Rush
+effects give a single level-dependent bonus while either is active. [Scroll values](../src/game/scrolls.ts)
 
 The command fields are preserved in plain and timed JSON, local drafts, and shareable links.
 Optional `timings` may accompany a scroll, but are ignored on import, just like catalog-action
@@ -447,7 +454,8 @@ sequence, and complete profile. Calculated timings are always omitted, regardles
 checkbox; required scroll command timestamps remain. Successful copying closes the menu and shows a
 notice. If clipboard access fails, the menu stays open with the link selected for manual copying.
 
-Open the copied URL in a browser to restore the build order and profile automatically. Changes to
+Open a current v3 URL in a browser to restore the build order and profile automatically. V2 URLs
+offer the conversion choices described below. Changes to
 the URL fragment in an already-open planner also load the new shared order. Imports reuse JSON
 validation and current catalog/simulation rules; saved timings are ignored. Different game-rules
 revisions warn without blocking. Invalid or unsupported links display an error and leave the current
@@ -458,17 +466,18 @@ without adding a history entry, preserving the path, query, and other fragment p
 then restores the latest saved draft and profile, including subsequent edits. Invalid links remain
 in the address. Use Copy link to share the current plan again.
 
-Links use the current page's origin, path, and query, with `#build=2.<payload>` as the fragment. The
+Links use the current page's origin, path, and query, with `#build=3.<payload>` as the fragment. The
 payload is the compact JSON document compressed with zlib (the existing pako dependency), then
 encoded as URL-safe base64 without padding. The prefix versions the link encoding alongside JSON
-format version 2. The payload includes its own game-rules revision. No hosting service or server
+format version 3. The payload includes its own game-rules revision. No hosting service or server
 storage is
 involved. Recipients need access to the same planner address; localhost links require their own
 reachable planner at that address.
 
 Generated URLs are limited to 16,000 characters; larger orders should use JSON files. Decoding also
 bounds the compressed payload and decompressed JSON size before running the existing validator.
-`serializeBuildOrder` and `parseBuildOrder` remain shared by both file and link transports.
+Files and links share document validation and v2 conversion rules in
+[buildOrderFile.ts](../src/game/buildOrderFile.ts); ordinary persistence stays v3-only.
 
 ## Resources collected events
 
@@ -592,9 +601,12 @@ event/scroll command times from 00:00 to 29:59. Simulation and graphs stop at 30
 that would finish or return their builder after 30:00 remain blocked; scrolls whose effects would
 finish after the horizon are also blocked. Profile durations must be within 0–1,800 seconds
 (gathering base durations must remain positive). A conservative gathering-work estimate rejects
-profiles that could exceed the runtime budget of 200,000 simulation steps. Graphs use at most 361
-regular samples, with bounded action timestamps added for food/mana discontinuities. These checks
-apply to editing, import/export, links and draft restore/save.
+profiles that could exceed the [normal simulation budget](../src/game/plannerLimits.ts).
+The [worker simulator](../src/game/resourceSimulation.ts) allows extra runtime work for plans
+with Whip, which can speed up both gold slots. Graphs use at most 361 regular samples, with
+bounded action timestamps added for food/mana discontinuities. These checks apply to editing,
+import/export, links and draft restore/save.
+
 ### Bring wood back
 
 An immediate return is stored as `{ "type": "bring-wood-back-to-base", "commandTime": 8, "mode": "immediate" }`.
@@ -602,3 +614,41 @@ To wait for a target, use `"mode": "target"` and a positive whole-number `"targe
 Drafts, JSON files, and share links store the command. The planner recalculates the selected
 worker, deposit, and any interruption from the current build order and profile. An imported target
 above the current profile's maximum stays visible as a blocked event so it can be edited.
+
+## Importing a v2 build
+
+A valid v2 JSON file or shared link opens **Old economy build order** before changing your draft or active profile.
+Choose **Convert to new economy** to use the current economy, **Open in old economy planner** to inspect the
+original build in a new tab, or **Cancel** to keep working. Escape and clicking the backdrop also
+cancel. Malformed files are rejected before this choice.
+
+Conversion replaces the first Worker (Light) or Slave (Dark) recruitment with the sixth starting
+worker, even when that recruitment appears after T2. All other rows and their order are retained.
+If the old opening has fewer than four gold miners, the extra worker goes to gold; otherwise it
+goes to wood. Starting gold becomes 400 plus the difference from the old 150 default; starting wood
+becomes 300 plus the difference from the old 50 default. Missing resource fields use those old
+defaults, so they become 400/300. Basic gold gathering time resets to 8.4 seconds. Other supported
+profile values, including food limit, levels, mana, map settings and delays, remain unchanged.
+[Conversion and validation](../src/game/buildOrderFile.ts)
+
+Authored event times and construction overrides remain unchanged. Calculated timings are ignored
+and recalculated under v3. Errors remain visible for manual correction; conversion does not add
+prerequisites or repair timings. The imported faction's working draft and active profile are
+replaced only when recalculation succeeds; the other faction and personal saved profiles remain
+intact. Subsequent saving, export and sharing use v3 and do not repeat worker removal.
+
+Legacy handoff opens [the Luckman planner](https://luckman.github.io/wl-build-order-planner/)
+using the original v2 data. If it cannot fit the supported share-link limit, the
+legacy homepage opens and the current planner tells you to import the original JSON file there.
+Cancellation and legacy handoff preserve the current draft and profile. Browser-storage migration
+follows the existing per-origin rules. The [organization planner](https://warlegends-planner.github.io/)
+uses its own storage and new-economy defaults on a first ordinary visit. No Luckman drafts or
+personal profiles are copied or cleared. Profiles explicitly embedded in imported builds are retained.
+
+For shared links, successful conversion removes only the applied `build` fragment parameter,
+preserving unrelated parameters. Reload then restores the converted v3 draft. Cancellation,
+Escape, backdrop dismissal, legacy handoff, and recalculation failure retain the original v2
+fragment; refreshing offers the choice again. A newer link arriving during recalculation keeps
+its own fragment and import choice. Legacy handoff carries the original encoded v2 payload.
+V2 framing and its JSON document version must agree. The existing link-size and decompression
+limits apply to both supported versions. [Link transport](../src/game/shareableLink.ts)

@@ -41,7 +41,7 @@ test.each([293, 305])("a %ss wood load extends the projection through the move a
 })
 
 test.each([undefined, 3])("a move to gold rejects the full request under a limit of %s", explicitLimit => {
-    const settings = { ...economy, workerCount: 5, goldWorkers: 3, woodWorkers: 2 }
+    const settings = { ...economy, workerCount: 5, goldWorkers: 3, woodWorkers: 2, goldGatherTime: 8 }
     const limits = explicitLimit === undefined ? [] : [createGoldMinerLimit({ type: "limit-gold-miners", commandTime: 0, limit: explicitLimit })]
     const result = simulate([...limits, moveToGold(1, 2)], settings)
 
@@ -193,14 +193,16 @@ test("editing a later limit recalculates a pending move to gold and its deliveri
 })
 
 test.each(["light", "dark"] as const)("%s miners complete queued gold deliveries before moving to wood", faction => {
-    const result = simulate([move(1, 2)], economy, faction)
-    expect(result.plan[0]).toMatchObject({ commandTime: 1, finishTime: 14, manualMove: { completed: 2 } })
-    expect(result.deliveries.slice(0, 2)).toMatchObject([
-        { time: 11, gold: economy.goldPerTrip, wood: 0 },
-        { time: 14, gold: economy.goldPerTrip, wood: 0 },
+    const settings = { ...economy, workerCount: 3, goldWorkers: 3 }
+    const result = simulate([move(1, 3)], settings, faction)
+    expect(result.plan[0]).toMatchObject({ commandTime: 1, finishTime: 14, manualMove: { completed: 3 } })
+    expect(result.deliveries.slice(0, 3)).toMatchObject([
+        { time: 11, worker: 0, gold: settings.goldPerTrip, wood: 0 },
+        { time: 11, worker: 1, gold: settings.goldPerTrip, wood: 0 },
+        { time: 14, worker: 2, gold: settings.goldPerTrip, wood: 0 },
     ])
-    expect(workerAllocationAt(economy, result.orderedPlan, 11)).toMatchObject({ gold: 1, wood: 1 })
-    expect(workerAllocationAt(economy, result.orderedPlan, 14)).toMatchObject({ gold: 0, wood: 2 })
+    expect(workerAllocationAt(settings, result.orderedPlan, 11)).toMatchObject({ gold: 1, wood: 2 })
+    expect(workerAllocationAt(settings, result.orderedPlan, 14)).toMatchObject({ gold: 0, wood: 3 })
 })
 
 test("a late standalone manual move projects far enough to finish the pending delivery", () => {
@@ -226,13 +228,14 @@ test("earlier pending moves take the worker before a same-time new move", () => 
 })
 
 test("leaving the source closes a partial move and a worker returning to gold does not restart it", () => {
-    const idle = createWorkerEvent({ type: "make-idle", commandTime: 12, count: 2 }, "light")
-    const active = createWorkerEvent({ type: "make-active", commandTime: 13, count: 2 }, "light")
-    const result = simulate([move(1, 2), idle, active])
+    const settings = { ...economy, workerCount: 3, goldWorkers: 3 }
+    const idle = createWorkerEvent({ type: "make-idle", commandTime: 12, count: 3 }, "light")
+    const active = createWorkerEvent({ type: "make-active", commandTime: 13, count: 3 }, "light")
+    const result = simulate([move(1, 3), idle, active], settings)
     expect(result.plan[0].manualMove).toEqual({
-        completed: 1, endTime: 12, reason: "Only 0 source workers remain for 1 outstanding.",
+        completed: 2, endTime: 12, reason: "Only 0 source workers remain for 1 outstanding.",
     })
-    expect(workerAllocationAt(economy, result.orderedPlan, 45)).toMatchObject({ gold: 1, wood: 1 })
+    expect(workerAllocationAt(settings, result.orderedPlan, 45)).toMatchObject({ gold: 1, wood: 2 })
 })
 
 test("manual moves run before automatic switches and the same worker cannot bounce back", () => {

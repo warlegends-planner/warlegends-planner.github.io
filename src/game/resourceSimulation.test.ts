@@ -89,16 +89,16 @@ test("zero sawmill travel still advances through gathering and delivers wood", (
     expect(simulation.deliveries.map(({ time }) => time)).toEqual([16, 28])
 })
 
-test("gold mine serializes workers that arrive at the same time", () => {
-    expect(createDeliveries(settings, 20).map(({ time, gold }) => [time, gold])).toEqual([
-        [10, 50],
-        [13, 50],
-        [16, 50],
-        [19, 50],
+test("gold mine admits two workers with only the first opening trip shortened", () => {
+    expect(createDeliveries(settings, 20).map(({ time, gold, worker }) => [time, gold, worker])).toEqual([
+        [10, 50, 0],
+        [11, 50, 1],
+        [13, 50, 2],
+        [14, 50, 3],
     ])
 })
 
-test("only initial gold miners receive the shorter opening trip to the mine", () => {
+test("the first opening gold miner uses normal travel on later trips", () => {
     const deliveries = createDeliveries({ ...settings, workerCount: 1, goldWorkers: 1, goldGatherTime: 3.1 }, 22)
 
     expect(deliveries.map(({ time }) => time)).toEqual([10.1, 21.2])
@@ -186,7 +186,7 @@ test("ordinary builders exclude idle workers and prefer wood before eligible gol
     const wood = requireBuilder(simulation)
     expect(wood.assignment).toBe("wood")
     simulation.construct(wood, 30)
-    expect(simulation.selectBuilder()).toBeUndefined() // Gold worker is still inside the mine.
+    expect(simulation.selectBuilder()?.assignment).toBe("gold")
     simulation.advanceTo(7)
     expect(simulation.selectBuilder()?.assignment).toBe("gold")
 })
@@ -259,23 +259,23 @@ test("an outbound wood worker starts a full load after construction, including a
 
 test("taking a queued gold worker does not reserve or block the mine", () => {
     const simulation = new WorkerEconomy(settings)
-    simulation.advanceTo(4)
-    expect(simulation.selectBuilder()?.id).toBe(1)
+    simulation.advanceTo(5)
+    expect(simulation.selectBuilder()?.id).toBe(2)
     simulation.construct(requireBuilder(simulation), 30)
     simulation.advanceTo(20)
     expect(simulation.deliveries.map(({ time, worker }) => [time, worker])).toEqual([
         [10, 0],
-        [13, 2],
-        [16, 3],
+        [11, 1],
+        [13, 3],
     ])
 })
 
-test("interrupting a gold return discards cargo and restarts mining after construction travel", () => {
+test("interrupting a gold return preserves cargo through construction travel", () => {
     const simulation = new WorkerEconomy({ ...settings, workerCount: 1, goldWorkers: 1 })
     simulation.advanceTo(7)
     simulation.construct(requireBuilder(simulation), 30)
-    simulation.advanceTo(51.9)
+    simulation.advanceTo(48.9)
     expect(simulation.deliveries).toEqual([])
-    simulation.advanceTo(52)
-    expect(simulation.deliveries).toEqual([{ time: 52, gold: 50, wood: 0, worker: 0 }])
+    simulation.advanceTo(49)
+    expect(simulation.deliveries).toEqual([{ time: 49, gold: 50, wood: 0, worker: 0 }])
 })

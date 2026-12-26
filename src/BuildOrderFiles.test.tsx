@@ -2,16 +2,18 @@ import { initialPlayerLevels } from "./game/playerLevels"
 import { trackEvent } from "./analytics"
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import App from "./App"
-import { GAME_RULES_VERSION } from "./game/buildOrderFile"
-import { createShareableLink, parseShareableLink } from "./game/shareableLink"
+import { FILE_VERSION, GAME_RULES_VERSION, parseBuildOrder } from "./game/buildOrderFile"
+import { createShareableLink, parseShareableLink, createLegacyBuildOrderLink } from "./game/shareableLink"
 import { initialGameProfile } from "./game/gameProfile"
 import { factions } from "./game/gameData"
 import { simulateBuildOrder } from "./game/buildSimulation"
 import { economyFromProfile } from "./game/gameProfile"
+import { workerAllocationAt } from "./game/resourceSimulation"
 import { draftStorageKey } from "./game/draftStorage"
-import { profileStorageKey } from "./game/profileStorage"
+import { profileStorageKey, saveProfile } from "./game/profileStorage"
 import "@testing-library/jest-dom"
 import { inflate } from "pako"
+import legacyBuildV2 from "./game/__fixtures__/legacyBuildV2.json"
 
 jest.mock("./analytics", () => ({ trackEvent: jest.fn() }))
 beforeEach(() => jest.clearAllMocks())
@@ -75,7 +77,7 @@ test("success notices stay for five seconds after the latest operation and suppo
 
 test("shared-link error popups also disappear after five seconds", () => {
     jest.useFakeTimers()
-    window.history.replaceState(null, "", "#build=2.invalid!")
+    window.history.replaceState(null, "", "#build=3.invalid!")
     try {
         render(<App />)
         expect(screen.getByRole("alert").classList.contains("file-notice-error")).toBe(true)
@@ -87,12 +89,12 @@ test("shared-link error popups also disappear after five seconds", () => {
 })
 
 test.each([
-    ["light", "10 workers T2 on basic account", ["worker", "worker", "worker", "worker", "barracks", "farm", "worker", "castle-lvl-2"]],
-    ["light", "10 workers T2 with swordsman", ["worker", "worker", "worker", "barracks", "worker", "farm", "worker", "swordsman", "castle-lvl-2"]],
-    ["dark", "10 slaves T2 on basic account", ["slave", "slave", "slave", "slave", "barracks", "pigsty", "slave", "citadel-lvl-2"]],
-    ["dark", "10 slaves T2 with goon", ["slave", "slave", "slave", "barracks", "slave", "pigsty", "slave", "goon", "citadel-lvl-2"]],
-    ["dark", "11 slaves T2 on basic account", ["slave", "slave", "sawmill", "slave", "slave", "pigsty", "slave", "barracks", "slave", "citadel-lvl-2"]],
-] as const)("%s template %s keeps the entire game profile and persists the exact order", (faction, name, ids) => {
+    ["light", "10 workers T2 on basic account", 10, ["worker", "worker", "worker", "barracks", "farm", "worker", "castle-lvl-2"]],
+    ["light", "10 workers T2 with swordsman", 10, ["worker", "worker", "barracks", "worker", "farm", "worker", "swordsman", "castle-lvl-2"]],
+    ["dark", "10 slaves T2 on basic account", 10, ["slave", "slave", "slave", "barracks", "pigsty", "slave", "citadel-lvl-2"]],
+    ["dark", "10 slaves T2 with goon", 10, ["slave", "slave", "barracks", "slave", "pigsty", "slave", "goon", "citadel-lvl-2"]],
+    ["dark", "11 slaves T2 on basic account", 11, ["slave", "sawmill", "slave", "slave", "pigsty", "slave", "barracks", "slave", "citadel-lvl-2"]],
+] as const)("%s template %s opens with four gold and two wood and reaches the advertised total", (faction, name, workerTotal, ids) => {
     const confirm = jest.spyOn(window, "confirm").mockReturnValue(true)
     const profile = {
         ...initialGameProfile,
@@ -101,21 +103,31 @@ test.each([
         player: { ...initialGameProfile.player, startingGold: 777, workerLevel: 12 },
         delays: { ...initialGameProfile.delays, orderDelay: 2 },
     }
-    window.localStorage.setItem(profileStorageKey(faction), JSON.stringify(profile))
+    saveProfile(faction, profile)
     try {
         const { unmount } = render(<App />)
         fireEvent.click(screen.getByRole("button", { name: faction === "light" ? "Light" : "Dark", exact: true }))
         fireEvent.click(screen.getByText("Share / Import"))
         fireEvent.click(screen.getByRole("button", { name, exact: true }))
         expect(confirm).not.toHaveBeenCalled()
-        const goldWorkers = name === "11 slaves T2 on basic account" ? 4 : 3
-        const expected = [{ type: "allocate-workers", goldWorkers }, ...ids.map(itemId => ({ itemId }))]
-        expect(JSON.parse(window.localStorage.getItem(draftStorageKey(faction))!).buildOrder).toEqual(expected)
+        const expected = [{ type: "allocate-workers", goldWorkers: 4 }, ...ids.map(itemId => ({ itemId }))]
+        const storedDraft = window.localStorage.getItem(draftStorageKey(faction))!
+        expect(JSON.parse(storedDraft).buildOrder).toEqual(expected)
         expect(JSON.parse(window.localStorage.getItem(profileStorageKey(faction))!).gameProfile).toEqual(profile)
-        expect((screen.getByRole("slider", { name: "Initial gold miners" }) as HTMLInputElement).value).toBe(String(goldWorkers))
+        expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 2")).toBeVisible()
         expect((screen.getByText("Share / Import").parentElement as HTMLDetailsElement).open).toBe(false)
+
+        const { buildOrder, opening } = parseBuildOrder(storedDraft)
+        const economy = economyFromProfile(initialGameProfile, opening)
+        const result = simulateBuildOrder(buildOrder, economy, economy.workerCount * 2, initialGameProfile.player.baseFoodLimit,
+            economy.foodPerFarm, factions[faction].startingTownHall)
+        const tierTwo = result.plan.at(-1)!
+        expect(tierTwo).toMatchObject({ blocked: false, startTime: expect.any(Number) })
+        expect(workerAllocationAt(economy, result.orderedPlan, tierTwo.startTime!).total).toBe(workerTotal)
+
         unmount()
         render(<App />)
+        expect(screen.getByText("Initial gold miners: 4 · Initial wood gatherers: 2")).toBeVisible()
         expect(screen.getAllByRole("button", { name: faction === "light" ? "Remove Worker" : "Remove Slave", exact: true })).toHaveLength(ids.filter(id => id === "worker" || id === "slave").length)
         expect(screen.getByRole("button", { name: faction === "light" ? "Remove Castle lvl 2" : "Remove Citadel lvl 2" })).toBeTruthy()
         expect(JSON.parse(window.localStorage.getItem(draftStorageKey(faction))!).buildOrder).toEqual(expected)
@@ -179,10 +191,10 @@ test("opening a shared link restores the plan and recalculates it; invalid hash 
     expect(trackEvent).toHaveBeenLastCalledWith("open-build-link")
     fireEvent.change(screen.getByLabelText("Starting gold"), { target: { value: "333" } })
     expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("333")
-    window.history.replaceState(null, "", "#build=2.invalid!")
+    window.history.replaceState(null, "", "#build=3.invalid!")
     fireEvent(window, new Event("hashchange"))
     expect(screen.getByRole("alert").textContent).toContain("invalid")
-    expect(window.location.hash).toBe("#build=2.invalid!")
+    expect(window.location.hash).toBe("#build=3.invalid!")
     expect(trackEvent).toHaveBeenCalledTimes(2)
     fireEvent.change(screen.getByLabelText("Starting gold"), { target: { value: "334" } })
     expect(trackEvent).toHaveBeenCalledTimes(2)
@@ -285,7 +297,7 @@ test("Copy link copies the current profile without timings and closes the menu",
         expect(sharedDocument.buildOrder).toEqual([{ type: "allocate-workers", goldWorkers: 3 }, { itemId: "worker" }])
         expect(result.gameProfile.player.startingGold).toBe(777)
         expect(result.opening.goldWorkers).toBe(3)
-        expect(5 - result.opening.goldWorkers).toBe(2)
+        expect(economyFromProfile(result.gameProfile, result.opening).woodWorkers).toBe(3)
         writeText.mockRejectedValueOnce(new Error("Clipboard blocked"))
         fireEvent.click(screen.getByText("Share / Import"))
         fireEvent.click(screen.getByRole("button", { name: "Copy link" }))
@@ -301,7 +313,7 @@ test("Copy link copies the current profile without timings and closes the menu",
 
 function documentText() {
     return {
-        format: "wl-build-order", version: 2, gameRulesVersion: GAME_RULES_VERSION, faction: "dark",
+        format: "wl-build-order", version: FILE_VERSION, gameRulesVersion: GAME_RULES_VERSION, faction: "dark",
         gameProfile: {
             basic: { goldGatherTime: 3.1, woodGatherTime: 12.1, initialGoldTravelReduction: 1 },
             map: { ...initialGameProfile.map, goldTravelTime: 4, woodTravelTime: 4, sawmillWoodTravelTime: 0.5 },
@@ -323,6 +335,241 @@ function upload(text: string) {
     fireEvent.change(screen.getByLabelText("Import build order JSON"), { target: { files: [file] } })
 }
 
+test("a v2 JSON import offers explicit conversion while cancellation keeps the preview plan", async () => {
+    const worker = factions.light.items.find(item => item.id === "worker")!
+    const plan = simulateBuildOrder([worker], economyFromProfile(initialGameProfile), 10, 20, 20, "Castle").plan
+    const previewUrl = createShareableLink(window.location.href, "light", initialGameProfile, plan)
+    window.history.replaceState(null, "", previewUrl)
+    render(<App />)
+
+    const originalDraft = window.localStorage.getItem(draftStorageKey("light"))
+    window.history.replaceState(null, "", "#build=1.invalid")
+    fireEvent(window, new Event("hashchange"))
+    expect(screen.getByRole("alert")).toHaveTextContent("Unsupported shareable link version")
+    expect(screen.getByRole("button", { name: "Remove Worker" })).toBeTruthy()
+
+    fireEvent.click(screen.getByText("Share / Import"))
+    upload(JSON.stringify(legacyBuildV2.document))
+    const dialog = await screen.findByRole("dialog", { name: "Old economy build order" })
+    expect(dialog).toHaveTextContent("timing errors")
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus()
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }))
+    expect(screen.getByRole("button", { name: "Remove Worker" })).toBeTruthy()
+    expect(window.localStorage.getItem(draftStorageKey("light"))).toBe(originalDraft)
+    expect(window.localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+})
+
+test.each(["light", "dark"] as const)("v2 %s JSON converts explicitly, retains errors, and preserves the other faction and personal profiles", async faction => {
+    const worker = faction === "light" ? "worker" : "slave"
+    saveProfile("light", initialGameProfile)
+    saveProfile("dark", initialGameProfile)
+    const savedProfiles = [localStorage.getItem(profileStorageKey("light")), localStorage.getItem(profileStorageKey("dark"))]
+    const { unmount } = render(<App />)
+    const other = faction === "light" ? "dark" : "light"
+    fireEvent.click(screen.getByRole("button", { name: other === "light" ? "Light" : "Dark", exact: true }))
+    const untouched = localStorage.getItem(draftStorageKey(other))
+    const doc = { ...legacyBuildV2.document, faction, buildOrder: [
+        { type: "allocate-workers", goldWorkers: 3 }, { itemId: worker }, { itemId: worker },
+        { type: "unit-is-killed", unitId: faction === "light" ? "swordsman" : "goon", commandTime: 0.5 },
+    ] }
+    fireEvent.click(screen.getByText("Share / Import"))
+    upload(JSON.stringify(doc))
+    const dialog = await screen.findByRole("dialog", { name: "Old economy build order" })
+    expect(localStorage.getItem(draftStorageKey(other))).toBe(untouched)
+    fireEvent.click(within(dialog).getByRole("button", { name: "Convert to new economy" }))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Converted to v3"))
+    expect(screen.getAllByRole("button", { name: `Remove ${faction === "light" ? "Worker" : "Slave"}` })).toHaveLength(1)
+    expect(screen.getByText(/Initial gold miners: 4 · Initial wood gatherers: 2/)).toBeTruthy()
+    expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("400")
+    expect((screen.getByLabelText("Starting wood") as HTMLInputElement).value).toBe("300")
+    expect(screen.getByRole("button", { name: "Remove Unit is killed" }).closest("li")).toHaveTextContent(/requires a living .* at this timestamp/)
+    expect(localStorage.getItem(draftStorageKey(other))).toBe(untouched)
+    expect([localStorage.getItem(profileStorageKey("light")), localStorage.getItem(profileStorageKey("dark"))]).toEqual(savedProfiles)
+    unmount()
+    render(<App />)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getAllByRole("button", { name: `Remove ${faction === "light" ? "Worker" : "Slave"}` })).toHaveLength(1)
+})
+
+test.each(["Escape", "backdrop"])("v2 JSON %s dismissal restores focus and leaves state unchanged", async dismissal => {
+    render(<App />)
+    fireEvent.click(screen.getByText("Share / Import"))
+    const original = localStorage.getItem(draftStorageKey("light"))
+    upload(JSON.stringify(legacyBuildV2.document))
+    const dialog = await screen.findByRole("dialog", { name: "Old economy build order" })
+    const cancel = within(dialog).getByRole("button", { name: "Cancel" })
+    fireEvent.keyDown(cancel, { key: "Tab" })
+    expect(within(dialog).getByRole("button", { name: "Open in old economy planner" })).toHaveFocus()
+    fireEvent.keyDown(document.activeElement!, { key: "Tab", shiftKey: true })
+    expect(cancel).toHaveFocus()
+    if (dismissal === "Escape") fireEvent.keyDown(cancel, { key: "Escape" })
+    else fireEvent.mouseDown(dialog.parentElement!)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByText("Share / Import")).toHaveFocus()
+    expect(localStorage.getItem(draftStorageKey("light"))).toBe(original)
+    expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+})
+
+test("v2 JSON legacy handoff carries the original document and leaves the draft unchanged", async () => {
+    const open = jest.spyOn(window, "open").mockImplementation(() => null)
+    try {
+        render(<App />)
+        const before = localStorage.getItem(draftStorageKey("light"))
+        fireEvent.click(screen.getByText("Share / Import"))
+        upload(JSON.stringify(legacyBuildV2.document))
+        const dialog = await screen.findByRole("dialog", { name: "Old economy build order" })
+        fireEvent.click(within(dialog).getByRole("button", { name: "Open in old economy planner" }))
+        const url = new URL(open.mock.calls[0][0] as string)
+        expect(url.origin + url.pathname).toBe("https://luckman.github.io/wl-build-order-planner/")
+        const payload = new URLSearchParams(url.hash.slice(1)).get("build")!
+        expect(payload.startsWith("2.")).toBe(true)
+        const bytes = Uint8Array.from(atob(payload.slice(2).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))
+        expect(JSON.parse(inflate(bytes, { to: "string" }))).toEqual(legacyBuildV2.document)
+        expect(localStorage.getItem(draftStorageKey("light"))).toBe(before)
+        expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+    } finally { open.mockRestore() }
+})
+
+test("oversized v2 JSON opens the legacy homepage with original-file instructions", async () => {
+    // Deterministic, poorly compressible metadata is valid but cannot fit a legacy URL.
+    let state = 12345
+    const metadata = Array.from({ length: 40000 }, () => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+        return String.fromCharCode(33 + (state >>> 16) % 90)
+    }).join("")
+    const open = jest.spyOn(window, "open").mockImplementation(() => null)
+    try {
+        render(<App />)
+        fireEvent.click(screen.getByText("Share / Import"))
+        upload(JSON.stringify({ ...legacyBuildV2.document, metadata }))
+        const dialog = await screen.findByRole("dialog", { name: "Old economy build order" })
+        fireEvent.click(within(dialog).getByRole("button", { name: "Open in old economy planner" }))
+        expect(open).toHaveBeenCalledWith("https://luckman.github.io/wl-build-order-planner/", "_blank", "noopener,noreferrer")
+        expect(screen.getByRole("status")).toHaveTextContent("Import the original JSON file")
+        expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+    } finally { open.mockRestore() }
+})
+
+test("malformed v2 JSON is rejected before any conversion choice or state change", async () => {
+    render(<App />)
+    const before = localStorage.getItem(draftStorageKey("light"))
+    fireEvent.click(screen.getByText("Share / Import"))
+    upload(JSON.stringify({ ...legacyBuildV2.document, buildOrder: [{ type: "allocate-workers", goldWorkers: 6 }] }))
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("starting worker count of 5"))
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(localStorage.getItem(draftStorageKey("light"))).toBe(before)
+    expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+})
+
+test("the fixed v2 shared link waits for a choice, converts, consumes only build, and reloads as v3", async () => {
+    window.history.replaceState(null, "", `${legacyBuildV2.hash}&view=timeline`)
+    const { unmount } = render(<App />)
+    const dialog = screen.getByRole("dialog", { name: "Old economy build order" })
+    expect(screen.getByRole("button", { name: "Light", exact: true })).toHaveClass("selected")
+    expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+    fireEvent.click(within(dialog).getByRole("button", { name: "Convert to new economy" }))
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByRole("button", { name: "Dark", exact: true })).toHaveClass("selected")
+    expect(screen.getByRole("status")).toHaveTextContent("Converted to v3")
+    expect(window.location.hash).toBe("#view=timeline")
+    expect(screen.queryByRole("button", { name: "Remove Slave" })).toBeNull()
+    expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("400")
+    const saved = localStorage.getItem(draftStorageKey("dark"))!
+    expect(JSON.parse(saved).version).toBe(3)
+    unmount()
+    render(<App />)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByRole("button", { name: "Dark", exact: true })).toHaveClass("selected")
+    expect(localStorage.getItem(draftStorageKey("dark"))).toBe(saved)
+})
+
+test.each(["Cancel", "Escape", "backdrop"])("v2 link %s retains the fragment and restored state and offers again after reload", action => {
+    window.history.replaceState(null, "", legacyBuildV2.hash)
+    const { unmount } = render(<App />)
+    const before = localStorage.getItem(draftStorageKey("light"))
+    const dialog = screen.getByRole("dialog", { name: "Old economy build order" })
+    if (action === "Cancel") fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }))
+    else if (action === "Escape") fireEvent.keyDown(dialog, { key: "Escape" })
+    else fireEvent.mouseDown(dialog.parentElement!)
+    expect(window.location.hash).toBe(legacyBuildV2.hash)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(localStorage.getItem(draftStorageKey("light"))).toBe(before)
+    expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+    unmount()
+    render(<App />)
+    expect(screen.getByRole("dialog", { name: "Old economy build order" })).toBeTruthy()
+})
+
+test("v2 link legacy handoff preserves the exact original payload and current draft", () => {
+    window.history.replaceState(null, "", legacyBuildV2.hash)
+    const open = jest.spyOn(window, "open").mockImplementation(() => null)
+    try {
+        render(<App />)
+        const before = localStorage.getItem(draftStorageKey("light"))
+        fireEvent.click(screen.getByRole("button", { name: "Open in old economy planner" }))
+        expect(open).toHaveBeenCalledWith(`https://luckman.github.io/wl-build-order-planner/${legacyBuildV2.hash}`, "_blank", "noopener,noreferrer")
+        expect(window.location.hash).toBe(legacyBuildV2.hash)
+        expect(localStorage.getItem(draftStorageKey("light"))).toBe(before)
+        expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+    } finally { open.mockRestore() }
+})
+
+test.each(["light", "dark"] as const)("converted %s link preserves errors, other drafts and profiles and shares as v3 without repeating conversion", async faction => {
+    const worker = faction === "light" ? "worker" : "slave"
+    saveProfile("light", initialGameProfile)
+    saveProfile("dark", initialGameProfile)
+    const profiles = [localStorage.getItem(profileStorageKey("light")), localStorage.getItem(profileStorageKey("dark"))]
+    const writeText = jest.fn().mockResolvedValue(undefined)
+    const clipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard")
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
+    try {
+        const { unmount } = render(<App />)
+        const other = faction === "light" ? "dark" : "light"
+        fireEvent.click(screen.getByRole("button", { name: other === "light" ? "Light" : "Dark", exact: true }))
+        const otherDraft = localStorage.getItem(draftStorageKey(other))
+        const doc = { ...legacyBuildV2.document, faction, buildOrder: [
+            { type: "allocate-workers", goldWorkers: 2 }, { itemId: worker }, { itemId: worker },
+            { type: "unit-is-killed", unitId: faction === "light" ? "swordsman" : "goon", commandTime: 0.5 },
+        ] }
+        window.history.replaceState(null, "", new URL(createLegacyBuildOrderLink(JSON.stringify(doc))).hash)
+        fireEvent(window, new Event("hashchange"))
+        fireEvent.click(screen.getByRole("button", { name: "Convert to new economy" }))
+        expect(screen.getByRole("button", { name: "Remove Unit is killed" }).closest("li")).toHaveTextContent("requires a living")
+        expect(localStorage.getItem(draftStorageKey(other))).toBe(otherDraft)
+        expect([localStorage.getItem(profileStorageKey("light")), localStorage.getItem(profileStorageKey("dark"))]).toEqual(profiles)
+        fireEvent.click(screen.getByText("Share / Import"))
+        fireEvent.click(screen.getByRole("button", { name: "Copy link" }))
+        await waitFor(() => expect(writeText).toHaveBeenCalled())
+        const hash = new URL(writeText.mock.calls[0][0]).hash
+        expect(hash).toMatch(/^#build=3\./)
+        const shared = parseShareableLink(hash)!
+        expect(shared.buildOrder.filter(item => item.id === worker)).toHaveLength(1)
+        expect(shared.opening.goldWorkers).toBe(3)
+        expect(shared.buildOrder.at(-1)).toMatchObject({ commandTime: 0.5 })
+        unmount()
+        window.history.replaceState(null, "", hash)
+        render(<App />)
+        expect(screen.queryByRole("dialog")).toBeNull()
+        expect(screen.getAllByRole("button", { name: `Remove ${faction === "light" ? "Worker" : "Slave"}` })).toHaveLength(1)
+    } finally {
+        if (clipboard) Object.defineProperty(navigator, "clipboard", clipboard)
+        else delete (navigator as any).clipboard
+    }
+})
+
+test("a newer invalid link closes a stale v2 choice and leaves the current draft intact", () => {
+    window.history.replaceState(null, "", legacyBuildV2.hash)
+    render(<App />)
+    const before = localStorage.getItem(draftStorageKey("light"))
+    expect(screen.getByRole("dialog", { name: "Old economy build order" })).toBeTruthy()
+    window.history.replaceState(null, "", "#build=2.invalid!")
+    fireEvent(window, new Event("hashchange"))
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByRole("alert")).toHaveTextContent("invalid or incomplete")
+    expect(localStorage.getItem(draftStorageKey("light"))).toBe(before)
+    expect(localStorage.getItem(draftStorageKey("dark"))).toBeNull()
+})
+
 test("Reset all restores every imported profile group while retaining faction, order, and advanced visibility", async () => {
     const original = Object.getOwnPropertyDescriptor(navigator, "clipboard")
     const writeText = jest.fn().mockResolvedValue(undefined)
@@ -340,14 +587,14 @@ test("Reset all restores every imported profile group while retaining faction, o
         await waitFor(() => expect(screen.getByRole("button", { name: "Dark", exact: true }).classList.contains("selected")).toBe(true))
         fireEvent.click(screen.getByRole("button", { name: "Reset all" }))
         expect(screen.queryByLabelText("Gold travel time (seconds each way)")).toBeNull()
-        expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("150")
-        expect((screen.getByLabelText("Starting wood") as HTMLInputElement).value).toBe("50")
-        expect(screen.getByText("Initial gold miners: 2 · Initial wood gatherers: 3")).toBeTruthy()
+        expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("400")
+        expect((screen.getByLabelText("Starting wood") as HTMLInputElement).value).toBe("300")
+        expect(screen.getByText("Initial gold miners: 2 · Initial wood gatherers: 4")).toBeTruthy()
         expect(screen.getByRole("button", { name: "Dark", exact: true }).classList.contains("selected")).toBe(true)
         expect(screen.getAllByRole("button", { name: "Remove Goon" })).toHaveLength(2)
         fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
         for (const [label, value] of [
-            ["Gold travel time (seconds each way)", "4.25"], ["Map: Wood travel time (seconds each way)", "3.5"],
+            ["Gold travel time (seconds each way)", "4.15"], ["Map: Wood travel time (seconds each way)", "3.5"],
             ["Sawmill wood travel time (seconds)", "0.5"], ["Construction start delay (seconds)", "3"],
             ["Order delay (seconds)", "1"],
         ]) expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe(value)
@@ -383,8 +630,8 @@ test("import replaces faction, profile and order, recalculates timings and prese
     fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
     expect((screen.getByLabelText("Starting gold") as HTMLInputElement).value).toBe("2000")
     expect((screen.getByLabelText("Initial gold miners") as HTMLInputElement).value).toBe("2")
-    expect(screen.getByText("Initial gold miners: 2 · Initial wood gatherers: 3")).toBeTruthy()
-    expect((screen.getByRole("slider", { name: "Initial gold miners" }) as HTMLInputElement).max).toBe("4")
+    expect(screen.getByText("Initial gold miners: 2 · Initial wood gatherers: 4")).toBeTruthy()
+    expect((screen.getByRole("slider", { name: "Initial gold miners" }) as HTMLInputElement).max).toBe("5")
     expect((screen.getByLabelText("Base food limit") as HTMLInputElement).value).toBe("30")
     expect((screen.getByLabelText("Construction start delay (seconds)") as HTMLInputElement).value).toBe("2")
     expect((screen.getByLabelText("Order delay (seconds)") as HTMLInputElement).value).toBe("2.5")
@@ -404,13 +651,13 @@ test("import replaces faction, profile and order, recalculates timings and prese
     upload(JSON.stringify(invalidModifier))
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Construction time modifier is only available"))
     expect(order.getAllByRole("button", { name: "Remove Goon" })).toHaveLength(2)
-    const invalidOpening = { ...doc, buildOrder: [{ type: "allocate-workers", goldWorkers: 6 }, ...doc.buildOrder.slice(1)] }
+    const invalidOpening = { ...doc, buildOrder: [{ type: "allocate-workers", goldWorkers: 7 }, ...doc.buildOrder.slice(1)] }
     upload(JSON.stringify(invalidOpening))
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("exceeds the starting worker count"))
     expect((screen.getByLabelText("Initial gold miners") as HTMLInputElement).value).toBe("2")
     expect(order.getAllByRole("button", { name: "Remove Goon" })).toHaveLength(2)
     fireEvent.change(screen.getByRole("slider", { name: "Initial gold miners" }), { target: { value: "3" } })
-    expect(screen.getByText("Initial gold miners: 3 · Initial wood gatherers: 2")).toBeTruthy()
+    expect(screen.getByText("Initial gold miners: 3 · Initial wood gatherers: 3")).toBeTruthy()
     expect(screen.queryByText("Moving the slider uses 5 workers.")).toBeNull()
 })
 

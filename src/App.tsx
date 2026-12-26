@@ -10,7 +10,7 @@ import { formatDuration } from "./durationTime"
 import { createManualWorkerMove, manualWorkerMoveIdentities, type ManualWorkerMoveType } from "./game/manualWorkerMoves"
 import { createWorkerEvent, workerEventIdentity, type WorkerEventCommand } from "./game/workerEvents"
 import GoldMinerLimitDialog from "./GoldMinerLimitDialog"
-import { createGoldMinerLimit, GOLD_MINER_LIMIT_NAME, OPENING_GOLD_LIMIT_WARNING, profileGoldMinerLimit } from "./game/goldMinerLimit"
+import { createGoldMinerLimit, GOLD_MINER_LIMIT_NAME, OPENING_GOLD_LIMIT_WARNING, profileGoldMinerLimit, timestampRoundoff } from "./game/goldMinerLimit"
 import ManaSpentDialog from "./ManaSpentDialog"
 import { createManaSpentAction, manaSpentCollision, type ManaSpentCommand } from "./game/manaSpent"
 import Notification, { type NotificationMessage } from "./Notification"
@@ -51,8 +51,8 @@ import {
     type PlannerItem,
 } from "./game/gameData"
 import { manaAt, projectedGoldAssignmentsBefore, resourceAt, workerAllocationAt } from "./game/resourceSimulation"
-import { economyFromProfile, type GameProfile } from "./game/gameProfile"
-import { loadFactionProfiles, loadSavedProfile, saveProfile } from "./game/profileStorage"
+import { economyFromProfile, initialOpeningAction, STARTING_WORKER_COUNT, type GameProfile } from "./game/gameProfile"
+import { loadSavedProfile, saveProfile } from "./game/profileStorage"
 import { discardFactionDraft, loadActiveFaction, saveActiveFaction, loadFactionDrafts, saveFactionDrafts } from "./game/draftStorage"
 import type { BuildDraft } from "./game/draftStorage"
 import { actionDuration } from "./game/playerLevels"
@@ -65,6 +65,9 @@ import "./layout-overrides.css"
 import "./build-order-files.css"
 import "./scrolls.css"
 import "./build-order-busy.css"
+
+const minimumOpeningGoldWorkers = 1
+const maximumOpeningGoldWorkers = STARTING_WORKER_COUNT - 1
 
 const workerResourceEventIcons: Partial<Record<PlannerItem["icon"], Record<FactionId, string>>> = {
     limitGoldMiners: {
@@ -254,18 +257,30 @@ export default function App() {
     const withOrderIds = useCallback((items: PlannerItem[]) => items.map(item => "orderId" in item
         ? item as PlannerItem & { orderId: string }
         : { ...item, orderId: `action-${nextOrderId.current++}` }), [])
-    const [initialDrafts] = useState(() => loadFactionDrafts(loadFactionProfiles()))
+    const [savedProfiles, setSavedProfiles] = useState(() => ({ light: loadSavedProfile("light"), dark: loadSavedProfile("dark") }))
+    const [initialDrafts] = useState(() => loadFactionDrafts(savedProfiles))
     useEffect(() => {
         for (const faction of ["light", "dark"] as const) {
             if (initialDrafts[faction].reset) discardFactionDraft(faction)
         }
     }, [initialDrafts])
-    const [draftNotices, setDraftNotices] = useState(() => ({ light: !!initialDrafts.light.reset, dark: !!initialDrafts.dark.reset }))
-    const draftNotice = useMemo<NotificationMessage | null>(() => draftNotices[factionId]
-        ? { text: "Your previous draft could not be restored. Starting a new build.", kind: "warning" } : null, [draftNotices, factionId])
-    const dismissDraftNotice = useCallback(() => setDraftNotices(current => ({ ...current, [factionId]: false })), [factionId])
+    const [dismissedDraftNotices, setDismissedDraftNotices] = useState({ light: false, dark: false })
+    const draftNotice = useMemo<NotificationMessage | null>(() => {
+        if (dismissedDraftNotices[factionId]) return null
+        const { legacyDraft, legacyProfile, reset } = initialDrafts[factionId]
+        if (legacyDraft && legacyProfile) return {
+            text: "Found older saved profile and draft data. Starting a new build with preview defaults.", kind: "warning",
+        }
+        if (legacyDraft) return {
+            text: "Found older saved draft data. Starting a new build with the default worker allocation.", kind: "warning",
+        }
+        if (legacyProfile) return { text: reset
+            ? "Found older saved profile data. Your draft could not be restored. Starting a new build with preview defaults."
+            : "Found older saved profile data. Starting with preview profile defaults.", kind: "warning" }
+        return reset ? { text: "Your previous draft could not be restored. Starting a new build.", kind: "warning" } : null
+    }, [dismissedDraftNotices, factionId, initialDrafts])
+    const dismissDraftNotice = useCallback(() => setDismissedDraftNotices(current => ({ ...current, [factionId]: true })), [factionId])
     const [gameProfiles, updateGameProfiles] = useState(() => ({ light: initialDrafts.light.gameProfile, dark: initialDrafts.dark.gameProfile }))
-    const [savedProfiles, setSavedProfiles] = useState(() => ({ light: loadSavedProfile("light"), dark: loadSavedProfile("dark") }))
     const [profileNotice, setProfileNotice] = useState<NotificationMessage | null>(null)
     const dismissProfileNotice = useCallback(() => setProfileNotice(null), [])
     const [buildOrders, updateBuildOrders] = useState(() => {
@@ -380,7 +395,7 @@ export default function App() {
         const commitAllocation = () => {
             const value = slider.valueAsNumber
             slider.value = String(economy.goldWorkers)
-            if (Number.isFinite(value)) setOpeningGoldWorkers(Math.min(4, Math.max(1, Math.round(value))))
+            if (Number.isFinite(value)) setOpeningGoldWorkers(Math.min(maximumOpeningGoldWorkers, Math.max(minimumOpeningGoldWorkers, Math.round(value))))
         }
         // React's range onChange fires for every movement. The native change
         // event commits on pointer release and on each keyboard adjustment.
@@ -447,6 +462,7 @@ export default function App() {
         const apply = () => updateDraft(faction, draft, gameProfile, () => {
             setFactionId(faction)
             updateGameProfiles(current => ({ ...current, [faction]: gameProfile }))
+            setDismissedDraftNotices(current => ({ ...current, [faction]: true }))
             setActionNotice(null)
             setDependencyError(null)
             setHoverTime(null)
@@ -475,7 +491,7 @@ export default function App() {
         setDependencyError(null)
         setBuildOrder(current => current.filter(entry => entry !== item))
     }
-    const defaultGoldWorkers = Math.min(4, initialWorkerCount)
+    const defaultGoldWorkers = initialOpeningAction.goldWorkers
     const clearBuildOrder = () => {
         updateDraft(factionId, { items: [], opening: { type: "allocate-workers", goldWorkers: defaultGoldWorkers } }, gameProfile, () => {
             setActionNotice(null)
@@ -561,7 +577,9 @@ export default function App() {
     const latestCommand = [...scheduled.orderedPlan].reverse().find(({ commandTime }) => commandTime !== null)
     const latestCommandTime = latestCommand?.commandTime ?? null
     const inspectedTime = hoverTime ?? latestCommandTime ?? endTime
-    const inspectedResources = resourceAt(economy, deliveries, spending, inspectedTime)
+    // Decimal hover times should include deliveries separated only by arithmetic roundoff.
+    const resourceInspectionTime = hoverTime === null ? inspectedTime : inspectedTime + timestampRoundoff(inspectedTime)
+    const inspectedResources = resourceAt(economy, deliveries, spending, resourceInspectionTime)
     const manaSampleTimes = Array.from(new Set([
         ...samples.map(({ time }) => time),
         ...plan.flatMap(({ item, finishTime }) => item.id === "tower-of-mana" && finishTime !== null ? [finishTime] : []),
@@ -891,7 +909,8 @@ export default function App() {
                         <section className="opening-action" aria-label={`Opening ${workerName} allocation`}>
                             <div className="worker-allocation">
                                 <label htmlFor="initial-worker-allocation">Initial {workerName} allocation ({initialWorkerCount} {workerName}s)</label>
-                                <input ref={openingSlider} id="initial-worker-allocation" type="range" min={1} max={4} step={1}
+                                <input ref={openingSlider} id="initial-worker-allocation" type="range"
+                                    min={minimumOpeningGoldWorkers} max={maximumOpeningGoldWorkers} step={1}
                                     aria-label="Initial gold miners"
                                     aria-valuetext={`${economy.goldWorkers} gold miners, ${economy.woodWorkers} wood gatherers`}
                                     defaultValue={economy.goldWorkers} />
@@ -1166,7 +1185,7 @@ export default function App() {
             </main>}
             <footer className="site-footer">
                 Please report any bugs or issues on{" "}
-                <a href="https://github.com/luckman/wl-build-order-planner/issues" target="_blank" rel="noopener noreferrer">
+                <a href="https://github.com/warlegends-planner/warlegends-planner.github.io/issues" target="_blank" rel="noopener noreferrer">
                     GitHub Issues
                 </a>.
             </footer>

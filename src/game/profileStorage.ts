@@ -3,7 +3,7 @@ import type { FactionId } from "./gameData"
 import { initialGameProfile, type GameProfile } from "./gameProfile"
 
 export type FactionProfiles = Record<FactionId, GameProfile>
-export const profileStorageKey = (faction: FactionId) => `wl-resource-profile-v2-${faction}`
+export const profileStorageKey = (faction: FactionId) => `wl-resource-profile-v${FILE_VERSION}-${faction}`
 
 const PROFILE_STORAGE_FORMAT = "wl-personal-profile"
 
@@ -31,21 +31,16 @@ export function loadSavedProfile(faction: FactionId): GameProfile | null {
         const text = window.localStorage.getItem(profileStorageKey(faction))
         if (text === null) return null
         const value: unknown = JSON.parse(text)
-        if (!record(value)) return null
-        // Envelope-like objects must never enter the raw-profile legacy path.
-        if (["format", "version", "faction", "gameProfile"].some(key => key in value)) {
-            if (value.format !== PROFILE_STORAGE_FORMAT || value.version !== FILE_VERSION || value.faction !== faction) return null
-            return validateStoredPayload(value.gameProfile)
-        }
-        const profile = validateStoredPayload(value)
-        // Raw entries had no faction metadata; the faction-specific key identifies
-        // them. Failed migration writes still leave the validated profile usable.
-        try { window.localStorage.setItem(profileStorageKey(faction), JSON.stringify(storedProfile(faction, profile))) } catch { /* Retry on a later read. */ }
-        return profile
+        if (!record(value) || value.format !== PROFILE_STORAGE_FORMAT || value.version !== FILE_VERSION || value.faction !== faction) return null
+        return validateStoredPayload(value.gameProfile)
     } catch {
         // Invalid data or unavailable storage must not prevent using the planner.
         return null
     }
+}
+
+export function hasLegacySavedProfile(faction: FactionId): boolean {
+    return window.localStorage.getItem(`wl-resource-profile-v2-${faction}`) !== null
 }
 
 export function loadFactionProfiles(): FactionProfiles {

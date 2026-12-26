@@ -84,7 +84,7 @@ test("Whip applies to overridden outward travel and construction clears its old 
     const cast = createScrollAction({ type: "use-scroll", scrollId: "whip", commandTime: 1 }, "dark")
     const farm = { ...factions.dark.items.find(item => item.id === "pigsty")!, construction: { outwardDuration: 10, returnDuration: 7 } }
     const plan = simulateBuildOrder([farm, cast], { ...economy, startingMana: 500, baseManaLimit: 500, workerCount: 1, goldWorkers: 0, woodWorkers: 1 }, 2, 200, 20, "Citadel").plan
-    expect(plan[0].startTime! - plan[0].commandTime!).toBeCloseTo(10 / 1.15)
+    expect(plan[0].startTime! - plan[0].commandTime!).toBeCloseTo(10 / 1.3)
     expect(plan[0].workerReturnTime! - plan[0].finishTime!).toBe(7)
 })
 
@@ -130,7 +130,7 @@ test("Whip progress survives chained returns, while Make idle and casualties sti
     const run = (returnDuration: number) => simulateBuildOrder([first, { ...barracks, construction: { outwardDuration: 0, returnDuration } }, funds, cast, idle, loss], settings, 2, 200, 20, "Citadel").plan
     const plan = run(0)
     expect(plan[1].commandTime).toBe(36)
-    expect(plan[1].workerReturnTime! - plan[1].finishTime!).toBeCloseTo(6.4)
+    expect(plan[1].workerReturnTime! - plan[1].finishTime!).toBeCloseTo(5.8)
     expect(plan[4].blocked).toBe(true)
     expect(plan[5]).toMatchObject({ blocked: true, foodReleased: 0 })
     const longer = run(20)

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import App from "./App"
+import { draftStorageKey } from "./game/draftStorage"
 import { initialGameProfile, scrollLevelFields } from "./game/gameProfile"
 import { loadFactionProfiles, profileStorageKey, saveFactionProfiles } from "./game/profileStorage"
 import { createShareableLink } from "./game/shareableLink"
@@ -164,7 +165,7 @@ test("reset basic restores main fields while preserving advanced settings, hidde
         light: editedProfile,
         dark: initialGameProfile,
     })
-    expect(value("Starting gold")).toBe("150")
+    expect(value("Starting gold")).toBe("400")
     expect(value("Worker level")).toBe("1")
     expect(value("Gold travel time (seconds each way)")).toBe("8")
     expect(value("Map: Wood travel time (seconds each way)")).toBe("3.5")
@@ -172,9 +173,10 @@ test("reset basic restores main fields while preserving advanced settings, hidde
     expect(value("Initial gold miners")).toBe("2")
     expect(screen.getByRole("button", { name: "Remove Worker" })).toBeTruthy()
     expect(screen.getByRole("button", { name: "Hide advanced" })).toBeTruthy()
-    const draftProfile = JSON.parse(window.localStorage.getItem("wl-build-draft-v2-light")!).gameProfile
+    const draftProfile = JSON.parse(window.localStorage.getItem(draftStorageKey("light"))!).gameProfile
     expect(draftProfile.map).toEqual({ ...editedProfile.map, woodTravelTime: initialGameProfile.map.woodTravelTime })
     expect(draftProfile.delays).toEqual(editedProfile.delays)
+    expect(draftProfile.basic.goldGatherTime).toBe(5)
     for (const field of scrollLevelFields) {
         const visible = field === "lightGoldRushLevel" || field === "lightLumberGatheringLevel"
         expect(draftProfile.player[field]).toBe(visible ? 1 : editedProfile.player[field])
@@ -186,7 +188,10 @@ test("reset basic restores main fields while preserving advanced settings, hidde
     fireEvent.click(screen.getByRole("button", { name: "Save profile" }))
     expect(loadFactionProfiles().light.player).toEqual(draftProfile.player)
     fireEvent.click(screen.getByRole("button", { name: "Reset all" }))
-    const resetProfile = JSON.parse(window.localStorage.getItem("wl-build-draft-v2-light")!).gameProfile
+    const resetProfile = JSON.parse(window.localStorage.getItem(draftStorageKey("light"))!).gameProfile
+    expect(resetProfile.basic.goldGatherTime).toBe(8.4)
+    expect(resetProfile.basic.initialGoldTravelReduction).toBe(2)
+    expect(resetProfile.map.goldTravelTime).toBe(4.15)
     expect(resetProfile.map).toEqual(initialGameProfile.map)
     expect(resetProfile.delays).toEqual(initialGameProfile.delays)
     for (const field of scrollLevelFields) expect(resetProfile.player[field]).toBe(1)
@@ -252,7 +257,7 @@ test("resource settings persist independently for each faction across remounts, 
     change("Initial gold miners", "2")
     change("Castle level", "15")
     fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
-    change("Gold travel time (seconds each way)", "6.5")
+    change("Gold travel time (seconds each way)", "3.65")
     change("Map: Wood travel time (seconds each way)", "7.5")
     change("Sawmill wood travel time (seconds)", "1.5")
     change("Wood travel increase (seconds)", "0.75")
@@ -260,7 +265,7 @@ test("resource settings persist independently for each faction across remounts, 
     change("Construction start delay (seconds)", "3.5")
     change("Order delay (seconds)", "2.5")
     fireEvent.click(screen.getByRole("button", { name: "Dark" }))
-    expect(value("Starting gold")).toBe("150")
+    expect(value("Starting gold")).toBe("400")
     expect(value("Citadel level")).toBe("1")
     change("Starting gold", "888")
     change("Citadel level", "9")
@@ -284,7 +289,7 @@ test("resource settings persist independently for each faction across remounts, 
     expect(value("Initial gold miners")).toBe("2")
     expect(value("Castle level")).toBe("15")
     fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
-    expect(value("Gold travel time (seconds each way)")).toBe("6.5")
+    expect(value("Gold travel time (seconds each way)")).toBe("3.65")
     expect(value("Map: Wood travel time (seconds each way)")).toBe("7.5")
     expect(value("Sawmill wood travel time (seconds)")).toBe("1.5")
     expect(value("Wood travel increase (seconds)")).toBe("0.75")
@@ -297,7 +302,7 @@ test("resource settings persist independently for each faction across remounts, 
     expect(value("Order delay (seconds)")).toBe("4.5")
     fireEvent.click(screen.getByRole("button", { name: "Reset all" }))
     expect(loadFactionProfiles().dark).toEqual(initialGameProfile)
-    expect(loadFactionProfiles().light.player.startingGold).toBe(150)
+    expect(loadFactionProfiles().light.player.startingGold).toBe(400)
     fireEvent.click(screen.getByRole("button", { name: "Light" }))
     expect(value("Starting gold")).toBe("777")
 })
@@ -309,7 +314,7 @@ test("a shared import persists its draft profile without overwriting either pers
     })
     const imported = {
         ...initialGameProfile,
-        basic: { ...initialGameProfile.basic, goldGatherTime: 5, initialGoldTravelReduction: 2.5 },
+        basic: { ...initialGameProfile.basic, goldGatherTime: 8.1, initialGoldTravelReduction: 2.5 },
         player: { ...initialGameProfile.player, startingGold: 999 },
     }
     window.history.replaceState(null, "", createShareableLink(window.location.href, "dark", imported, []))
@@ -324,6 +329,9 @@ test("a shared import persists its draft profile without overwriting either pers
     fireEvent.click(screen.getByRole("button", { name: "Dark" }))
     expect(value("Starting gold")).toBe("999")
     expect(loadFactionProfiles().dark.basic).toEqual(initialGameProfile.basic)
+    const restored = JSON.parse(window.localStorage.getItem(draftStorageKey("dark"))!).gameProfile
+    expect(restored.basic.goldGatherTime).toBe(8.1)
+    expect(restored.basic.initialGoldTravelReduction).toBe(2.5)
 })
 
 test("malformed or invalid stored profiles fall back independently to defaults", () => {
@@ -345,7 +353,7 @@ test("storage access failures allow editing and switching profiles in memory", (
     change("Starting gold", "777")
     change("Initial gold miners", "2")
     fireEvent.click(screen.getByRole("button", { name: "Dark" }))
-    expect(value("Starting gold")).toBe("150")
+    expect(value("Starting gold")).toBe("400")
     fireEvent.click(screen.getByRole("button", { name: "Light" }))
     expect(value("Starting gold")).toBe("777")
     expect(value("Initial gold miners")).toBe("2")

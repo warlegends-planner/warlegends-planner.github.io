@@ -1,9 +1,10 @@
 import Notification, { type NotificationMessage } from "./Notification"
 import { trackEvent } from "./analytics"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { createShareableLink, parseShareableLink } from "./game/shareableLink"
+import { createShareableLink, parseShareableLinkImport, createLegacyBuildOrderLink, LEGACY_PLANNER_URL } from "./game/shareableLink"
 import { saveJson } from "./saveJson"
-import { MAX_FILE_BYTES, parseBuildOrder, serializeBuildOrder, type GameProfile } from "./game/buildOrderFile"
+import { MAX_FILE_BYTES, parseBuildOrder, parseBuildOrderImport, convertLegacyBuildOrder, serializeBuildOrder, type LegacyBuildOrder, type GameProfile } from "./game/buildOrderFile"
+import LegacyBuildOrderDialog from "./LegacyBuildOrderDialog"
 import { type FactionId } from "./game/gameData"
 import { type ScheduledAction } from "./game/buildSimulation"
 
@@ -36,7 +37,20 @@ export default function BuildOrderFiles({ hidden, faction, profile, plan, openin
     const [notice, setNotice] = useState<NotificationMessage | null>(null)
     const [busy, setBusy] = useState(false)
     const [manualLink, setManualLink] = useState<string | null>(null)
+    const [legacyImport, setLegacyImport] = useState<(LegacyBuildOrder & { hash?: string }) | null>(null)
     const dismissNotice = useCallback(() => setNotice(null), [])
+    const importLink = useCallback((result: ReturnType<typeof parseBuildOrder>, hash: string) => {
+        onImport(result, () => {
+            // A newer fragment may be waiting for a choice or recalculation.
+            if (window.location.hash !== hash) return
+            const url = new URL(window.location.href)
+            const fragment = new URLSearchParams(url.hash.slice(1))
+            fragment.delete("build")
+            url.hash = fragment.toString()
+            window.history.replaceState(window.history.state, "", url.href)
+            setNotice({ text: result.warning ?? "Shared build order and game profile loaded. Timings recalculated.", kind: result.warning ? "warning" : "success" })
+        })
+    }, [onImport])
     useEffect(() => {
         const dismissOutside = (event: MouseEvent) => {
             if (menu.current?.open && !menu.current.closest("[inert]") && event.target instanceof Node && !menu.current.contains(event.target)) {
@@ -49,6 +63,7 @@ export default function BuildOrderFiles({ hidden, faction, profile, plan, openin
     useEffect(() => {
         const loadLink = () => {
             const hash = window.location.hash
+            setLegacyImport(null)
             if (new URLSearchParams(hash.slice(1)).has("build")) {
                 if (trackedHash.current !== hash) {
                     trackedHash.current = hash
@@ -56,21 +71,12 @@ export default function BuildOrderFiles({ hidden, faction, profile, plan, openin
                 }
             } else trackedHash.current = null
             try {
-                const result = parseShareableLink(hash)
+                const result = parseShareableLinkImport(hash)
                 if (!result) return
                 setNotice(null)
                 if (menu.current) menu.current.open = false
-                onImport(result, () => {
-                    // Consume the applied link so reloads restore the latest
-                    // draft. A newer fragment may be waiting to apply.
-                    if (window.location.hash !== hash) return
-                    const url = new URL(window.location.href)
-                    const fragment = new URLSearchParams(url.hash.slice(1))
-                    fragment.delete("build")
-                    url.hash = fragment.toString()
-                    window.history.replaceState(window.history.state, "", url.href)
-                    setNotice({ text: result.warning ?? "Shared build order and game profile loaded. Timings recalculated.", kind: result.warning ? "warning" : "success" })
-                })
+                if ("legacy" in result) { setLegacyImport({ ...result, hash }); return }
+                importLink(result, hash)
             } catch (reason) {
                 setNotice({ text: reason instanceof Error ? reason.message : "Could not open the shareable link.", kind: "error" })
             }
@@ -78,7 +84,7 @@ export default function BuildOrderFiles({ hidden, faction, profile, plan, openin
         loadLink()
         window.addEventListener("hashchange", loadLink)
         return () => window.removeEventListener("hashchange", loadLink)
-    }, [onImport])
+    }, [importLink])
     const shareLink = async () => {
         setBusy(true)
         setError(null)
@@ -162,8 +168,9 @@ export default function BuildOrderFiles({ hidden, faction, profile, plan, openin
                 setNotice(null)
                 try {
                     if (file.size > MAX_FILE_BYTES) throw new Error("Choose a JSON file smaller than 1 MB.")
-                    const result = parseBuildOrder(await file.text())
+                    const result = parseBuildOrderImport(await file.text())
                     closeMenu()
+                    if ("legacy" in result) { setLegacyImport(result); return }
                     onImport(result, () => {
                         setNotice({ text: result.warning ?? "Build order and game profile imported. Timings recalculated.", kind: result.warning ? "warning" : "success" })
                     })
@@ -177,5 +184,25 @@ export default function BuildOrderFiles({ hidden, faction, profile, plan, openin
         </div>
     </details>
     <Notification notice={notice} onDismiss={dismissNotice} />
+    {legacyImport && <LegacyBuildOrderDialog onClose={() => setLegacyImport(null)} onConvert={() => {
+        const result = convertLegacyBuildOrder(legacyImport)
+        setLegacyImport(null)
+        if (legacyImport.hash !== undefined) importLink(result, legacyImport.hash)
+        else onImport(result, () => setNotice({ text: result.warning!, kind: "warning" }))
+    }} onLegacy={() => {
+        let destination = LEGACY_PLANNER_URL
+        try {
+            if (legacyImport.hash !== undefined) {
+                const url = new URL(LEGACY_PLANNER_URL)
+                url.hash = new URLSearchParams({ build: new URLSearchParams(legacyImport.hash.slice(1)).get("build")! }).toString()
+                destination = url.href
+            } else destination = createLegacyBuildOrderLink(legacyImport.original)
+        }
+        catch {
+            setNotice({ text: "This build is too large for a legacy link. Import the original JSON file on the legacy planner homepage.", kind: "warning" })
+        }
+        window.open(destination, "_blank", "noopener,noreferrer")
+        setLegacyImport(null)
+    }} />}
     </>
 }

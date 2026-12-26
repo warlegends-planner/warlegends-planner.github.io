@@ -444,6 +444,8 @@ function simulateBuildOrderPass(
         else createUnitKilledAction(unitKilledCommand(item), faction)
         return [{ item, index, time: alignTimeWithGoldMinerLimit(item.commandTime, goldLimitTimes) }]
     }).sort((a, b) => a.time - b.time || a.index - b.index)
+    const instantReactivationTimes = new Set(pendingWorkerAndLossEvents.flatMap(({ item, time }) =>
+        item.kind === "worker-event" && item.workerEvent === "make-active" && item.travelDuration === 0 ? [time] : []))
     const resolvedEvents = [...timedEventsByIndex.values()]
     const unitKilledPlan = resolvedEvents.filter(action => action.item.kind === "unit-is-killed")
     const lastFixedCommand = Math.max(0,
@@ -555,10 +557,11 @@ function simulateBuildOrderPass(
             const limitAtTime = pendingLimit?.commandTime === eventTime ? pendingLimit : undefined
             const workerCommandAtTime = nextRecruitTime() === eventTime || pendingWorkerAndLossEvents[0]?.time === eventTime
             const manualMoveAtTime = manualMoveSourcesByTime.get(eventTime)
-            if (limitAtTime || (workerCommandAtTime &&
-                (simulation.hasExplicitGoldMinerLimit || simulation.hasPendingManualMoves || manualMoveAtTime ||
-                    simulation.hasPendingWoodReturns || woodReturnTimes.has(eventTime)))) {
-                simulation.advanceTo(eventTime, () => applyWorkerCommandsAt(eventTime), limitAtTime, manualMoveAtTime)
+            const alignCommandTime = !!limitAtTime || (workerCommandAtTime &&
+                (simulation.hasExplicitGoldMinerLimit || simulation.hasPendingManualMoves || !!manualMoveAtTime ||
+                    simulation.hasPendingWoodReturns || woodReturnTimes.has(eventTime)))
+            if (alignCommandTime || instantReactivationTimes.has(eventTime)) {
+                simulation.advanceTo(eventTime, () => applyWorkerCommandsAt(eventTime), limitAtTime, manualMoveAtTime, alignCommandTime)
             } else {
                 simulation.advanceTo(eventTime)
                 applyWorkerCommandsAt(eventTime)
@@ -633,8 +636,6 @@ function simulateBuildOrderPass(
                 timedEventsByIndex.set(index, scrollPlan[scrollPlan.length - 1])
                 if (!blocked) {
                     passState.lastScrollCommand = eventTime
-                    // Model the player's miner preparation now; the scroll itself activates later.
-                    if (item.scrollId === "whip") simulation.prepareGoldWorkerForWhip()
                     simulation.scheduleScroll(item.scrollId, startTime, finishTime)
                 }
             }
