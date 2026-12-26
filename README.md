@@ -69,14 +69,14 @@ number of gold miners. Miners can go idle or build during a gather and resume th
 - Expand **JSON files** to import a build or export a backup. See the
   [file-format guide](docs/BUILD_ORDER_FILES.md) for details.
 
-The new economy preview uses v3 JSON files, share links, and browser saves. Existing v3 plans
+The new-economy planner uses v3 JSON files, share links, and browser saves. Existing v3 plans
 keep their saved resource values, gold miner count, and commands and recalculate with the current
 rules. Valid v2 JSON imports and shared links offer **Convert to new economy**, **Open in old economy planner**,
 or **Cancel**. Conversion adjusts the starting economy and may need manual timing corrections.
-Other unsupported versions produce a version error. If the preview would otherwise restore
-an older browser save, it starts with the corresponding preview defaults and shows a warning.
+Other unsupported versions produce a version error. If the planner would otherwise restore
+an older browser save, it starts with the corresponding new-economy defaults and shows a warning.
 Existing v2 saves are available in the old planner.
-The preview has its own browser storage: a first ordinary visit uses new-economy defaults.
+The organization planner has its own browser storage: a first ordinary visit uses new-economy defaults.
 Personal profiles and drafts at the Luckman origin stay there; no browser data is copied or cleared.
 
 Plans support up to **100 actions** after the opening allocation and a **30-minute** simulation.

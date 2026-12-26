@@ -55,7 +55,7 @@ removed so the draft reset notice does not repeat on reload when storage works. 
 failures still leave the fallback build usable in memory; a later working change can replace the
 entry. Neither personal saved profile nor a valid draft for the other faction is changed.
 
-When v2 browser data would otherwise be used, the preview shows a dismissible warning for the
+When v2 browser data would otherwise be used, the planner shows a dismissible warning for the
 affected faction. A v2 draft falls back to an empty build and the default opening split. A v2
 personal profile falls back to the new-economy settings when no valid v3 profile or draft applies. The
 v2 entries remain available in the old planner. A clean browser starts with defaults.
