@@ -1,0 +1,2052 @@
+{
+  "formatVersion": 1,
+  "timestamp": "2026-12-26T14:44:42.502Z",
+  "revision": "ad18baad9962a6819d795078a83ed4fe46ae03da",
+  "workingTree": "?? verification/",
+  "gameRulesVersion": "2026-12-15.4",
+  "node": "v24.21.0",
+  "typescript": "4.9.5",
+  "allocations": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "comparisonTolerance": 0,
+  "sourceHashes": {
+    "src/game/buildOrderFile.ts": "ec6c3e8a736c4c5eaeac84832ab2fcd5ebf5c6524fb6c53e44ad85aa1a04534d",
+    "src/game/buildOrderSimulation.worker.ts": "4d81279908981e0c631478915a5964ab672b8ac97319bbad418197cca8a7bac6",
+    "src/game/buildOrderTemplates.ts": "c1d0c9442e6095d230684b60a96e52bfbf3f9e9bd18a3b145a9281d3743a86cc",
+    "src/game/buildSimulation.ts": "e04283ec0c9f8a09d068d694bf2f228a0ed81bdc79c2d3426746191ed0da3b4d",
+    "src/game/buildSimulationReplay.ts": "f55c5b120d119668e2c63195de19b92d6926785b9081a3c2368b62b7dd90addb",
+    "src/game/buildingRules.ts": "dcd2662f7cbc1ef57af8d0e682e2f7fe4f1f0b9080942a89e78a38403494c5df",
+    "src/game/constructionSettings.ts": "84ce01cd5050db47a52fe397d3fcbe1586050148f3051bda0806b7bc078150b8",
+    "src/game/data.json": "4f25722d75c3f3b2bc62336719d87e49553901af974c43f578c8beaf411281ae",
+    "src/game/draftStorage.ts": "fe15d2e4b0e74e06458e6365bfa5ce38fb54959144e18aca7b07ed0d191e3fdd",
+    "src/game/gameData.ts": "ad8eb46fe899e1cd761da07dc5d3dd4167f0e881148671cd67d379e56e47e3bb",
+    "src/game/gameProfile.ts": "7ce02cc7e31ce216061f550d6fc7758990fb75ed81efe4010a27d8460e1eb7a3",
+    "src/game/gatheringRules.ts": "8869eab1ac186f8908b7480bf96b3e8771322e28a9df37b1bbb71c843639d756",
+    "src/game/goldMinerLimit.ts": "0a70b1b1883dacf8480591a8007a7f8f50f42828f4af8322e081825ce25ff7f3",
+    "src/game/manaSpent.ts": "a1260e274021e5453ed6d49014a112d3739883dfa1bc9e5f21f4665558f2045f",
+    "src/game/manaWells.ts": "7505d228b6abd780ec540782da70a0732cd99006fe81814bc1a5ee6c24d7d347",
+    "src/game/manualWorkerMoves.ts": "32f3a0206dabf9445ce458847a071e0b48a1aacbb205e3614f84c67de7fcffad",
+    "src/game/plannerLimits.ts": "62302b8e73fa274aaeeda9accc146623d25184b887866d14778f37f3d1ebb9b7",
+    "src/game/playerLevels.ts": "83bec1353a838467b8af080800ee825a49e36781881f5c94703bb6e960b3832f",
+    "src/game/preparationScheduling.ts": "722fa9372b8fa81d9c503c9f67ed30e5c2d83a0f17ed0da945046153b8759537",
+    "src/game/profileStorage.ts": "2e8cfbf124bdb76613dd135b495511fc066443af8e0b4dc3973e903b02139978",
+    "src/game/recruitment.ts": "fe8a5148219f467b32cb5dc9c37bfc1bda0109065be60afc845b5e655fdeebb3",
+    "src/game/resourceSimulation.ts": "c156569035a9d93814b3e61a0bee7c4f54f4265fb0ef73f33e774bb2dc260b0a",
+    "src/game/resourcesCollected.ts": "30195efa5301988955d1919a1b4b6120f833e6a4c19cb87b52750b9da2ee56e2",
+    "src/game/scrollTiming.ts": "24b7a95c5a20295f7bd779d51721ad975cc022335de977f389d7a4e8f4bd5808",
+    "src/game/scrolls.ts": "bf6db1a7c2d7598880803032f026b6444e6c4170d8a6492c2bd761ec5f8e05d6",
+    "src/game/shareableLink.ts": "4af65f822241594a655b77c51240aa24c01566d4ccffa1561c74e42e1145b01b",
+    "src/game/timelineBounds.ts": "431133c69ce0562c5ab1742b16e2243c00c7247a7a9a2a29b28054c1b7faeffa",
+    "src/game/unitsKilled.ts": "737f481862e77e39ed2b279acdd1d41ef5aafd19d1a587be231f4ac439d0adf6",
+    "src/game/woodReturn.ts": "63e3c15189c06eeeeb938a61e42a0bd30679107b47f236dc8f5911dd4adc935b",
+    "src/game/workerEvents.ts": "bf3ffdf405445553309068e0f9a6d2d2626ce47e0adcb35dd12e3a3d898071d2",
+    "verification/new-economy-templates/military-input.json": "c5a3e8c0475d08bc104e3b25cffe47fe07eceafb0994247f054c3ef6437204ef",
+    "verification/new-economy-templates/run.cjs": "13126246f623c0cb51efb5f581cfb21498d31ff003ae9490b91e22c8832663b5"
+  },
+  "results": [
+    {
+      "name": "dark-military",
+      "faction": "dark",
+      "profile": {
+        "basic": {
+          "goldGatherTime": 8.4,
+          "woodGatherTime": 12.1,
+          "initialGoldTravelReduction": 2,
+          "timeBetweenScrolls": 10
+        },
+        "map": {
+          "goldTravelTime": 4.15,
+          "woodTravelTime": 3.5,
+          "sawmillWoodTravelTime": 0.5,
+          "woodTravelTimeIncreaseBase": 0.3,
+          "maxWoodTravelTime": 5
+        },
+        "player": {
+          "startingGold": 420,
+          "startingWood": 340,
+          "baseFoodLimit": 24,
+          "startingMana": 37,
+          "baseManaLimit": 55,
+          "lightGoldRushLevel": 1,
+          "lightLumberGatheringLevel": 1,
+          "darkWhipLevel": 4,
+          "darkLegionsCallLevel": 4,
+          "manaAccumulation": 11,
+          "manaFromManaWells": 63,
+          "scrollCooldownReduction": 5,
+          "massConstructionCostReduction": 0,
+          "goldMiningTimeReduction": 0,
+          "woodMiningTimeReduction": 0.4,
+          "townHallLevel": 13,
+          "sawmillLevel": 13,
+          "farmLevel": 13,
+          "barracksLevel": 13,
+          "industrialBuildingLevel": 9,
+          "arcaneBuildingLevel": 9,
+          "workerLevel": 13,
+          "manaTowerLevel": 9,
+          "shipyardLevel": 9,
+          "altarOfHeroesLevel": 9
+        },
+        "delays": {
+          "constructionStartDelay": 3,
+          "orderDelay": 1
+        }
+      },
+      "total": 480,
+      "eligible": 137,
+      "rejected": 343,
+      "rejectionCounts": {
+        "pre-t2-action-unfinished": 343,
+        "blocked-action": 240
+      },
+      "baseline": {
+        "order": [
+          "slave",
+          "barracks",
+          "slave",
+          "pigsty",
+          "slave",
+          "goon",
+          "citadel-lvl-2"
+        ],
+        "goldWorkers": 4,
+        "t2Start": 60.699999999999996,
+        "workers": 9,
+        "eligible": false,
+        "reasons": [
+          "pre-t2-action-unfinished"
+        ],
+        "blocked": [],
+        "unfinished": [
+          {
+            "index": 5,
+            "id": "goon",
+            "finishTime": 68.82
+          }
+        ],
+        "plan": [
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 1,
+            "startTime": 1,
+            "finishTime": 18.28,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "barracks",
+            "blocked": false,
+            "commandTime": 2,
+            "startTime": 5,
+            "finishTime": 34.099999999999994,
+            "workerReturnTime": 37.099999999999994,
+            "workerId": 4,
+            "cost": {
+              "gold": 200,
+              "wood": 150
+            }
+          },
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 18.28,
+            "startTime": 18.28,
+            "finishTime": 35.56,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "pigsty",
+            "blocked": false,
+            "commandTime": 26.1,
+            "startTime": 29.1,
+            "finishTime": 53.35,
+            "workerReturnTime": 56.35,
+            "workerId": 5,
+            "cost": {
+              "gold": 150,
+              "wood": 200
+            }
+          },
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 35.56,
+            "startTime": 35.56,
+            "finishTime": 52.84,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "goon",
+            "blocked": false,
+            "commandTime": 42.9,
+            "startTime": 42.9,
+            "finishTime": 68.82,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 200,
+              "wood": 0
+            }
+          },
+          {
+            "id": "citadel-lvl-2",
+            "blocked": false,
+            "commandTime": 57.699999999999996,
+            "startTime": 60.699999999999996,
+            "finishTime": 123.75,
+            "workerReturnTime": 126.75,
+            "workerId": 6,
+            "cost": {
+              "gold": 200,
+              "wood": 200
+            }
+          }
+        ]
+      },
+      "best": {
+        "order": [
+          "slave",
+          "barracks",
+          "slave",
+          "pigsty",
+          "goon",
+          "slave",
+          "citadel-lvl-2"
+        ],
+        "goldWorkers": 4,
+        "t2Start": 63.18,
+        "workers": 9,
+        "eligible": true,
+        "reasons": [],
+        "blocked": [],
+        "unfinished": [],
+        "plan": [
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 1,
+            "startTime": 1,
+            "finishTime": 18.28,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "barracks",
+            "blocked": false,
+            "commandTime": 2,
+            "startTime": 5,
+            "finishTime": 34.099999999999994,
+            "workerReturnTime": 37.099999999999994,
+            "workerId": 4,
+            "cost": {
+              "gold": 200,
+              "wood": 150
+            }
+          },
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 18.28,
+            "startTime": 18.28,
+            "finishTime": 35.56,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "pigsty",
+            "blocked": false,
+            "commandTime": 26.1,
+            "startTime": 29.1,
+            "finishTime": 53.35,
+            "workerReturnTime": 56.35,
+            "workerId": 5,
+            "cost": {
+              "gold": 150,
+              "wood": 200
+            }
+          },
+          {
+            "id": "goon",
+            "blocked": false,
+            "commandTime": 35.099999999999994,
+            "startTime": 35.099999999999994,
+            "finishTime": 61.019999999999996,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 200,
+              "wood": 0
+            }
+          },
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 42.9,
+            "startTime": 42.9,
+            "finishTime": 60.18,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "citadel-lvl-2",
+            "blocked": false,
+            "commandTime": 60.18,
+            "startTime": 63.18,
+            "finishTime": 126.22999999999999,
+            "workerReturnTime": 129.23,
+            "workerId": 8,
+            "cost": {
+              "gold": 200,
+              "wood": 200
+            }
+          }
+        ]
+      },
+      "savedSeconds": null,
+      "decisionRequired": true
+    },
+    {
+      "name": "dark-basic",
+      "faction": "dark",
+      "profile": {
+        "basic": {
+          "goldGatherTime": 8.4,
+          "woodGatherTime": 12.1,
+          "initialGoldTravelReduction": 2,
+          "timeBetweenScrolls": 10
+        },
+        "map": {
+          "goldTravelTime": 4.15,
+          "woodTravelTime": 3.5,
+          "sawmillWoodTravelTime": 0.5,
+          "woodTravelTimeIncreaseBase": 0.3,
+          "maxWoodTravelTime": 5
+        },
+        "player": {
+          "startingGold": 400,
+          "startingWood": 300,
+          "baseFoodLimit": 20,
+          "startingMana": 35,
+          "baseManaLimit": 50,
+          "lightGoldRushLevel": 1,
+          "lightLumberGatheringLevel": 1,
+          "darkWhipLevel": 1,
+          "darkLegionsCallLevel": 1,
+          "manaAccumulation": 10,
+          "manaFromManaWells": 60,
+          "scrollCooldownReduction": 0,
+          "massConstructionCostReduction": 0,
+          "goldMiningTimeReduction": 0,
+          "woodMiningTimeReduction": 0,
+          "townHallLevel": 1,
+          "sawmillLevel": 1,
+          "farmLevel": 1,
+          "barracksLevel": 1,
+          "industrialBuildingLevel": 1,
+          "arcaneBuildingLevel": 1,
+          "workerLevel": 1,
+          "manaTowerLevel": 1,
+          "shipyardLevel": 1,
+          "altarOfHeroesLevel": 1
+        },
+        "delays": {
+          "constructionStartDelay": 3,
+          "orderDelay": 1
+        }
+      },
+      "total": 80,
+      "eligible": 80,
+      "rejected": 0,
+      "rejectionCounts": {},
+      "baseline": {
+        "order": [
+          "slave",
+          "barracks",
+          "slave",
+          "pigsty",
+          "slave",
+          "citadel-lvl-2"
+        ],
+        "goldWorkers": 4,
+        "t2Start": 61.02,
+        "workers": 9,
+        "eligible": true,
+        "reasons": [],
+        "blocked": [],
+        "unfinished": [],
+        "plan": [
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 1,
+            "startTime": 1,
+            "finishTime": 18.82,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "barracks",
+            "blocked": false,
+            "commandTime": 2,
+            "startTime": 5,
+            "finishTime": 35,
+            "workerReturnTime": 38,
+            "workerId": 4,
+            "cost": {
+              "gold": 200,
+              "wood": 150
+            }
+          },
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 18.82,
+            "startTime": 18.82,
+            "finishTime": 36.64,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "pigsty",
+            "blocked": false,
+            "commandTime": 26.1,
+            "startTime": 29.1,
+            "finishTime": 54.1,
+            "workerReturnTime": 57.1,
+            "workerId": 5,
+            "cost": {
+              "gold": 150,
+              "wood": 200
+            }
+          },
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 36.64,
+            "startTime": 36.64,
+            "finishTime": 54.46,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "citadel-lvl-2",
+            "blocked": false,
+            "commandTime": 58.02,
+            "startTime": 61.02,
+            "finishTime": 126.02000000000001,
+            "workerReturnTime": 129.02,
+            "workerId": 6,
+            "cost": {
+              "gold": 200,
+              "wood": 200
+            }
+          }
+        ]
+      },
+      "best": {
+        "order": [
+          "slave",
+          "barracks",
+          "slave",
+          "pigsty",
+          "slave",
+          "citadel-lvl-2"
+        ],
+        "goldWorkers": 4,
+        "t2Start": 61.02,
+        "workers": 9,
+        "eligible": true,
+        "reasons": [],
+        "blocked": [],
+        "unfinished": [],
+        "plan": [
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 1,
+            "startTime": 1,
+            "finishTime": 18.82,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "barracks",
+            "blocked": false,
+            "commandTime": 2,
+            "startTime": 5,
+            "finishTime": 35,
+            "workerReturnTime": 38,
+            "workerId": 4,
+            "cost": {
+              "gold": 200,
+              "wood": 150
+            }
+          },
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 18.82,
+            "startTime": 18.82,
+            "finishTime": 36.64,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "pigsty",
+            "blocked": false,
+            "commandTime": 26.1,
+            "startTime": 29.1,
+            "finishTime": 54.1,
+            "workerReturnTime": 57.1,
+            "workerId": 5,
+            "cost": {
+              "gold": 150,
+              "wood": 200
+            }
+          },
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 36.64,
+            "startTime": 36.64,
+            "finishTime": 54.46,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "citadel-lvl-2",
+            "blocked": false,
+            "commandTime": 58.02,
+            "startTime": 61.02,
+            "finishTime": 126.02000000000001,
+            "workerReturnTime": 129.02,
+            "workerId": 6,
+            "cost": {
+              "gold": 200,
+              "wood": 200
+            }
+          }
+        ]
+      },
+      "savedSeconds": 0,
+      "decisionRequired": false
+    },
+    {
+      "name": "dark-sawmill",
+      "faction": "dark",
+      "profile": {
+        "basic": {
+          "goldGatherTime": 8.4,
+          "woodGatherTime": 12.1,
+          "initialGoldTravelReduction": 2,
+          "timeBetweenScrolls": 10
+        },
+        "map": {
+          "goldTravelTime": 4.15,
+          "woodTravelTime": 3.5,
+          "sawmillWoodTravelTime": 0.5,
+          "woodTravelTimeIncreaseBase": 0.3,
+          "maxWoodTravelTime": 5
+        },
+        "player": {
+          "startingGold": 400,
+          "startingWood": 300,
+          "baseFoodLimit": 20,
+          "startingMana": 35,
+          "baseManaLimit": 50,
+          "lightGoldRushLevel": 1,
+          "lightLumberGatheringLevel": 1,
+          "darkWhipLevel": 1,
+          "darkLegionsCallLevel": 1,
+          "manaAccumulation": 10,
+          "manaFromManaWells": 60,
+          "scrollCooldownReduction": 0,
+          "massConstructionCostReduction": 0,
+          "goldMiningTimeReduction": 0,
+          "woodMiningTimeReduction": 0,
+          "townHallLevel": 1,
+          "sawmillLevel": 1,
+          "farmLevel": 1,
+          "barracksLevel": 1,
+          "industrialBuildingLevel": 1,
+          "arcaneBuildingLevel": 1,
+          "workerLevel": 1,
+          "manaTowerLevel": 1,
+          "shipyardLevel": 1,
+          "altarOfHeroesLevel": 1
+        },
+        "delays": {
+          "constructionStartDelay": 3,
+          "orderDelay": 1
+        }
+      },
+      "total": 840,
+      "eligible": 776,
+      "rejected": 64,
+      "rejectionCounts": {
+        "pre-t2-action-unfinished": 64
+      },
+      "baseline": {
+        "order": [
+          "slave",
+          "slave",
+          "barracks",
+          "slave",
+          "pigsty",
+          "slave",
+          "sawmill",
+          "citadel-lvl-2"
+        ],
+        "goldWorkers": 4,
+        "t2Start": 75.42,
+        "workers": 10,
+        "eligible": false,
+        "reasons": [
+          "pre-t2-action-unfinished"
+        ],
+        "blocked": [],
+        "unfinished": [
+          {
+            "index": 6,
+            "id": "sawmill",
+            "finishTime": 80.69999999999999
+          }
+        ],
+        "plan": [
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 1,
+            "startTime": 1,
+            "finishTime": 18.82,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 18.82,
+            "startTime": 18.82,
+            "finishTime": 36.64,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "barracks",
+            "blocked": false,
+            "commandTime": 19.82,
+            "startTime": 22.82,
+            "finishTime": 52.82,
+            "workerReturnTime": 55.82,
+            "workerId": 4,
+            "cost": {
+              "gold": 200,
+              "wood": 150
+            }
+          },
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 36.64,
+            "startTime": 36.64,
+            "finishTime": 54.46,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "pigsty",
+            "blocked": false,
+            "commandTime": 37.64,
+            "startTime": 40.64,
+            "finishTime": 65.64,
+            "workerReturnTime": 68.64,
+            "workerId": 7,
+            "cost": {
+              "gold": 150,
+              "wood": 200
+            }
+          },
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 54.46,
+            "startTime": 54.46,
+            "finishTime": 72.28,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "sawmill",
+            "blocked": false,
+            "commandTime": 57.699999999999996,
+            "startTime": 60.699999999999996,
+            "finishTime": 80.69999999999999,
+            "workerReturnTime": 83.69999999999999,
+            "workerId": 6,
+            "cost": {
+              "gold": 200,
+              "wood": 100
+            }
+          },
+          {
+            "id": "citadel-lvl-2",
+            "blocked": false,
+            "commandTime": 72.42,
+            "startTime": 75.42,
+            "finishTime": 140.42000000000002,
+            "workerReturnTime": 143.42000000000002,
+            "workerId": 4,
+            "cost": {
+              "gold": 200,
+              "wood": 200
+            }
+          }
+        ]
+      },
+      "best": {
+        "order": [
+          "slave",
+          "slave",
+          "barracks",
+          "slave",
+          "pigsty",
+          "sawmill",
+          "slave",
+          "citadel-lvl-2"
+        ],
+        "goldWorkers": 4,
+        "t2Start": 78.52,
+        "workers": 10,
+        "eligible": true,
+        "reasons": [],
+        "blocked": [],
+        "unfinished": [],
+        "plan": [
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 1,
+            "startTime": 1,
+            "finishTime": 18.82,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 18.82,
+            "startTime": 18.82,
+            "finishTime": 36.64,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "barracks",
+            "blocked": false,
+            "commandTime": 19.82,
+            "startTime": 22.82,
+            "finishTime": 52.82,
+            "workerReturnTime": 55.82,
+            "workerId": 4,
+            "cost": {
+              "gold": 200,
+              "wood": 150
+            }
+          },
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 36.64,
+            "startTime": 36.64,
+            "finishTime": 54.46,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "pigsty",
+            "blocked": false,
+            "commandTime": 37.64,
+            "startTime": 40.64,
+            "finishTime": 65.64,
+            "workerReturnTime": 68.64,
+            "workerId": 7,
+            "cost": {
+              "gold": 150,
+              "wood": 200
+            }
+          },
+          {
+            "id": "sawmill",
+            "blocked": false,
+            "commandTime": 49.3,
+            "startTime": 52.3,
+            "finishTime": 72.3,
+            "workerReturnTime": 75.3,
+            "workerId": 5,
+            "cost": {
+              "gold": 200,
+              "wood": 100
+            }
+          },
+          {
+            "id": "slave",
+            "blocked": false,
+            "commandTime": 57.699999999999996,
+            "startTime": 57.699999999999996,
+            "finishTime": 75.52,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "citadel-lvl-2",
+            "blocked": false,
+            "commandTime": 75.52,
+            "startTime": 78.52,
+            "finishTime": 143.51999999999998,
+            "workerReturnTime": 146.51999999999998,
+            "workerId": 9,
+            "cost": {
+              "gold": 200,
+              "wood": 200
+            }
+          }
+        ]
+      },
+      "savedSeconds": null,
+      "decisionRequired": true
+    },
+    {
+      "name": "light-military",
+      "faction": "light",
+      "profile": {
+        "basic": {
+          "goldGatherTime": 8.4,
+          "woodGatherTime": 12.1,
+          "initialGoldTravelReduction": 2,
+          "timeBetweenScrolls": 10
+        },
+        "map": {
+          "goldTravelTime": 4.15,
+          "woodTravelTime": 3.5,
+          "sawmillWoodTravelTime": 0.5,
+          "woodTravelTimeIncreaseBase": 0.3,
+          "maxWoodTravelTime": 5
+        },
+        "player": {
+          "startingGold": 420,
+          "startingWood": 340,
+          "baseFoodLimit": 24,
+          "startingMana": 37,
+          "baseManaLimit": 55,
+          "lightGoldRushLevel": 1,
+          "lightLumberGatheringLevel": 1,
+          "darkWhipLevel": 4,
+          "darkLegionsCallLevel": 4,
+          "manaAccumulation": 11,
+          "manaFromManaWells": 63,
+          "scrollCooldownReduction": 5,
+          "massConstructionCostReduction": 0,
+          "goldMiningTimeReduction": 0,
+          "woodMiningTimeReduction": 0.4,
+          "townHallLevel": 13,
+          "sawmillLevel": 13,
+          "farmLevel": 13,
+          "barracksLevel": 13,
+          "industrialBuildingLevel": 9,
+          "arcaneBuildingLevel": 9,
+          "workerLevel": 13,
+          "manaTowerLevel": 9,
+          "shipyardLevel": 9,
+          "altarOfHeroesLevel": 9
+        },
+        "delays": {
+          "constructionStartDelay": 3,
+          "orderDelay": 1
+        }
+      },
+      "total": 480,
+      "eligible": 185,
+      "rejected": 295,
+      "rejectionCounts": {
+        "pre-t2-action-unfinished": 295,
+        "blocked-action": 240
+      },
+      "baseline": {
+        "order": [
+          "worker",
+          "barracks",
+          "worker",
+          "farm",
+          "worker",
+          "swordsman",
+          "castle-lvl-2"
+        ],
+        "goldWorkers": 4,
+        "t2Start": 58.260000000000005,
+        "workers": 9,
+        "eligible": false,
+        "reasons": [
+          "pre-t2-action-unfinished"
+        ],
+        "blocked": [],
+        "unfinished": [
+          {
+            "index": 5,
+            "id": "swordsman",
+            "finishTime": 63.06
+          }
+        ],
+        "plan": [
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 1,
+            "startTime": 1,
+            "finishTime": 18.28,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "barracks",
+            "blocked": false,
+            "commandTime": 2,
+            "startTime": 5,
+            "finishTime": 34.099999999999994,
+            "workerReturnTime": 37.099999999999994,
+            "workerId": 4,
+            "cost": {
+              "gold": 200,
+              "wood": 150
+            }
+          },
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 18.28,
+            "startTime": 18.28,
+            "finishTime": 35.56,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "farm",
+            "blocked": false,
+            "commandTime": 26.1,
+            "startTime": 29.1,
+            "finishTime": 53.35,
+            "workerReturnTime": 56.35,
+            "workerId": 5,
+            "cost": {
+              "gold": 150,
+              "wood": 200
+            }
+          },
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 35.56,
+            "startTime": 35.56,
+            "finishTime": 52.84,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "swordsman",
+            "blocked": false,
+            "commandTime": 42.9,
+            "startTime": 42.9,
+            "finishTime": 63.06,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "castle-lvl-2",
+            "blocked": false,
+            "commandTime": 55.260000000000005,
+            "startTime": 58.260000000000005,
+            "finishTime": 121.31,
+            "workerReturnTime": 124.31,
+            "workerId": 4,
+            "cost": {
+              "gold": 200,
+              "wood": 200
+            }
+          }
+        ]
+      },
+      "best": {
+        "order": [
+          "worker",
+          "barracks",
+          "worker",
+          "farm",
+          "swordsman",
+          "worker",
+          "castle-lvl-2"
+        ],
+        "goldWorkers": 4,
+        "t2Start": 63.18,
+        "workers": 9,
+        "eligible": true,
+        "reasons": [],
+        "blocked": [],
+        "unfinished": [],
+        "plan": [
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 1,
+            "startTime": 1,
+            "finishTime": 18.28,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "barracks",
+            "blocked": false,
+            "commandTime": 2,
+            "startTime": 5,
+            "finishTime": 34.099999999999994,
+            "workerReturnTime": 37.099999999999994,
+            "workerId": 4,
+            "cost": {
+              "gold": 200,
+              "wood": 150
+            }
+          },
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 18.28,
+            "startTime": 18.28,
+            "finishTime": 35.56,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "farm",
+            "blocked": false,
+            "commandTime": 26.1,
+            "startTime": 29.1,
+            "finishTime": 53.35,
+            "workerReturnTime": 56.35,
+            "workerId": 5,
+            "cost": {
+              "gold": 150,
+              "wood": 200
+            }
+          },
+          {
+            "id": "swordsman",
+            "blocked": false,
+            "commandTime": 35.099999999999994,
+            "startTime": 35.099999999999994,
+            "finishTime": 55.25999999999999,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 42.9,
+            "startTime": 42.9,
+            "finishTime": 60.18,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "castle-lvl-2",
+            "blocked": false,
+            "commandTime": 60.18,
+            "startTime": 63.18,
+            "finishTime": 126.22999999999999,
+            "workerReturnTime": 129.23,
+            "workerId": 8,
+            "cost": {
+              "gold": 200,
+              "wood": 200
+            }
+          }
+        ]
+      },
+      "savedSeconds": null,
+      "decisionRequired": true
+    }
+  ],
+  "catalogEquivalence": [
+    {
+      "darkId": "citadel",
+      "lightId": "castle",
+      "matches": true,
+      "darkFields": {
+        "buildingId": "castle",
+        "level": 1,
+        "id": "castle",
+        "name": "Castle",
+        "kind": "building",
+        "type": "Economic",
+        "gold": 500,
+        "wood": 500,
+        "food": 0,
+        "seconds": 60,
+        "producer": "Worker",
+        "prerequisites": [],
+        "requirements": []
+      },
+      "lightFields": {
+        "buildingId": "castle",
+        "level": 1,
+        "id": "castle",
+        "name": "Castle",
+        "kind": "building",
+        "type": "Economic",
+        "gold": 500,
+        "wood": 500,
+        "food": 0,
+        "seconds": 60,
+        "producer": "Worker",
+        "prerequisites": [],
+        "requirements": []
+      },
+      "darkDuration": 60,
+      "lightDuration": 60
+    },
+    {
+      "darkId": "citadel-lvl-2",
+      "lightId": "castle-lvl-2",
+      "matches": true,
+      "darkFields": {
+        "buildingId": "castle",
+        "level": 2,
+        "upgradeFrom": "castle",
+        "id": "castle-lvl-2",
+        "name": "Castle lvl 2",
+        "kind": "upgrade",
+        "type": "Economic",
+        "gold": 200,
+        "wood": 200,
+        "food": 0,
+        "seconds": 65,
+        "producer": "Castle",
+        "prerequisites": [
+          "Castle",
+          "Barracks",
+          "Farm"
+        ],
+        "requirements": [
+          {
+            "item": "castle",
+            "count": 1
+          },
+          {
+            "item": "barracks",
+            "count": 1
+          },
+          {
+            "item": "farm",
+            "count": 1
+          }
+        ]
+      },
+      "lightFields": {
+        "buildingId": "castle",
+        "level": 2,
+        "upgradeFrom": "castle",
+        "id": "castle-lvl-2",
+        "name": "Castle lvl 2",
+        "kind": "upgrade",
+        "type": "Economic",
+        "gold": 200,
+        "wood": 200,
+        "food": 0,
+        "seconds": 65,
+        "producer": "Castle",
+        "prerequisites": [
+          "Castle",
+          "Barracks",
+          "Farm"
+        ],
+        "requirements": [
+          {
+            "item": "castle",
+            "count": 1
+          },
+          {
+            "item": "barracks",
+            "count": 1
+          },
+          {
+            "item": "farm",
+            "count": 1
+          }
+        ]
+      },
+      "darkDuration": 65,
+      "lightDuration": 65
+    },
+    {
+      "darkId": "slave",
+      "lightId": "worker",
+      "matches": true,
+      "darkFields": {
+        "producerBuildingId": "castle",
+        "id": "worker",
+        "name": "Worker",
+        "kind": "unit",
+        "gold": 150,
+        "wood": 0,
+        "food": 2,
+        "seconds": 18,
+        "producer": "Castle",
+        "prerequisites": [],
+        "requirements": []
+      },
+      "lightFields": {
+        "producerBuildingId": "castle",
+        "id": "worker",
+        "name": "Worker",
+        "kind": "unit",
+        "gold": 150,
+        "wood": 0,
+        "food": 2,
+        "seconds": 18,
+        "producer": "Castle",
+        "prerequisites": [],
+        "requirements": []
+      },
+      "darkDuration": 17.82,
+      "lightDuration": 17.82
+    },
+    {
+      "darkId": "pigsty",
+      "lightId": "farm",
+      "matches": true,
+      "darkFields": {
+        "buildingId": "farm",
+        "level": 1,
+        "id": "farm",
+        "name": "Farm",
+        "kind": "building",
+        "type": "Economic",
+        "gold": 150,
+        "wood": 200,
+        "food": 0,
+        "seconds": 25,
+        "producer": "Worker",
+        "prerequisites": [
+          "Castle"
+        ],
+        "requirements": [
+          {
+            "item": "castle",
+            "count": 1,
+            "minLevel": 1
+          }
+        ],
+        "limit": {
+          "basedOn": "castle",
+          "byHighestLevel": [
+            {
+              "minLevel": 1,
+              "max": 1
+            },
+            {
+              "minLevel": 2,
+              "max": 2
+            },
+            {
+              "minLevel": 3,
+              "max": 3
+            },
+            {
+              "minLevel": 4,
+              "max": 4
+            }
+          ]
+        }
+      },
+      "lightFields": {
+        "buildingId": "farm",
+        "level": 1,
+        "id": "farm",
+        "name": "Farm",
+        "kind": "building",
+        "type": "Economic",
+        "gold": 150,
+        "wood": 200,
+        "food": 0,
+        "seconds": 25,
+        "producer": "Worker",
+        "prerequisites": [
+          "Castle"
+        ],
+        "requirements": [
+          {
+            "item": "castle",
+            "count": 1,
+            "minLevel": 1
+          }
+        ],
+        "limit": {
+          "basedOn": "castle",
+          "byHighestLevel": [
+            {
+              "minLevel": 1,
+              "max": 1
+            },
+            {
+              "minLevel": 2,
+              "max": 2
+            },
+            {
+              "minLevel": 3,
+              "max": 3
+            },
+            {
+              "minLevel": 4,
+              "max": 4
+            }
+          ]
+        }
+      },
+      "darkDuration": 25,
+      "lightDuration": 25
+    },
+    {
+      "darkId": "barracks",
+      "lightId": "barracks",
+      "matches": true,
+      "darkFields": {
+        "buildingId": "barracks",
+        "level": 1,
+        "id": "barracks",
+        "name": "Barracks",
+        "kind": "building",
+        "type": "Production",
+        "gold": 200,
+        "wood": 150,
+        "food": 0,
+        "seconds": 30,
+        "producer": "Worker",
+        "prerequisites": [
+          "Castle"
+        ],
+        "requirements": [
+          {
+            "item": "castle",
+            "count": 1,
+            "minLevel": 1
+          }
+        ]
+      },
+      "lightFields": {
+        "buildingId": "barracks",
+        "level": 1,
+        "id": "barracks",
+        "name": "Barracks",
+        "kind": "building",
+        "type": "Production",
+        "gold": 200,
+        "wood": 150,
+        "food": 0,
+        "seconds": 30,
+        "producer": "Worker",
+        "prerequisites": [
+          "Castle"
+        ],
+        "requirements": [
+          {
+            "item": "castle",
+            "count": 1,
+            "minLevel": 1
+          }
+        ]
+      },
+      "darkDuration": 30,
+      "lightDuration": 30
+    },
+    {
+      "darkId": "sawmill",
+      "lightId": "sawmill",
+      "matches": true,
+      "darkFields": {
+        "buildingId": "sawmill",
+        "level": 1,
+        "id": "sawmill",
+        "name": "Sawmill",
+        "kind": "building",
+        "type": "Economic",
+        "gold": 200,
+        "wood": 100,
+        "food": 0,
+        "seconds": 20,
+        "producer": "Worker",
+        "prerequisites": [
+          "Castle"
+        ],
+        "requirements": [
+          {
+            "item": "castle",
+            "count": 1,
+            "minLevel": 1
+          }
+        ],
+        "limit": {
+          "basedOn": "castle",
+          "byHighestLevel": [
+            {
+              "minLevel": 1,
+              "max": 1
+            },
+            {
+              "minLevel": 2,
+              "max": 2
+            },
+            {
+              "minLevel": 3,
+              "max": 3
+            },
+            {
+              "minLevel": 4,
+              "max": 4
+            }
+          ]
+        }
+      },
+      "lightFields": {
+        "buildingId": "sawmill",
+        "level": 1,
+        "id": "sawmill",
+        "name": "Sawmill",
+        "kind": "building",
+        "type": "Economic",
+        "gold": 200,
+        "wood": 100,
+        "food": 0,
+        "seconds": 20,
+        "producer": "Worker",
+        "prerequisites": [
+          "Castle"
+        ],
+        "requirements": [
+          {
+            "item": "castle",
+            "count": 1,
+            "minLevel": 1
+          }
+        ],
+        "limit": {
+          "basedOn": "castle",
+          "byHighestLevel": [
+            {
+              "minLevel": 1,
+              "max": 1
+            },
+            {
+              "minLevel": 2,
+              "max": 2
+            },
+            {
+              "minLevel": 3,
+              "max": 3
+            },
+            {
+              "minLevel": 4,
+              "max": 4
+            }
+          ]
+        }
+      },
+      "darkDuration": 20,
+      "lightDuration": 20
+    }
+  ],
+  "lightReplays": [
+    {
+      "name": "light-basic",
+      "matches": true,
+      "baseline": {
+        "order": [
+          "worker",
+          "barracks",
+          "worker",
+          "farm",
+          "worker",
+          "castle-lvl-2"
+        ],
+        "goldWorkers": 4,
+        "t2Start": 61.02,
+        "workers": 9,
+        "eligible": true,
+        "reasons": [],
+        "blocked": [],
+        "unfinished": [],
+        "plan": [
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 1,
+            "startTime": 1,
+            "finishTime": 18.82,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "barracks",
+            "blocked": false,
+            "commandTime": 2,
+            "startTime": 5,
+            "finishTime": 35,
+            "workerReturnTime": 38,
+            "workerId": 4,
+            "cost": {
+              "gold": 200,
+              "wood": 150
+            }
+          },
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 18.82,
+            "startTime": 18.82,
+            "finishTime": 36.64,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "farm",
+            "blocked": false,
+            "commandTime": 26.1,
+            "startTime": 29.1,
+            "finishTime": 54.1,
+            "workerReturnTime": 57.1,
+            "workerId": 5,
+            "cost": {
+              "gold": 150,
+              "wood": 200
+            }
+          },
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 36.64,
+            "startTime": 36.64,
+            "finishTime": 54.46,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "castle-lvl-2",
+            "blocked": false,
+            "commandTime": 58.02,
+            "startTime": 61.02,
+            "finishTime": 126.02000000000001,
+            "workerReturnTime": 129.02,
+            "workerId": 6,
+            "cost": {
+              "gold": 200,
+              "wood": 200
+            }
+          }
+        ]
+      },
+      "best": {
+        "order": [
+          "worker",
+          "barracks",
+          "worker",
+          "farm",
+          "worker",
+          "castle-lvl-2"
+        ],
+        "goldWorkers": 4,
+        "t2Start": 61.02,
+        "workers": 9,
+        "eligible": true,
+        "reasons": [],
+        "blocked": [],
+        "unfinished": [],
+        "plan": [
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 1,
+            "startTime": 1,
+            "finishTime": 18.82,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "barracks",
+            "blocked": false,
+            "commandTime": 2,
+            "startTime": 5,
+            "finishTime": 35,
+            "workerReturnTime": 38,
+            "workerId": 4,
+            "cost": {
+              "gold": 200,
+              "wood": 150
+            }
+          },
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 18.82,
+            "startTime": 18.82,
+            "finishTime": 36.64,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "farm",
+            "blocked": false,
+            "commandTime": 26.1,
+            "startTime": 29.1,
+            "finishTime": 54.1,
+            "workerReturnTime": 57.1,
+            "workerId": 5,
+            "cost": {
+              "gold": 150,
+              "wood": 200
+            }
+          },
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 36.64,
+            "startTime": 36.64,
+            "finishTime": 54.46,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "castle-lvl-2",
+            "blocked": false,
+            "commandTime": 58.02,
+            "startTime": 61.02,
+            "finishTime": 126.02000000000001,
+            "workerReturnTime": 129.02,
+            "workerId": 6,
+            "cost": {
+              "gold": 200,
+              "wood": 200
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "light-sawmill",
+      "matches": true,
+      "baseline": {
+        "order": [
+          "worker",
+          "worker",
+          "barracks",
+          "worker",
+          "farm",
+          "worker",
+          "sawmill",
+          "castle-lvl-2"
+        ],
+        "goldWorkers": 4,
+        "t2Start": 75.42,
+        "workers": 10,
+        "eligible": false,
+        "reasons": [
+          "pre-t2-action-unfinished"
+        ],
+        "blocked": [],
+        "unfinished": [
+          {
+            "index": 6,
+            "id": "sawmill",
+            "finishTime": 80.69999999999999
+          }
+        ],
+        "plan": [
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 1,
+            "startTime": 1,
+            "finishTime": 18.82,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 18.82,
+            "startTime": 18.82,
+            "finishTime": 36.64,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "barracks",
+            "blocked": false,
+            "commandTime": 19.82,
+            "startTime": 22.82,
+            "finishTime": 52.82,
+            "workerReturnTime": 55.82,
+            "workerId": 4,
+            "cost": {
+              "gold": 200,
+              "wood": 150
+            }
+          },
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 36.64,
+            "startTime": 36.64,
+            "finishTime": 54.46,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "farm",
+            "blocked": false,
+            "commandTime": 37.64,
+            "startTime": 40.64,
+            "finishTime": 65.64,
+            "workerReturnTime": 68.64,
+            "workerId": 7,
+            "cost": {
+              "gold": 150,
+              "wood": 200
+            }
+          },
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 54.46,
+            "startTime": 54.46,
+            "finishTime": 72.28,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "sawmill",
+            "blocked": false,
+            "commandTime": 57.699999999999996,
+            "startTime": 60.699999999999996,
+            "finishTime": 80.69999999999999,
+            "workerReturnTime": 83.69999999999999,
+            "workerId": 6,
+            "cost": {
+              "gold": 200,
+              "wood": 100
+            }
+          },
+          {
+            "id": "castle-lvl-2",
+            "blocked": false,
+            "commandTime": 72.42,
+            "startTime": 75.42,
+            "finishTime": 140.42000000000002,
+            "workerReturnTime": 143.42000000000002,
+            "workerId": 4,
+            "cost": {
+              "gold": 200,
+              "wood": 200
+            }
+          }
+        ]
+      },
+      "best": {
+        "order": [
+          "worker",
+          "worker",
+          "barracks",
+          "worker",
+          "farm",
+          "sawmill",
+          "worker",
+          "castle-lvl-2"
+        ],
+        "goldWorkers": 4,
+        "t2Start": 78.52,
+        "workers": 10,
+        "eligible": true,
+        "reasons": [],
+        "blocked": [],
+        "unfinished": [],
+        "plan": [
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 1,
+            "startTime": 1,
+            "finishTime": 18.82,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 18.82,
+            "startTime": 18.82,
+            "finishTime": 36.64,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "barracks",
+            "blocked": false,
+            "commandTime": 19.82,
+            "startTime": 22.82,
+            "finishTime": 52.82,
+            "workerReturnTime": 55.82,
+            "workerId": 4,
+            "cost": {
+              "gold": 200,
+              "wood": 150
+            }
+          },
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 36.64,
+            "startTime": 36.64,
+            "finishTime": 54.46,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "farm",
+            "blocked": false,
+            "commandTime": 37.64,
+            "startTime": 40.64,
+            "finishTime": 65.64,
+            "workerReturnTime": 68.64,
+            "workerId": 7,
+            "cost": {
+              "gold": 150,
+              "wood": 200
+            }
+          },
+          {
+            "id": "sawmill",
+            "blocked": false,
+            "commandTime": 49.3,
+            "startTime": 52.3,
+            "finishTime": 72.3,
+            "workerReturnTime": 75.3,
+            "workerId": 5,
+            "cost": {
+              "gold": 200,
+              "wood": 100
+            }
+          },
+          {
+            "id": "worker",
+            "blocked": false,
+            "commandTime": 57.699999999999996,
+            "startTime": 57.699999999999996,
+            "finishTime": 75.52,
+            "workerReturnTime": null,
+            "workerId": null,
+            "cost": {
+              "gold": 150,
+              "wood": 0
+            }
+          },
+          {
+            "id": "castle-lvl-2",
+            "blocked": false,
+            "commandTime": 75.52,
+            "startTime": 78.52,
+            "finishTime": 143.51999999999998,
+            "workerReturnTime": 146.51999999999998,
+            "workerId": 9,
+            "cost": {
+              "gold": 200,
+              "wood": 200
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "decisionRequired": true,
+  "candidateAudit": {
+    "file": "results.candidates.jsonl",
+    "count": 1880,
+    "sha256": "a626680b4dda0c77dd095b6798448c1f8ed1f1bc7c921b18aed1dac1b7e146bf"
+  }
+}

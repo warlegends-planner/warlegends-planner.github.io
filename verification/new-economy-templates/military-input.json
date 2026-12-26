@@ -1,0 +1,79 @@
+{
+  "format": "wl-build-order",
+  "version": 3,
+  "gameRulesVersion": "2026-12-15.4",
+  "faction": "dark",
+  "gameProfile": {
+    "basic": {
+      "goldGatherTime": 8.4,
+      "woodGatherTime": 12.1,
+      "initialGoldTravelReduction": 2,
+      "timeBetweenScrolls": 10
+    },
+    "map": {
+      "goldTravelTime": 4.15,
+      "woodTravelTime": 3.5,
+      "sawmillWoodTravelTime": 0.5,
+      "woodTravelTimeIncreaseBase": 0.3,
+      "maxWoodTravelTime": 5
+    },
+    "player": {
+      "startingGold": 420,
+      "startingWood": 340,
+      "baseFoodLimit": 24,
+      "startingMana": 37,
+      "baseManaLimit": 55,
+      "lightGoldRushLevel": 1,
+      "lightLumberGatheringLevel": 1,
+      "darkWhipLevel": 4,
+      "darkLegionsCallLevel": 4,
+      "manaAccumulation": 11,
+      "manaFromManaWells": 63,
+      "scrollCooldownReduction": 5,
+      "massConstructionCostReduction": 0,
+      "goldMiningTimeReduction": 0,
+      "woodMiningTimeReduction": 0.4,
+      "townHallLevel": 13,
+      "sawmillLevel": 13,
+      "farmLevel": 13,
+      "barracksLevel": 13,
+      "industrialBuildingLevel": 9,
+      "arcaneBuildingLevel": 9,
+      "workerLevel": 13,
+      "manaTowerLevel": 9,
+      "shipyardLevel": 9,
+      "altarOfHeroesLevel": 9
+    },
+    "delays": {
+      "constructionStartDelay": 3,
+      "orderDelay": 1
+    }
+  },
+  "buildOrder": [
+    {
+      "type": "allocate-workers",
+      "goldWorkers": 4
+    },
+    {
+      "itemId": "slave"
+    },
+    {
+      "itemId": "barracks"
+    },
+    {
+      "itemId": "slave"
+    },
+    {
+      "itemId": "pigsty"
+    },
+    {
+      "itemId": "slave"
+    },
+    {
+      "itemId": "goon"
+    },
+    {
+      "itemId": "citadel-lvl-2"
+    }
+  ]
+}
