@@ -184,7 +184,7 @@ corresponding family; there are no separate account levels per building instance
 | Wood per trip (`sawmillLevel`) | 50 | 51 | 52 | 53 | 54 | 55 |
 | Food per completed Farm/Pigsty (`farmLevel`) | 20 | 21 | 22 | 23 | 24 | 25 |
 | Capacity per completed Tower of Mana (`manaTowerLevel`) | 50 | 51 | 52 | 53 | 54 | 55 |
-| Recruitment duration reduction | 1% | 2% | 3% | 4% | 5% | 6% |
+| Recruitment duration reduction | 1% | 2% | 3% | 4% | 6% | 8% |
 | Construction/upgrade duration reduction (`workerLevel`) | 0% | 1% | 2% | 3% | 4% | 5% |
 
 Recruitment bonuses use `townHallLevel` for Workers/Slaves, `barracksLevel` for Barracks,

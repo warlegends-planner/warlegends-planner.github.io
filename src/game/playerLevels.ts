@@ -44,7 +44,8 @@ export function productionDuration(item: PlannerItem, levels: PlayerBuildingLeve
         case "shipyard": field = "shipyardLevel"; break
         case "altar-of-heroes": field = "altarOfHeroesLevel"; break
     }
-    return field ? item.seconds * (1 - (playerLevelTier(levels[field]) + 1) / 100) : item.seconds
+    const recruitmentReductionByTier = [1, 2, 3, 4, 6, 8]
+    return field ? item.seconds * (1 - recruitmentReductionByTier[playerLevelTier(levels[field])] / 100) : item.seconds
 }
 
 /** Worker bonuses shorten construction/upgrades without changing either travel leg. */

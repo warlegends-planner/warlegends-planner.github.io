@@ -347,7 +347,7 @@ test("player levels default to one and edits stay within integer levels 1–24",
     fireEvent.change(screen.getByLabelText("Sawmill level"), { target: { value: "9" } })
     fireEvent.change(screen.getByLabelText("Farm level"), { target: { value: "5" } })
     expect(screen.getByText(/Gold per trip: 75 · Wood per trip: 52 · Food per Farm: 21/)).toBeTruthy()
-    expect(screen.getByRole("button", { name: /Worker.*16.92s/ })).toBeTruthy()
+    expect(screen.getByRole("button", { name: /Worker.*16.56s/ })).toBeTruthy()
     fireEvent.change(screen.getByLabelText("Worker level"), { target: { value: "21" } })
     expect(screen.getByRole("button", { name: /Barracks.*28.5s/ })).toBeTruthy()
     fireEvent.click(screen.getByRole("button", { name: "Dark" }))

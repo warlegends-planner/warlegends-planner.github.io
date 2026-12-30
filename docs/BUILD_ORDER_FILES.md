@@ -298,7 +298,8 @@ All ten player building levels default to 1 and must be integers from 1 to 24. E
 (1–4, 5–8, 9–12, 13–16, 17–20, 21–24) increases town-hall gold and Sawmill wood yields through
 50/51/52/53/54/55, Farm/Pigsty food through 20/21/22/23/24/25, and Tower of Mana capacity additions
 through 50/51/52/53/54/55. Town halls, Barracks, industrial buildings, arcane buildings, Shipyards,
-and Altars of Heroes reduce recruitment duration by 1%/2%/3%/4%/5%/6%. Worker level reduces
+and Altars of Heroes reduce recruitment duration by 1%/2%/3%/4%/6%/8%; see the
+[recruitment calculation](../src/game/playerLevels.ts). Worker level reduces
 construction and building-upgrade duration by 0%/1%/2%/3%/4%/5% across the same tiers, without
 changing builder travel; unrelated producers receive no bonus. Player progression is independent of
 in-match building upgrades.
